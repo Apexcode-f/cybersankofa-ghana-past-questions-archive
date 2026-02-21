@@ -19,9 +19,6 @@ export function BrowsePage() {
     return 'JHS';
   }, [level]);
   const activeSubject = searchParams.get('subject');
-  const levelTotal = useMemo(() => {
-    return PAST_QUESTIONS.filter(q => q.level === currentLevel).length;
-  }, [currentLevel]);
   const filteredQuestions = useMemo(() => {
     return PAST_QUESTIONS.filter(q =>
       q.level === currentLevel &&
@@ -61,7 +58,7 @@ export function BrowsePage() {
                 {currentLevel === 'NOVDEC' ? 'Private Portal' : `${currentLevel} Portal`}
               </Badge>
               <Badge variant="secondary" className="rounded-sm px-1.5 text-[10px] font-medium bg-muted text-muted-foreground">
-                Showing {filteredQuestions.length} of {levelTotal} papers
+                Matches: {filteredQuestions.length} Records
               </Badge>
             </div>
             <h1 className="text-3xl font-black tracking-tight flex items-center gap-3">
@@ -95,14 +92,18 @@ export function BrowsePage() {
         {filteredQuestions.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {filteredQuestions.map((q) => (
-              <Card key={q.id} className="group hover:border-primary/40 transition-all hover:shadow-md flex flex-col bg-card/50 backdrop-blur-sm">
+              <Card 
+                key={q.id} 
+                className="group cursor-pointer hover:border-primary/40 transition-all hover:shadow-lg hover:-translate-y-1 flex flex-col bg-card/50 backdrop-blur-sm active:scale-[0.98]"
+                onClick={() => navigate(`/question/${q.id}`)}
+              >
                 <CardHeader className="space-y-3 flex-1 pb-4">
                   <div className="flex justify-between items-start">
                     <div className="p-2 bg-primary/5 rounded-md group-hover:bg-primary/10 transition-colors border border-primary/5">
                       <FileText className="h-4 w-4 text-primary" />
                     </div>
-                    <Badge 
-                      variant={q.difficulty === 'Hard' ? 'destructive' : q.difficulty === 'Medium' ? 'default' : 'secondary'} 
+                    <Badge
+                      variant={q.difficulty === 'Hard' ? 'destructive' : q.difficulty === 'Medium' ? 'default' : 'secondary'}
                       className="text-[9px] font-black uppercase px-1.5 h-5"
                     >
                       {q.difficulty}
@@ -125,7 +126,7 @@ export function BrowsePage() {
                   </div>
                 </CardHeader>
                 <CardFooter className="pt-0 pb-4">
-                  <Button variant="outline" className="w-full h-9 text-xs font-bold group-hover:bg-primary group-hover:text-primary-foreground transition-all" onClick={() => navigate(`/question/${q.id}`)}>
+                  <Button variant="outline" className="w-full h-9 text-xs font-bold group-hover:bg-primary group-hover:text-primary-foreground transition-all">
                     Open Archive Record
                     <ArrowRight className="ml-2 h-3.5 w-3.5 group-hover:translate-x-1 transition-transform" />
                   </Button>
