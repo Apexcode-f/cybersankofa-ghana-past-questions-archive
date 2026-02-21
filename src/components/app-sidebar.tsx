@@ -20,7 +20,8 @@ import {
   Atom,
   FlaskConical,
   Dna,
-  Users
+  Users,
+  GraduationCap
 } from "lucide-react";
 import {
   Sidebar,
@@ -145,4 +146,3 @@ export function AppSidebar(): JSX.Element {
     </Sidebar>
   );
 }
-import { GraduationCap } from "lucide-react";

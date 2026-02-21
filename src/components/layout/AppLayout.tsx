@@ -5,14 +5,23 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { GraduationCap, Search, Users, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { PAST_QUESTIONS } from "@/data/mockArchive";
 interface HeaderProps {
   hideSidebar?: boolean;
   pathname: string;
 }
 function Header({ hideSidebar, pathname }: HeaderProps) {
   const currentLevel = useMemo(() => {
+    // 1. Direct Browse Path detection
     if (pathname.includes('/browse/SHS')) return 'SHS';
     if (pathname.includes('/browse/NOVDEC')) return 'NOVDEC';
+    if (pathname.includes('/browse/JHS')) return 'JHS';
+    // 2. Question Detail detection
+    if (pathname.startsWith('/question/')) {
+      const qId = pathname.split('/').pop();
+      const question = PAST_QUESTIONS.find(q => q.id === qId);
+      if (question) return question.level;
+    }
     return 'JHS';
   }, [pathname]);
   return (
