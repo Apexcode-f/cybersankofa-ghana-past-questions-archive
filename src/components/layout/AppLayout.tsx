@@ -24,9 +24,8 @@ interface HeaderProps {
   pathname: string;
 }
 const Header = ({ hideSidebar, pathname }: HeaderProps) => {
-  const user = useAuthStore((s) => s.user);
-  const userEmail = user?.email;
-  const userName = user?.name;
+  const userEmail = useAuthStore((s) => s.user?.email);
+  const userName = useAuthStore((s) => s.user?.name);
   const logout = useAuthStore((s) => s.logout);
   const navigate = useNavigate();
   const currentLevel = useMemo(() => {

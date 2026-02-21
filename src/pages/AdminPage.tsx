@@ -12,24 +12,22 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from 'sonner';
-import { 
-  Database, 
-  PlusCircle, 
-  FileCheck, 
-  AlertTriangle, 
-  ShieldCheck, 
-  Users, 
-  TrendingUp, 
-  UserPlus, 
-  RefreshCw, 
-  Search,
-  Filter
+import {
+  Database,
+  PlusCircle,
+  FileCheck,
+  AlertTriangle,
+  ShieldCheck,
+  Users,
+  TrendingUp,
+  UserPlus,
+  RefreshCw,
+  Search
 } from 'lucide-react';
 import { PAST_QUESTIONS, Question } from '@/data/mockArchive';
 import { MOCK_ADMIN_USERS, USER_KPI_STATS } from '@/data/mockUsers';
 export function AdminPage() {
-  const user = useAuthStore(s => s.user);
-  const userEmail = user?.email;
+  const userEmail = useAuthStore(s => s.user?.email);
   const [newQuestions, setNewQuestions] = useState<Question[]>([]);
   const [userSearch, setUserSearch] = useState('');
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -43,8 +41,8 @@ export function AdminPage() {
     difficulty: 'Medium' as const
   });
   const filteredUsers = useMemo(() => {
-    return MOCK_ADMIN_USERS.filter(u => 
-      u.name.toLowerCase().includes(userSearch.toLowerCase()) || 
+    return MOCK_ADMIN_USERS.filter(u =>
+      u.name.toLowerCase().includes(userSearch.toLowerCase()) ||
       u.email.toLowerCase().includes(userSearch.toLowerCase())
     );
   }, [userSearch]);
@@ -104,7 +102,6 @@ export function AdminPage() {
           </TabsList>
           <TabsContent value="archive" className="space-y-8">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-              {/* Submission Form */}
               <Card className="lg:col-span-1 h-fit">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2 text-lg">
@@ -152,9 +149,9 @@ export function AdminPage() {
                     </div>
                     <div className="space-y-2">
                       <Label>Content Body</Label>
-                      <Textarea 
-                        className="min-h-[200px] font-mono text-xs" 
-                        placeholder="Enter examination text here..." 
+                      <Textarea
+                        className="min-h-[200px] font-mono text-xs"
+                        placeholder="Enter examination text here..."
                         value={formData.content}
                         onChange={(e) => setFormData({...formData, content: e.target.value})}
                       />
@@ -163,7 +160,6 @@ export function AdminPage() {
                   </form>
                 </CardContent>
               </Card>
-              {/* Recently Added Table */}
               <div className="lg:col-span-2 space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <Card className="bg-green-50/30 border-green-200">
@@ -184,11 +180,9 @@ export function AdminPage() {
                   </Card>
                 </div>
                 <Card>
-                  <CardHeader className="flex flex-row items-center justify-between">
-                    <div>
-                      <CardTitle className="text-lg">Recent Session Additions</CardTitle>
-                      <CardDescription>Papers added during this administrative session.</CardDescription>
-                    </div>
+                  <CardHeader>
+                    <CardTitle className="text-lg">Recent Session Additions</CardTitle>
+                    <CardDescription>Papers added during this administrative session.</CardDescription>
                   </CardHeader>
                   <div className="border-t">
                     <Table>
@@ -234,7 +228,6 @@ export function AdminPage() {
             </div>
           </TabsContent>
           <TabsContent value="users" className="space-y-6">
-            {/* KPI Row */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <Card>
                 <CardHeader className="pb-2">
@@ -269,7 +262,6 @@ export function AdminPage() {
                 </CardHeader>
               </Card>
             </div>
-            {/* Users Table */}
             <Card>
               <CardHeader className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="space-y-1">
@@ -279,16 +271,16 @@ export function AdminPage() {
                 <div className="flex flex-col sm:flex-row items-center gap-2">
                   <div className="relative w-full sm:w-64">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input 
-                      placeholder="Filter by name or email..." 
-                      className="pl-9 h-9" 
+                    <Input
+                      placeholder="Filter by name or email..."
+                      className="pl-9 h-9"
                       value={userSearch}
                       onChange={(e) => setUserSearch(e.target.value)}
                     />
                   </div>
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
+                  <Button
+                    variant="outline"
+                    size="sm"
                     className="h-9 gap-2 whitespace-nowrap"
                     onClick={handleRefresh}
                     disabled={isRefreshing}
@@ -319,9 +311,9 @@ export function AdminPage() {
                             <div className="flex items-center gap-2">
                               <span className="font-bold">{u.papersSolved}</span>
                               <div className="hidden sm:block w-16 h-1.5 bg-muted rounded-full overflow-hidden">
-                                <div 
-                                  className="bg-primary h-full" 
-                                  style={{ width: `${Math.min(100, (u.papersSolved / 160) * 100)}%` }} 
+                                <div
+                                  className="bg-primary h-full"
+                                  style={{ width: `${Math.min(100, (u.papersSolved / 160) * 100)}%` }}
                                 />
                               </div>
                             </div>
