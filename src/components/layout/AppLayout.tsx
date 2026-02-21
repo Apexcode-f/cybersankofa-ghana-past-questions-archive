@@ -2,20 +2,17 @@ import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
-import { GraduationCap, BookOpen, Search, Menu } from "lucide-react";
+import { GraduationCap, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-type AppLayoutProps = {
-  children: React.ReactNode;
-  container?: boolean;
-  className?: string;
+interface HeaderProps {
   hideSidebar?: boolean;
-};
-export function AppLayout({ children, container = true, className, hideSidebar = false }: AppLayoutProps): JSX.Element {
-  const location = useLocation();
-  const Header = () => (
+  pathname: string;
+}
+function Header({ hideSidebar, pathname }: HeaderProps) {
+  return (
     <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container flex h-16 items-center justify-between">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex h-16 items-center justify-between">
         <div className="flex items-center gap-4 md:gap-8">
           {!hideSidebar && <SidebarTrigger className="md:hidden" />}
           <Link to="/" className="flex items-center gap-2 font-bold text-xl tracking-tight text-primary">
@@ -23,8 +20,24 @@ export function AppLayout({ children, container = true, className, hideSidebar =
             <span>CyberSankofa</span>
           </Link>
           <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
-            <Link to="/browse/JHS" className={cn("transition-colors hover:text-primary", location.pathname.includes('/JHS') ? "text-foreground" : "text-muted-foreground")}>Junior High</Link>
-            <Link to="/browse/SHS" className={cn("transition-colors hover:text-primary", location.pathname.includes('/SHS') ? "text-foreground" : "text-muted-foreground")}>Senior High</Link>
+            <Link 
+              to="/browse/JHS" 
+              className={cn(
+                "transition-colors hover:text-primary", 
+                pathname.includes('/browse/JHS') ? "text-foreground font-semibold" : "text-muted-foreground"
+              )}
+            >
+              Junior High
+            </Link>
+            <Link 
+              to="/browse/SHS" 
+              className={cn(
+                "transition-colors hover:text-primary", 
+                pathname.includes('/browse/SHS') ? "text-foreground font-semibold" : "text-muted-foreground"
+              )}
+            >
+              Senior High
+            </Link>
           </nav>
         </div>
         <div className="flex items-center gap-4">
@@ -33,12 +46,14 @@ export function AppLayout({ children, container = true, className, hideSidebar =
               <Search className="h-5 w-5" />
             </Link>
           </Button>
-          <Button className="hidden sm:flex">Login</Button>
+          <Button className="hidden sm:flex" variant="secondary">Login</Button>
         </div>
       </div>
     </header>
   );
-  const Footer = () => (
+}
+function Footer() {
+  return (
     <footer className="border-t py-12 bg-muted/30">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -47,8 +62,8 @@ export function AppLayout({ children, container = true, className, hideSidebar =
               <GraduationCap className="h-5 w-5" />
               <span>CyberSankofa</span>
             </div>
-            <p className="text-sm text-muted-foreground">
-              Ghana's premier digital archive for JHS and SHS past questions. Empowerment through accessibility.
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              Ghana's premier digital archive for JHS and SHS past questions. Empowerment through accessibility and historical preservation.
             </p>
           </div>
           <div className="space-y-4">
@@ -56,7 +71,7 @@ export function AppLayout({ children, container = true, className, hideSidebar =
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li><Link to="/browse/JHS" className="hover:text-primary transition-colors">JHS Archives</Link></li>
               <li><Link to="/browse/SHS" className="hover:text-primary transition-colors">SHS Archives</Link></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Exam Tips</a></li>
+              <li><a href="#" className="hover:text-primary transition-colors">Exam Success Tips</a></li>
             </ul>
           </div>
           <div className="space-y-4">
@@ -73,26 +88,40 @@ export function AppLayout({ children, container = true, className, hideSidebar =
       </div>
     </footer>
   );
+}
+type AppLayoutProps = {
+  children: React.ReactNode;
+  container?: boolean;
+  className?: string;
+  hideSidebar?: boolean;
+};
+export function AppLayout({ children, container = true, className, hideSidebar = false }: AppLayoutProps): JSX.Element {
+  const location = useLocation();
+  const content = (
+    <>
+      <Header hideSidebar={hideSidebar} pathname={location.pathname} />
+      <main className={cn(
+        "flex-1", 
+        container && "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-10 lg:py-12", 
+        className
+      )}>
+        {children}
+      </main>
+      <Footer />
+    </>
+  );
   if (hideSidebar) {
     return (
       <div className="min-h-screen flex flex-col bg-background">
-        <Header />
-        <main className={cn("flex-1", container && "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-10 lg:py-12", className)}>
-          {children}
-        </main>
-        <Footer />
+        {content}
       </div>
     );
   }
   return (
     <SidebarProvider defaultOpen={true}>
       <AppSidebar />
-      <SidebarInset className="bg-background">
-        <Header />
-        <main className={cn("flex-1", container && "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-10 lg:py-12", className)}>
-          {children}
-        </main>
-        <Footer />
+      <SidebarInset className="bg-background flex flex-col min-h-screen">
+        {content}
       </SidebarInset>
     </SidebarProvider>
   );

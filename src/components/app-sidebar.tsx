@@ -1,13 +1,12 @@
 import React from "react";
-import { Link, useParams, useLocation } from "react-router-dom";
-import { 
-  BookOpen, 
-  GraduationCap, 
-  Calculator, 
-  Beaker, 
-  Languages, 
-  Globe, 
-  Cpu, 
+import { Link, useParams, useLocation, useSearchParams } from "react-router-dom";
+import {
+  BookOpen,
+  Calculator,
+  Beaker,
+  Languages,
+  Globe,
+  Cpu,
   ScrollText,
   LayoutGrid
 } from "lucide-react";
@@ -38,8 +37,10 @@ const subjectIconMap: Record<string, React.ReactNode> = {
 };
 export function AppSidebar(): JSX.Element {
   const { level } = useParams();
+  const [searchParams] = useSearchParams();
   const currentLevel = level === "SHS" ? "SHS" : "JHS";
   const subjects = SUBJECTS[currentLevel];
+  const activeSubject = searchParams.get('subject');
   return (
     <Sidebar variant="inset" className="border-r">
       <SidebarHeader className="p-4">
@@ -47,19 +48,19 @@ export function AppSidebar(): JSX.Element {
           <div className="px-2">
             <h2 className="text-lg font-bold tracking-tight">Archive Browser</h2>
             <p className="text-xs text-muted-foreground uppercase font-semibold">
-              Filter by level & subject
+              Select Grade Level
             </p>
           </div>
           <div className="flex gap-2 p-1 bg-muted rounded-md">
-            <Link 
-              to="/browse/JHS" 
-              className={`flex-1 text-center py-1.5 text-xs font-medium rounded ${currentLevel === 'JHS' ? 'bg-background shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
+            <Link
+              to="/browse/JHS"
+              className={`flex-1 text-center py-1.5 text-xs font-medium rounded transition-all ${currentLevel === 'JHS' ? 'bg-background shadow-sm text-primary' : 'text-muted-foreground hover:text-foreground'}`}
             >
               JHS
             </Link>
-            <Link 
-              to="/browse/SHS" 
-              className={`flex-1 text-center py-1.5 text-xs font-medium rounded ${currentLevel === 'SHS' ? 'bg-background shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
+            <Link
+              to="/browse/SHS"
+              className={`flex-1 text-center py-1.5 text-xs font-medium rounded transition-all ${currentLevel === 'SHS' ? 'bg-background shadow-sm text-primary' : 'text-muted-foreground hover:text-foreground'}`}
             >
               SHS
             </Link>
@@ -71,9 +72,13 @@ export function AppSidebar(): JSX.Element {
           <SidebarGroupLabel>Library Navigation</SidebarGroupLabel>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="All Archives">
+              <SidebarMenuButton 
+                asChild 
+                tooltip="All Archives"
+                isActive={!activeSubject}
+              >
                 <Link to={`/browse/${currentLevel}`}>
-                  <LayoutGrid />
+                  <LayoutGrid className="size-4" />
                   <span>All Records</span>
                 </Link>
               </SidebarMenuButton>
@@ -81,18 +86,25 @@ export function AppSidebar(): JSX.Element {
           </SidebarMenu>
         </SidebarGroup>
         <SidebarGroup>
-          <SidebarGroupLabel>Subjects</SidebarGroupLabel>
+          <SidebarGroupLabel>Filter by Subject</SidebarGroupLabel>
           <SidebarMenu>
-            {subjects.map((sub) => (
-              <SidebarMenuItem key={sub}>
-                <SidebarMenuButton asChild>
-                  <Link to={`/browse/${currentLevel}?subject=${encodeURIComponent(sub)}`}>
-                    {subjectIconMap[sub] || <BookOpen className="size-4" />}
-                    <span>{sub}</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            ))}
+            {subjects.map((sub) => {
+              const isActive = activeSubject === sub;
+              return (
+                <SidebarMenuItem key={sub}>
+                  <SidebarMenuButton 
+                    asChild 
+                    isActive={isActive}
+                    className={isActive ? "bg-accent text-accent-foreground font-medium" : ""}
+                  >
+                    <Link to={`/browse/${currentLevel}?subject=${encodeURIComponent(sub)}`}>
+                      {subjectIconMap[sub] || <BookOpen className="size-4" />}
+                      <span>{sub}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              );
+            })}
           </SidebarMenu>
         </SidebarGroup>
       </SidebarContent>

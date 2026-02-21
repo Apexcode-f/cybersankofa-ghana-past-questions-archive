@@ -2,11 +2,11 @@ import React, { useState, useMemo } from 'react';
 import { useParams, useSearchParams, useNavigate } from 'react-router-dom';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
+import { Card, CardFooter, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { PAST_QUESTIONS } from '@/data/mockArchive';
-import { Search, FileText, Calendar, Filter, ArrowRight, BookOpen } from 'lucide-react';
+import { Search, FileText, Calendar, ArrowRight, BookOpen, X } from 'lucide-react';
 export function BrowsePage() {
   const { level } = useParams();
   const [searchParams] = useSearchParams();
@@ -18,80 +18,111 @@ export function BrowsePage() {
     return PAST_QUESTIONS.filter(q =>
       q.level === currentLevel &&
       (!activeSubject || q.subject === activeSubject) &&
-      (q.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
+      (q.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
        q.subject.toLowerCase().includes(searchQuery.toLowerCase()))
     );
   }, [currentLevel, activeSubject, searchQuery]);
+  const handleClearSearch = () => {
+    setSearchQuery('');
+  };
   return (
     <AppLayout>
       <div className="space-y-8">
         {/* Page Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="space-y-2">
+            <div className="flex items-center gap-2">
+              <Badge variant="outline" className="rounded-sm px-1.5 uppercase font-bold text-[10px] tracking-widest bg-primary/5">
+                {currentLevel} Portal
+              </Badge>
+            </div>
             <h1 className="text-3xl font-bold tracking-tight">
-              {currentLevel} Archive {activeSubject ? ` - ${activeSubject}` : ''}
+              {activeSubject ? activeSubject : 'Complete Archive'}
             </h1>
             <p className="text-muted-foreground">
-              Showing {filteredQuestions.length} exam papers for {currentLevel} students.
+              Browsing {filteredQuestions.length} official exam papers.
             </p>
           </div>
-          <div className="relative w-full md:w-80">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input 
-              placeholder="Search by title or topic..." 
-              className="pl-10"
+          <div className="relative w-full md:w-96">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+            <Input
+              placeholder="Search by title, year or subject..."
+              className="pl-10 pr-10"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
+            {searchQuery && (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8 hover:bg-transparent"
+                onClick={handleClearSearch}
+              >
+                <X className="h-4 w-4 text-muted-foreground hover:text-foreground" />
+              </Button>
+            )}
           </div>
         </div>
         {/* Results Grid */}
         {filteredQuestions.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredQuestions.map((q) => (
-              <Card key={q.id} className="group hover:border-primary transition-all hover:shadow-md flex flex-col">
-                <CardHeader className="space-y-2 flex-1">
+              <Card key={q.id} className="group hover:border-primary/50 transition-all hover:shadow-lg flex flex-col bg-card">
+                <CardHeader className="space-y-3 flex-1">
                   <div className="flex justify-between items-start">
-                    <div className="p-2 bg-primary/10 rounded-lg">
-                      <FileText className="h-6 w-6 text-primary" />
+                    <div className="p-2.5 bg-primary/5 rounded-lg group-hover:bg-primary/10 transition-colors">
+                      <FileText className="h-5 w-5 text-primary" />
                     </div>
-                    <Badge variant={q.difficulty === 'Hard' ? 'destructive' : q.difficulty === 'Medium' ? 'default' : 'secondary'}>
+                    <Badge variant={q.difficulty === 'Hard' ? 'destructive' : q.difficulty === 'Medium' ? 'default' : 'secondary'} className="text-[10px] font-bold uppercase tracking-wider">
                       {q.difficulty}
                     </Badge>
                   </div>
-                  <h3 className="text-lg font-bold leading-tight group-hover:text-primary transition-colors">
-                    {q.title}
-                  </h3>
-                  <div className="flex items-center gap-4 text-sm text-muted-foreground pt-1">
-                    <span className="flex items-center gap-1"><BookOpen className="h-3 w-3" /> {q.subject}</span>
-                    <span className="flex items-center gap-1"><Calendar className="h-3 w-3" /> {q.year}</span>
+                  <div>
+                    <h3 className="text-lg font-bold leading-tight group-hover:text-primary transition-colors line-clamp-2">
+                      {q.title}
+                    </h3>
+                    <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground pt-3">
+                      <span className="flex items-center gap-1.5">
+                        <BookOpen className="h-3.5 w-3.5" /> 
+                        {q.subject}
+                      </span>
+                      <span className="flex items-center gap-1.5">
+                        <Calendar className="h-3.5 w-3.5" /> 
+                        {q.year}
+                      </span>
+                    </div>
                   </div>
                 </CardHeader>
-                <CardFooter className="pt-0">
-                  <Button className="w-full mt-2" onClick={() => navigate(`/question/${q.id}`)}>
-                    View Question Paper
-                    <ArrowRight className="ml-2 h-4 w-4" />
+                <CardFooter className="pt-2">
+                  <Button className="w-full" onClick={() => navigate(`/question/${q.id}`)}>
+                    Open Paper
+                    <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
                   </Button>
                 </CardFooter>
               </Card>
             ))}
           </div>
         ) : (
-          <div className="py-24 text-center space-y-4 border-2 border-dashed rounded-xl bg-muted/30">
+          <div className="py-24 text-center space-y-6 border-2 border-dashed rounded-2xl bg-muted/20 border-muted-foreground/20">
             <div className="flex justify-center">
-              <div className="p-4 bg-muted rounded-full">
-                <Search className="h-12 w-12 text-muted-foreground/50" />
+              <div className="p-6 bg-background rounded-full shadow-sm border">
+                <Search className="h-10 w-10 text-muted-foreground/40" />
               </div>
             </div>
             <div className="space-y-2">
-              <h2 className="text-xl font-semibold">No questions found</h2>
+              <h2 className="text-2xl font-bold tracking-tight">No results found</h2>
               <p className="text-muted-foreground max-w-sm mx-auto">
-                Try adjusting your search query or subject filters to find what you're looking for.
+                We couldn't find any questions matching "{searchQuery}" in {currentLevel} {activeSubject || 'archives'}.
               </p>
             </div>
-            <Button variant="outline" onClick={() => { setSearchQuery(''); navigate(`/browse/${currentLevel}`); }}>
-              Clear All Filters
-            </Button>
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              <Button variant="outline" onClick={handleClearSearch}>
+                Clear Search Query
+              </Button>
+              <Button variant="secondary" onClick={() => navigate(`/browse/${currentLevel}`)}>
+                View All {currentLevel} Papers
+              </Button>
+            </div>
           </div>
         )}
       </div>
