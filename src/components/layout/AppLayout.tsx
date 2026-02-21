@@ -1,23 +1,35 @@
 import React, { useMemo } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
-import { GraduationCap, Search, ShieldCheck } from "lucide-react";
+import { GraduationCap, Search, ShieldCheck, User as UserIcon, LogOut, LayoutDashboard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { LoginDialog } from "@/components/auth/LoginDialog";
+import { useAuthStore } from "@/store/use-auth-store";
 import { cn } from "@/lib/utils";
 import { PAST_QUESTIONS } from "@/data/mockArchive";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 interface HeaderProps {
   hideSidebar?: boolean;
   pathname: string;
 }
 function Header({ hideSidebar, pathname }: HeaderProps) {
+  const user = useAuthStore((s) => s.user);
+  const logout = useAuthStore((s) => s.logout);
+  const navigate = useNavigate();
   const currentLevel = useMemo(() => {
-    // 1. Direct Browse Path detection
     if (pathname.includes('/browse/SHS')) return 'SHS';
     if (pathname.includes('/browse/NOVDEC')) return 'NOVDEC';
     if (pathname.includes('/browse/JHS')) return 'JHS';
-    // 2. Question Detail detection
     if (pathname.startsWith('/question/')) {
       const qId = pathname.split('/').pop();
       const question = PAST_QUESTIONS.find(q => q.id === qId);
@@ -77,9 +89,43 @@ function Header({ hideSidebar, pathname }: HeaderProps) {
               <Search className="h-5 w-5" />
             </Link>
           </Button>
-          <Button className="hidden sm:flex items-center gap-2" variant="secondary">
-            <ShieldCheck className="h-4 w-4" /> Student Login
-          </Button>
+          {user ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="relative h-9 w-9 rounded-full">
+                  <Avatar className="h-9 w-9 border-2 border-primary/20">
+                    <AvatarFallback className="bg-primary/5 text-primary text-xs font-bold uppercase">
+                      {user.name?.[0] || 'U'}
+                    </AvatarFallback>
+                  </Avatar>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="w-56" align="end" forceMount>
+                <DropdownMenuLabel className="font-normal">
+                  <div className="flex flex-col space-y-1">
+                    <p className="text-sm font-medium leading-none">{user.name}</p>
+                    <p className="text-xs leading-none text-muted-foreground">{user.email}</p>
+                  </div>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => navigate('/dashboard')}>
+                  <LayoutDashboard className="mr-2 h-4 w-4" />
+                  <span>Dashboard</span>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => logout()} className="text-destructive focus:bg-destructive/10 focus:text-destructive">
+                  <LogOut className="mr-2 h-4 w-4" />
+                  <span>Log out</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <LoginDialog>
+              <Button className="hidden sm:flex items-center gap-2" variant="secondary">
+                <ShieldCheck className="h-4 w-4" /> Student Login
+              </Button>
+            </LoginDialog>
+          )}
         </div>
       </div>
     </header>
@@ -105,6 +151,7 @@ function Footer() {
               <li><Link to="/browse/JHS" className="hover:text-primary transition-colors">JHS Archives</Link></li>
               <li><Link to="/browse/SHS" className="hover:text-primary transition-colors">SHS Archives</Link></li>
               <li><Link to="/browse/NOVDEC" className="hover:text-primary transition-colors">Private NOV/DEC</Link></li>
+              <li><Link to="/dashboard" className="hover:text-primary transition-colors">Student Dashboard</Link></li>
             </ul>
           </div>
           <div className="space-y-4">

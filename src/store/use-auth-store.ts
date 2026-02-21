@@ -26,7 +26,7 @@ export const useAuthStore = create<AuthState>()(
         })),
     }),
     {
-      name: 'franko-passco-auth-v1',
+      name: 'cybersankofa-auth-storage',
     }
   )
 );

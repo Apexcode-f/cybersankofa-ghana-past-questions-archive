@@ -14,6 +14,8 @@ import '@/index.css'
 import { HomePage } from '@/pages/HomePage'
 import { BrowsePage } from '@/pages/BrowsePage'
 import { QuestionReaderPage } from '@/pages/QuestionReaderPage'
+import { DashboardPage } from '@/pages/DashboardPage'
+import { Toaster } from '@/components/ui/sonner';
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -37,12 +39,18 @@ const router = createBrowserRouter([
     element: <QuestionReaderPage />,
     errorElement: <RouteErrorBoundary />,
   },
+  {
+    path: "/dashboard",
+    element: <DashboardPage />,
+    errorElement: <RouteErrorBoundary />,
+  },
 ]);
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <ErrorBoundary>
         <RouterProvider router={router} />
+        <Toaster position="top-right" closeButton richColors />
       </ErrorBoundary>
     </QueryClientProvider>
   </StrictMode>,
