@@ -6,13 +6,17 @@ import { Card, CardFooter, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { PAST_QUESTIONS } from '@/data/mockArchive';
-import { Search, FileText, Calendar, ArrowRight, BookOpen, X } from 'lucide-react';
+import { Search, FileText, Calendar, ArrowRight, BookOpen, X, Users, GraduationCap, Library } from 'lucide-react';
 export function BrowsePage() {
   const { level } = useParams();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
-  const currentLevel = level === 'SHS' ? 'SHS' : 'JHS';
+  const currentLevel = useMemo(() => {
+    if (level === 'SHS') return 'SHS';
+    if (level === 'NOVDEC') return 'NOVDEC';
+    return 'JHS';
+  }, [level]);
   const activeSubject = searchParams.get('subject');
   const filteredQuestions = useMemo(() => {
     return PAST_QUESTIONS.filter(q =>
@@ -25,6 +29,16 @@ export function BrowsePage() {
   const handleClearSearch = () => {
     setSearchQuery('');
   };
+  const getPortalTitle = () => {
+    if (currentLevel === 'NOVDEC') return 'Private Candidate (NOV/DEC)';
+    if (currentLevel === 'SHS') return 'Senior High School';
+    return 'Junior High School';
+  };
+  const getPortalIcon = () => {
+    if (currentLevel === 'NOVDEC') return <Users className="h-5 w-5" />;
+    if (currentLevel === 'SHS') return <Library className="h-5 w-5" />;
+    return <GraduationCap className="h-5 w-5" />;
+  };
   return (
     <AppLayout>
       <div className="space-y-8">
@@ -32,21 +46,22 @@ export function BrowsePage() {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="space-y-2">
             <div className="flex items-center gap-2">
-              <Badge variant="outline" className="rounded-sm px-1.5 uppercase font-bold text-[10px] tracking-widest bg-primary/5">
-                {currentLevel} Portal
+              <Badge variant="outline" className="rounded-sm px-1.5 uppercase font-bold text-[10px] tracking-widest bg-primary/5 flex items-center gap-1.5">
+                {getPortalIcon()}
+                {currentLevel === 'NOVDEC' ? 'Private Portal' : `${currentLevel} Portal`}
               </Badge>
             </div>
             <h1 className="text-3xl font-bold tracking-tight">
-              {activeSubject ? activeSubject : 'Complete Archive'}
+              {activeSubject ? activeSubject : getPortalTitle()}
             </h1>
             <p className="text-muted-foreground">
-              Browsing {filteredQuestions.length} official exam papers.
+              Browsing {filteredQuestions.length} official {currentLevel} exam papers.
             </p>
           </div>
           <div className="relative w-full md:w-96">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
             <Input
-              placeholder="Search by title, year or subject..."
+              placeholder={`Search ${currentLevel} titles or subjects...`}
               className="pl-10 pr-10"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -83,11 +98,11 @@ export function BrowsePage() {
                     </h3>
                     <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground pt-3">
                       <span className="flex items-center gap-1.5">
-                        <BookOpen className="h-3.5 w-3.5" /> 
+                        <BookOpen className="h-3.5 w-3.5" />
                         {q.subject}
                       </span>
                       <span className="flex items-center gap-1.5">
-                        <Calendar className="h-3.5 w-3.5" /> 
+                        <Calendar className="h-3.5 w-3.5" />
                         {q.year}
                       </span>
                     </div>
@@ -110,17 +125,17 @@ export function BrowsePage() {
               </div>
             </div>
             <div className="space-y-2">
-              <h2 className="text-2xl font-bold tracking-tight">No results found</h2>
+              <h2 className="text-2xl font-bold tracking-tight">No records found</h2>
               <p className="text-muted-foreground max-w-sm mx-auto">
-                We couldn't find any questions matching "{searchQuery}" in {currentLevel} {activeSubject || 'archives'}.
+                We couldn't find any questions matching your criteria in the {getPortalTitle()} archive.
               </p>
             </div>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Button variant="outline" onClick={handleClearSearch}>
-                Clear Search Query
+                Reset Filters
               </Button>
               <Button variant="secondary" onClick={() => navigate(`/browse/${currentLevel}`)}>
-                View All {currentLevel} Papers
+                View Complete {currentLevel} Archive
               </Button>
             </div>
           </div>

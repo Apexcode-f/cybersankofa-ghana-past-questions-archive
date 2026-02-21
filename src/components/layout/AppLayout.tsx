@@ -2,7 +2,7 @@ import React, { useMemo } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
-import { GraduationCap, Search } from "lucide-react";
+import { GraduationCap, Search, Users, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 interface HeaderProps {
@@ -11,7 +11,8 @@ interface HeaderProps {
 }
 function Header({ hideSidebar, pathname }: HeaderProps) {
   const currentLevel = useMemo(() => {
-    if (pathname.includes('/browse/SHS') || pathname.includes('level=SHS')) return 'SHS';
+    if (pathname.includes('/browse/SHS')) return 'SHS';
+    if (pathname.includes('/browse/NOVDEC')) return 'NOVDEC';
     return 'JHS';
   }, [pathname]);
   return (
@@ -21,15 +22,15 @@ function Header({ hideSidebar, pathname }: HeaderProps) {
           {!hideSidebar && <SidebarTrigger className="md:hidden" />}
           <Link to="/" className="flex items-center gap-2 font-bold text-xl tracking-tight text-primary">
             <GraduationCap className="h-6 w-6" />
-            <span>CyberSankofa</span>
+            <span className="hidden sm:inline">CyberSankofa</span>
           </Link>
           <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
             <Link
               to="/browse/JHS"
               className={cn(
                 "transition-all hover:text-primary relative py-1",
-                pathname.includes('/browse/JHS') 
-                  ? "text-foreground font-semibold after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-primary" 
+                pathname.includes('/browse/JHS')
+                  ? "text-foreground font-semibold after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-primary"
                   : "text-muted-foreground"
               )}
             >
@@ -39,12 +40,23 @@ function Header({ hideSidebar, pathname }: HeaderProps) {
               to="/browse/SHS"
               className={cn(
                 "transition-all hover:text-primary relative py-1",
-                pathname.includes('/browse/SHS') 
-                  ? "text-foreground font-semibold after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-primary" 
+                pathname.includes('/browse/SHS')
+                  ? "text-foreground font-semibold after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-primary"
                   : "text-muted-foreground"
               )}
             >
               Senior High
+            </Link>
+            <Link
+              to="/browse/NOVDEC"
+              className={cn(
+                "transition-all hover:text-primary relative py-1 flex items-center gap-1.5",
+                pathname.includes('/browse/NOVDEC')
+                  ? "text-foreground font-semibold after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-primary"
+                  : "text-muted-foreground"
+              )}
+            >
+              Private (NOV/DEC)
             </Link>
           </nav>
         </div>
@@ -54,7 +66,9 @@ function Header({ hideSidebar, pathname }: HeaderProps) {
               <Search className="h-5 w-5" />
             </Link>
           </Button>
-          <Button className="hidden sm:flex" variant="secondary">Login</Button>
+          <Button className="hidden sm:flex items-center gap-2" variant="secondary">
+            <ShieldCheck className="h-4 w-4" /> Student Login
+          </Button>
         </div>
       </div>
     </header>
@@ -64,14 +78,14 @@ function Footer() {
   return (
     <footer className="border-t py-12 bg-muted/30">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div className="space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+          <div className="space-y-4 md:col-span-2">
             <div className="flex items-center gap-2 font-bold text-lg text-primary">
               <GraduationCap className="h-5 w-5" />
-              <span>CyberSankofa</span>
+              <span>CyberSankofa Digital Archive</span>
             </div>
-            <p className="text-sm text-muted-foreground leading-relaxed">
-              Ghana's premier digital archive for JHS and SHS past questions. Empowerment through accessibility and historical preservation.
+            <p className="text-sm text-muted-foreground leading-relaxed max-w-sm">
+              Ghana's premier digital archive for JHS and SHS past questions. Dedicated to ensuring every student has the tools to succeed in BECE and WASSCE.
             </p>
           </div>
           <div className="space-y-4">
@@ -79,19 +93,20 @@ function Footer() {
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li><Link to="/browse/JHS" className="hover:text-primary transition-colors">JHS Archives</Link></li>
               <li><Link to="/browse/SHS" className="hover:text-primary transition-colors">SHS Archives</Link></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Exam Success Tips</a></li>
+              <li><Link to="/browse/NOVDEC" className="hover:text-primary transition-colors">Private NOV/DEC</Link></li>
             </ul>
           </div>
           <div className="space-y-4">
-            <h4 className="font-semibold text-sm uppercase tracking-wider">Contact</h4>
+            <h4 className="font-semibold text-sm uppercase tracking-wider">Legal</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
-              <li>info@cybersankofa.gh</li>
-              <li>Accra, Ghana</li>
+              <li><a href="#" className="hover:text-primary transition-colors">Terms of Use</a></li>
+              <li><a href="#" className="hover:text-primary transition-colors">Privacy Policy</a></li>
+              <li><a href="#" className="hover:text-primary transition-colors">Copyright Info</a></li>
             </ul>
           </div>
         </div>
         <div className="mt-12 pt-8 border-t text-center text-sm text-muted-foreground">
-          © {new Date().getFullYear()} CyberSankofa. All rights reserved.
+          © {new Date().getFullYear()} CyberSankofa. Education Empowerment for Ghana.
         </div>
       </div>
     </footer>

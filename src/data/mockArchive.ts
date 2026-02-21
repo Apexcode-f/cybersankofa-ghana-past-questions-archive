@@ -1,6 +1,6 @@
 export type Question = {
   id: string;
-  level: 'JHS' | 'SHS';
+  level: 'JHS' | 'SHS' | 'NOVDEC';
   subject: string;
   year: number;
   title: string;
@@ -63,108 +63,192 @@ export const PAST_QUESTIONS: Question[] = [
     difficulty: 'Medium'
   },
   {
-    id: 'shs-7',
+    id: 'shs-nd-1',
     level: 'SHS',
-    subject: 'Financial Accounting',
-    year: 2022,
-    title: 'WASSCE Financial Accounting',
-    content: '1. Prepare a Trading, Profit and Loss account for Kofi Enterprise.\n2. State four reasons why a trial balance may fail to agree.\n3. What is a suspense account?',
-    difficulty: 'Hard'
-  },
-  {
-    id: 'shs-8',
-    level: 'SHS',
-    subject: 'Government',
+    subject: 'Mathematics',
     year: 2023,
-    title: 'WASSCE Government Paper 1',
-    content: '1. Define the concept of Sovereignty.\n2. List four features of a democratic state.\n3. Explain the functions of the Public Service Commission in Ghana.',
+    title: '2023 NOV/DEC Mathematics Paper 1',
+    content: '1. Find the sum of the first 20 terms of an AP.\n2. In a triangle ABC, find the value of x.\n3. Simplify the expression (3x - 5)(2x + 1).',
     difficulty: 'Medium'
   },
   {
-    id: 'shs-9',
+    id: 'shs-nd-2',
     level: 'SHS',
     subject: 'Integrated Science',
-    year: 2023,
-    title: 'WASSCE Integrated Science',
-    content: '1. Describe the carbon cycle.\n2. Explain the principle of the lever.\n3. State three methods of preserving food in rural Ghana.',
-    difficulty: 'Medium'
-  },
-  {
-    id: 'shs-10',
-    level: 'SHS',
-    subject: 'Physics',
     year: 2022,
-    title: 'WASSCE Physics Theory',
-    content: '1. State Newton’s second law of motion.\n2. Calculate the refractive index of a glass block if the angle of incidence is 45° and refraction is 30°.\n3. Define Half-life.',
+    title: '2022 WASSCE NOV/DEC Integrated Science',
+    content: '1. Describe the structure of an atom.\n2. State three reasons for crop rotation.\n3. Explain the term "Balanced Diet".',
     difficulty: 'Hard'
   },
   {
-    id: 'shs-11',
-    level: 'SHS',
-    subject: 'Geography',
-    year: 2021,
-    title: 'WASSCE Geography (Map Work)',
-    content: '1. Calculate the gradient between point A and point B on the provided contour map.\n2. Discuss the socio-economic importance of the Akosombo Dam.\n3. Define Vulcanicity.',
-    difficulty: 'Hard'
-  },
-  {
-    id: 'shs-12',
-    level: 'SHS',
-    subject: 'Literature in English',
+    id: 'nd-1',
+    level: 'NOVDEC',
+    subject: 'Mathematics',
     year: 2023,
-    title: 'WASSCE Literature (African Prose)',
-    content: '1. Discuss the theme of cultural conflict in Amma Darko’s "Faceless".\n2. Analyze the character of Okonkwo in "Things Fall Apart".\n3. Explain the use of irony in the poem "The Panic of Growing Older".',
+    title: '2023 NOV/DEC Core Math P1',
+    content: '1. Solve for x: log(x+1) + log(x-1) = log(3).\n2. Calculate the volume of a sphere with diameter 10cm.\n3. Factorize completely: 4a^2 - 9b^2.',
+    difficulty: 'Hard'
+  },
+  {
+    id: 'nd-2',
+    level: 'NOVDEC',
+    subject: 'English Language',
+    year: 2023,
+    title: '2023 NOV/DEC English P2',
+    content: 'Section B: Comprehension\n\nRead the passage and answer questions below regarding the impact of digital literacy in West Africa.',
     difficulty: 'Medium'
   },
   {
-    id: 'shs-13',
-    level: 'SHS',
-    subject: 'History',
-    year: 2020,
-    title: 'WASSCE History of Ghana',
-    content: '1. Account for the rise of the Asante Empire.\n2. Discuss the impact of the 1948 riots on the independence struggle.\n3. Explain the Bond of 1844.',
+    id: 'nd-3',
+    level: 'NOVDEC',
+    subject: 'Economics',
+    year: 2022,
+    title: '2022 NOV/DEC Economics',
+    content: '1. What is inflation?\n2. Discuss the causes of rural-urban migration in Ghana.\n3. Explain the functions of the Central Bank.',
+    difficulty: 'Medium'
+  },
+  {
+    id: 'nd-4',
+    level: 'NOVDEC',
+    subject: 'Social Studies',
+    year: 2021,
+    title: '2021 NOV/DEC Social Studies',
+    content: '1. Define the term "Nationalism".\n2. Explain three ways to promote national integration.\n3. Discuss the role of the family in society.',
     difficulty: 'Easy'
   },
   {
-    id: 'shs-14',
-    level: 'SHS',
+    id: 'nd-5',
+    level: 'NOVDEC',
+    subject: 'Financial Accounting',
+    year: 2023,
+    title: '2023 NOV/DEC Accounting',
+    content: '1. Explain the "Accrual Concept".\n2. Prepare a Bank Reconciliation Statement for Mary Enterprise.\n3. Define Depreciation.',
+    difficulty: 'Hard'
+  },
+  {
+    id: 'nd-6',
+    level: 'NOVDEC',
     subject: 'ICT',
     year: 2023,
-    title: 'WASSCE ICT Elective',
-    content: '1. What is an IP address?\n2. Write a simple HTML structure for a webpage.\n3. Differentiate between ROM and RAM.',
+    title: '2023 NOV/DEC ICT Elective',
+    content: '1. What is a Relational Database?\n2. Explain the purpose of a Router in a network.\n3. Write a pseudo-code for a sum operation.',
     difficulty: 'Medium'
   },
   {
-    id: 'shs-15',
-    level: 'SHS',
+    id: 'nd-7',
+    level: 'NOVDEC',
     subject: 'Business Administration',
     year: 2022,
-    title: 'WASSCE Business Management',
-    content: '1. Explain the Span of Control.\n2. Discuss the advantages of a partnership over a sole proprietorship.\n3. What is SWOT analysis?',
+    title: '2022 NOV/DEC Business Management',
+    content: '1. Define Leadership.\n2. Discuss the importance of communication in business.\n3. Explain the recruitment process.',
+    difficulty: 'Medium'
+  },
+  {
+    id: 'nd-8',
+    level: 'NOVDEC',
+    subject: 'Integrated Science',
+    year: 2023,
+    title: '2023 NOV/DEC Science P1',
+    content: '1. Explain the law of conservation of energy.\n2. Define "Tissue" in biological systems.\n3. State the properties of acids.',
+    difficulty: 'Medium'
+  },
+  {
+    id: 'nd-9',
+    level: 'NOVDEC',
+    subject: 'History',
+    year: 2021,
+    title: '2021 NOV/DEC Ghana History',
+    content: '1. Discuss the impact of the Trans-Atlantic Slave Trade.\n2. Explain the causes of the 1948 Accra Riots.\n3. Discuss the role of Dr. Kwame Nkrumah.',
+    difficulty: 'Medium'
+  },
+  {
+    id: 'nd-10',
+    level: 'NOVDEC',
+    subject: 'Government',
+    year: 2023,
+    title: '2023 NOV/DEC Government P1',
+    content: '1. Distinguish between a Unitary and Federal state.\n2. Explain the doctrine of Separation of Powers.\n3. List functions of the Judiciary.',
+    difficulty: 'Medium'
+  },
+  {
+    id: 'nd-11',
+    level: 'NOVDEC',
+    subject: 'Mathematics',
+    year: 2022,
+    title: '2022 NOV/DEC Core Math P2',
+    content: '1. Solve the quadratic equation by completing the square.\n2. Calculate the perimeter of a sector.\n3. Find the median of the given data set.',
+    difficulty: 'Hard'
+  },
+  {
+    id: 'nd-12',
+    level: 'NOVDEC',
+    subject: 'English Language',
+    year: 2022,
+    title: '2022 NOV/DEC English P1',
+    content: 'Part A: Objective Tests\n\nChoose the word that is nearest in meaning to the underlined words in the sentences below.',
+    difficulty: 'Easy'
+  },
+  {
+    id: 'nd-13',
+    level: 'NOVDEC',
+    subject: 'Economics',
+    year: 2023,
+    title: '2023 NOV/DEC Economics P1',
+    content: '1. Define Scarcity.\n2. Explain the types of Elasticity of Demand.\n3. What is a Monopolistic market?',
+    difficulty: 'Medium'
+  },
+  {
+    id: 'nd-14',
+    level: 'NOVDEC',
+    subject: 'Financial Accounting',
+    year: 2021,
+    title: '2021 NOV/DEC Accounting P1',
+    content: '1. Prepare a Trial Balance.\n2. Explain the double-entry system.\n3. State two limitations of accounting ratios.',
+    difficulty: 'Hard'
+  },
+  {
+    id: 'nd-15',
+    level: 'NOVDEC',
+    subject: 'Integrated Science',
+    year: 2021,
+    title: '2021 NOV/DEC Integrated Science',
+    content: '1. Explain the process of digestion in humans.\n2. What is a renewable energy source?\n3. Define "Density".',
     difficulty: 'Medium'
   }
 ];
 export const SUBJECTS = {
   JHS: ['Mathematics', 'Science', 'English', 'Social Studies', 'ICT', 'Religious & Moral Education'],
   SHS: [
-    'Mathematics', 
-    'Integrated Science', 
-    'English Language', 
-    'Social Studies', 
-    'Elective Mathematics', 
-    'Physics', 
-    'Chemistry', 
-    'Biology', 
-    'Government', 
-    'History', 
-    'Economics', 
-    'Literature in English', 
-    'Geography', 
-    'French', 
-    'Twi', 
-    'Principles of Business', 
-    'Business Administration', 
-    'Financial Accounting', 
+    'Mathematics',
+    'Integrated Science',
+    'English Language',
+    'Social Studies',
+    'Elective Mathematics',
+    'Physics',
+    'Chemistry',
+    'Biology',
+    'Government',
+    'History',
+    'Economics',
+    'Literature in English',
+    'Geography',
+    'French',
+    'Twi',
+    'Principles of Business',
+    'Business Administration',
+    'Financial Accounting',
+    'ICT'
+  ],
+  NOVDEC: [
+    'Mathematics',
+    'English Language',
+    'Integrated Science',
+    'Social Studies',
+    'Economics',
+    'Financial Accounting',
+    'Government',
+    'History',
+    'Business Administration',
     'ICT'
   ]
 };

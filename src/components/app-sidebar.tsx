@@ -19,7 +19,8 @@ import {
   Quote,
   Atom,
   FlaskConical,
-  Dna
+  Dna,
+  Users
 } from "lucide-react";
 import {
   Sidebar,
@@ -62,9 +63,10 @@ export function AppSidebar(): JSX.Element {
   // Robust level detection
   const currentLevel = useMemo(() => {
     if (level === "SHS") return "SHS";
+    if (level === "NOVDEC") return "NOVDEC";
     return "JHS";
   }, [level]);
-  const subjects = SUBJECTS[currentLevel];
+  const subjects = SUBJECTS[currentLevel as keyof typeof SUBJECTS] || SUBJECTS.JHS;
   const activeSubject = searchParams.get('subject');
   return (
     <Sidebar variant="inset" className="border-r">
@@ -72,22 +74,28 @@ export function AppSidebar(): JSX.Element {
         <div className="flex flex-col gap-4">
           <div className="px-2">
             <h2 className="text-lg font-bold tracking-tight">Archive Browser</h2>
-            <p className="text-xs text-muted-foreground uppercase font-semibold">
-              Select Grade Level
+            <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-tighter">
+              Selected Examination Portal
             </p>
           </div>
-          <div className="flex gap-2 p-1 bg-muted rounded-md">
+          <div className="grid grid-cols-1 gap-1.5 p-1.5 bg-muted rounded-lg border">
             <Link
               to="/browse/JHS"
-              className={`flex-1 text-center py-1.5 text-xs font-medium rounded transition-all ${currentLevel === 'JHS' ? 'bg-background shadow-sm text-primary' : 'text-muted-foreground hover:text-foreground'}`}
+              className={`flex items-center gap-2 px-3 py-1.5 text-xs font-semibold rounded-md transition-all ${currentLevel === 'JHS' ? 'bg-background shadow-sm text-primary border border-primary/20' : 'text-muted-foreground hover:bg-background/50'}`}
             >
-              JHS
+              <GraduationCap className="size-3.5" /> JHS (BECE)
             </Link>
             <Link
               to="/browse/SHS"
-              className={`flex-1 text-center py-1.5 text-xs font-medium rounded transition-all ${currentLevel === 'SHS' ? 'bg-background shadow-sm text-primary' : 'text-muted-foreground hover:text-foreground'}`}
+              className={`flex items-center gap-2 px-3 py-1.5 text-xs font-semibold rounded-md transition-all ${currentLevel === 'SHS' ? 'bg-background shadow-sm text-primary border border-primary/20' : 'text-muted-foreground hover:bg-background/50'}`}
             >
-              SHS
+              <Library className="size-3.5" /> SHS (WASSCE)
+            </Link>
+            <Link
+              to="/browse/NOVDEC"
+              className={`flex items-center gap-2 px-3 py-1.5 text-xs font-semibold rounded-md transition-all ${currentLevel === 'NOVDEC' ? 'bg-background shadow-sm text-primary border border-primary/20' : 'text-muted-foreground hover:bg-background/50'}`}
+            >
+              <Users className="size-3.5" /> NOV/DEC (Private)
             </Link>
           </div>
         </div>
@@ -137,3 +145,4 @@ export function AppSidebar(): JSX.Element {
     </Sidebar>
   );
 }
+import { GraduationCap } from "lucide-react";
