@@ -2,8 +2,9 @@ import React, { useMemo } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
-import { GraduationCap, Search, Users, ShieldCheck } from "lucide-react";
+import { GraduationCap, Search, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { cn } from "@/lib/utils";
 import { PAST_QUESTIONS } from "@/data/mockArchive";
 interface HeaderProps {
@@ -69,7 +70,8 @@ function Header({ hideSidebar, pathname }: HeaderProps) {
             </Link>
           </nav>
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 sm:gap-4">
+          <ThemeToggle />
           <Button variant="ghost" size="icon" asChild title={`Search ${currentLevel} Archives`}>
             <Link to={`/browse/${currentLevel}`}>
               <Search className="h-5 w-5" />
