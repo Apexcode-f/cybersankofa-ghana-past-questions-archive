@@ -1,5 +1,5 @@
 import React from "react";
-import { Link, useParams, useLocation, useSearchParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import {
   BookOpen,
   Calculator,
@@ -8,7 +8,18 @@ import {
   Globe,
   Cpu,
   ScrollText,
-  LayoutGrid
+  LayoutGrid,
+  TrendingUp,
+  Landmark,
+  History,
+  Map,
+  Library,
+  Briefcase,
+  Wallet,
+  Quote,
+  Atom,
+  FlaskConical,
+  Dna
 } from "lucide-react";
 import {
   Sidebar,
@@ -22,18 +33,32 @@ import {
 } from "@/components/ui/sidebar";
 import { SUBJECTS } from "@/data/mockArchive";
 const subjectIconMap: Record<string, React.ReactNode> = {
+  // Core & Math
   "Mathematics": <Calculator className="size-4" />,
-  "Elective Math": <Calculator className="size-4" />,
+  "Elective Mathematics": <Calculator className="size-4" />,
+  // Sciences
   "Science": <Beaker className="size-4" />,
-  "Core Science": <Beaker className="size-4" />,
-  "Physics": <Beaker className="size-4" />,
+  "Integrated Science": <Atom className="size-4" />,
+  "Physics": <FlaskConical className="size-4" />,
   "Chemistry": <Beaker className="size-4" />,
-  "Biology": <Beaker className="size-4" />,
+  "Biology": <Dna className="size-4" />,
+  // Languages & Humanities
   "English": <Languages className="size-4" />,
   "English Language": <Languages className="size-4" />,
+  "French": <Quote className="size-4" />,
+  "Twi": <Quote className="size-4" />,
   "Social Studies": <Globe className="size-4" />,
-  "ICT": <Cpu className="size-4" />,
+  "Geography": <Map className="size-4" />,
+  "History": <History className="size-4" />,
+  "Government": <Landmark className="size-4" />,
+  "Literature in English": <Library className="size-4" />,
   "Religious & Moral Education": <ScrollText className="size-4" />,
+  // Business & Tech
+  "Economics": <TrendingUp className="size-4" />,
+  "Principles of Business": <Briefcase className="size-4" />,
+  "Business Administration": <Briefcase className="size-4" />,
+  "Financial Accounting": <Wallet className="size-4" />,
+  "ICT": <Cpu className="size-4" />,
 };
 export function AppSidebar(): JSX.Element {
   const { level } = useParams();
@@ -67,13 +92,13 @@ export function AppSidebar(): JSX.Element {
           </div>
         </div>
       </SidebarHeader>
-      <SidebarContent>
+      <SidebarContent className="overflow-y-auto">
         <SidebarGroup>
           <SidebarGroupLabel>Library Navigation</SidebarGroupLabel>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton 
-                asChild 
+              <SidebarMenuButton
+                asChild
                 tooltip="All Archives"
                 isActive={!activeSubject}
               >
@@ -92,8 +117,8 @@ export function AppSidebar(): JSX.Element {
               const isActive = activeSubject === sub;
               return (
                 <SidebarMenuItem key={sub}>
-                  <SidebarMenuButton 
-                    asChild 
+                  <SidebarMenuButton
+                    asChild
                     isActive={isActive}
                     className={isActive ? "bg-accent text-accent-foreground font-medium" : ""}
                   >
