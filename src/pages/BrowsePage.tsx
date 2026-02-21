@@ -1,98 +1,100 @@
-import React, { useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import { RetroLayout } from '@/components/retro/RetroLayout';
-import { RetroWindow } from '@/components/retro/RetroWindow';
-import { RetroCard } from '@/components/retro/RetroCard';
-import { PAST_QUESTIONS, SUBJECTS } from '@/data/mockArchive';
-import { Folder, FileText, ChevronRight, Search } from 'lucide-react';
+import React, { useState, useMemo } from 'react';
+import { useParams, useSearchParams, useNavigate } from 'react-router-dom';
+import { AppLayout } from '@/components/layout/AppLayout';
+import { Input } from '@/components/ui/input';
+import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { PAST_QUESTIONS } from '@/data/mockArchive';
+import { Search, FileText, Calendar, Filter, ArrowRight, BookOpen } from 'lucide-react';
 export function BrowsePage() {
   const { level } = useParams();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const currentLevel = level === 'SHS' ? 'SHS' : 'JHS';
-  const [selectedSubject, setSelectedSubject] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const subjects = SUBJECTS[currentLevel as keyof typeof SUBJECTS];
-  const filteredQuestions = PAST_QUESTIONS.filter(q => 
-    q.level === currentLevel && 
-    (!selectedSubject || q.subject === selectedSubject) &&
-    q.title.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const currentLevel = level === 'SHS' ? 'SHS' : 'JHS';
+  const activeSubject = searchParams.get('subject');
+  const filteredQuestions = useMemo(() => {
+    return PAST_QUESTIONS.filter(q =>
+      q.level === currentLevel &&
+      (!activeSubject || q.subject === activeSubject) &&
+      (q.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
+       q.subject.toLowerCase().includes(searchQuery.toLowerCase()))
+    );
+  }, [currentLevel, activeSubject, searchQuery]);
   return (
-    <RetroLayout>
-      <div className="flex flex-col md:flex-row gap-6 h-full">
-        {/* Navigation Sidebar */}
-        <RetroWindow title={`Explorer - ${currentLevel}`} className="w-full md:w-64 h-full">
+    <AppLayout>
+      <div className="space-y-8">
+        {/* Page Header */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="space-y-2">
-            <h3 className="font-bold border-b border-gray-300 pb-1 mb-2">Subjects</h3>
-            <div className="space-y-1">
-              <div 
-                onClick={() => setSelectedSubject(null)}
-                className={`flex items-center gap-2 p-1 cursor-pointer hover:bg-retro-blue hover:text-white ${!selectedSubject ? 'bg-retro-blue text-white' : ''}`}
-              >
-                <Folder className="w-4 h-4" />
-                <span>All Subjects</span>
-              </div>
-              {subjects.map(sub => (
-                <div 
-                  key={sub}
-                  onClick={() => setSelectedSubject(sub)}
-                  className={`flex items-center gap-2 p-1 cursor-pointer hover:bg-retro-blue hover:text-white ${selectedSubject === sub ? 'bg-retro-blue text-white' : ''}`}
-                >
-                  <Folder className="w-4 h-4" />
-                  <span>{sub}</span>
-                </div>
-              ))}
-            </div>
+            <h1 className="text-3xl font-bold tracking-tight">
+              {currentLevel} Archive {activeSubject ? ` - ${activeSubject}` : ''}
+            </h1>
+            <p className="text-muted-foreground">
+              Showing {filteredQuestions.length} exam papers for {currentLevel} students.
+            </p>
           </div>
-        </RetroWindow>
-        {/* Main Content Area */}
-        <div className="flex-1 flex flex-col gap-4">
-          <RetroWindow title="Archive_Files">
-            <div className="space-y-4">
-              <div className="flex items-center gap-2 bg-gray-100 p-2 border-b border-gray-300">
-                <Search className="w-4 h-4" />
-                <input 
-                  type="text" 
-                  placeholder="Search archives..."
-                  className="bg-transparent outline-none flex-1 text-sm"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                />
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {filteredQuestions.length > 0 ? (
-                  filteredQuestions.map(q => (
-                    <RetroCard 
-                      key={q.id} 
-                      onClick={() => navigate(`/question/${q.id}`)}
-                      className="flex flex-col gap-2 border-dashed border-gray-400"
-                    >
-                      <div className="flex items-center gap-2 text-retro-blue font-bold">
-                        <FileText className="w-5 h-5" />
-                        <span className="truncate">{q.title}</span>
-                      </div>
-                      <div className="flex justify-between text-[10px] text-gray-600 uppercase">
-                        <span>{q.subject}</span>
-                        <span>{q.year}</span>
-                      </div>
-                      <div className={`text-[10px] px-1 w-fit border ${
-                        q.difficulty === 'Hard' ? 'border-red-500 text-red-500' : 
-                        q.difficulty === 'Medium' ? 'border-orange-500 text-orange-500' : 'border-green-500 text-green-500'
-                      }`}>
-                        {q.difficulty}
-                      </div>
-                    </RetroCard>
-                  ))
-                ) : (
-                  <div className="col-span-full py-20 text-center text-gray-400">
-                    <p>No files found in directory.</p>
+          <div className="relative w-full md:w-80">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input 
+              placeholder="Search by title or topic..." 
+              className="pl-10"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </div>
+        </div>
+        {/* Results Grid */}
+        {filteredQuestions.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredQuestions.map((q) => (
+              <Card key={q.id} className="group hover:border-primary transition-all hover:shadow-md flex flex-col">
+                <CardHeader className="space-y-2 flex-1">
+                  <div className="flex justify-between items-start">
+                    <div className="p-2 bg-primary/10 rounded-lg">
+                      <FileText className="h-6 w-6 text-primary" />
+                    </div>
+                    <Badge variant={q.difficulty === 'Hard' ? 'destructive' : q.difficulty === 'Medium' ? 'default' : 'secondary'}>
+                      {q.difficulty}
+                    </Badge>
                   </div>
-                )}
+                  <h3 className="text-lg font-bold leading-tight group-hover:text-primary transition-colors">
+                    {q.title}
+                  </h3>
+                  <div className="flex items-center gap-4 text-sm text-muted-foreground pt-1">
+                    <span className="flex items-center gap-1"><BookOpen className="h-3 w-3" /> {q.subject}</span>
+                    <span className="flex items-center gap-1"><Calendar className="h-3 w-3" /> {q.year}</span>
+                  </div>
+                </CardHeader>
+                <CardFooter className="pt-0">
+                  <Button className="w-full mt-2" onClick={() => navigate(`/question/${q.id}`)}>
+                    View Question Paper
+                    <ArrowRight className="ml-2 h-4 w-4" />
+                  </Button>
+                </CardFooter>
+              </Card>
+            ))}
+          </div>
+        ) : (
+          <div className="py-24 text-center space-y-4 border-2 border-dashed rounded-xl bg-muted/30">
+            <div className="flex justify-center">
+              <div className="p-4 bg-muted rounded-full">
+                <Search className="h-12 w-12 text-muted-foreground/50" />
               </div>
             </div>
-          </RetroWindow>
-        </div>
+            <div className="space-y-2">
+              <h2 className="text-xl font-semibold">No questions found</h2>
+              <p className="text-muted-foreground max-w-sm mx-auto">
+                Try adjusting your search query or subject filters to find what you're looking for.
+              </p>
+            </div>
+            <Button variant="outline" onClick={() => { setSearchQuery(''); navigate(`/browse/${currentLevel}`); }}>
+              Clear All Filters
+            </Button>
+          </div>
+        )}
       </div>
-    </RetroLayout>
+    </AppLayout>
   );
 }

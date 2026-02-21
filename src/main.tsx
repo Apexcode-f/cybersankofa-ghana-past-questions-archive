@@ -14,7 +14,13 @@ import '@/index.css'
 import { HomePage } from '@/pages/HomePage'
 import { BrowsePage } from '@/pages/BrowsePage'
 import { QuestionReaderPage } from '@/pages/QuestionReaderPage'
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 1000 * 60 * 5, // 5 minutes
+    },
+  },
+});
 const router = createBrowserRouter([
   {
     path: "/",

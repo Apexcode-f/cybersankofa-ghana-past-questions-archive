@@ -1,68 +1,100 @@
 import React from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { RetroLayout } from '@/components/retro/RetroLayout';
-import { RetroWindow } from '@/components/retro/RetroWindow';
+import { AppLayout } from '@/components/layout/AppLayout';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
 import { PAST_QUESTIONS } from '@/data/mockArchive';
-import { Printer, Download, ArrowLeft, Bookmark } from 'lucide-react';
+import { 
+  ArrowLeft, 
+  Printer, 
+  Download, 
+  Bookmark, 
+  Share2, 
+  Maximize2,
+  AlertCircle
+} from 'lucide-react';
 export function QuestionReaderPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const question = PAST_QUESTIONS.find(q => q.id === id);
   if (!question) {
     return (
-      <RetroLayout>
-        <RetroWindow title="Error_404.err">
-          <div className="p-10 text-center space-y-4">
-            <h2 className="text-xl text-red-600 font-bold">FILE NOT FOUND</h2>
-            <p>The requested question record could not be retrieved from the database.</p>
-            <button onClick={() => navigate(-1)} className="retro-btn">Return</button>
+      <AppLayout hideSidebar>
+        <div className="max-w-md mx-auto py-24 text-center space-y-6">
+          <div className="flex justify-center">
+            <AlertCircle className="h-16 w-16 text-destructive" />
           </div>
-        </RetroWindow>
-      </RetroLayout>
+          <div className="space-y-2">
+            <h1 className="text-2xl font-bold">Document Not Found</h1>
+            <p className="text-muted-foreground">The question paper you're looking for doesn't exist or has been moved.</p>
+          </div>
+          <Button onClick={() => navigate('/')} className="w-full">Return Home</Button>
+        </div>
+      </AppLayout>
     );
   }
   return (
-    <RetroLayout>
-      <div className="max-w-4xl mx-auto h-full flex flex-col gap-4">
-        <div className="flex items-center gap-2">
-          <button onClick={() => navigate(-1)} className="retro-btn flex items-center gap-1">
-            <ArrowLeft className="w-4 h-4" /> Back
-          </button>
+    <AppLayout hideSidebar>
+      <div className="max-w-4xl mx-auto space-y-6">
+        {/* Navigation / Toolbar Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className="w-fit">
+            <ArrowLeft className="mr-2 h-4 w-4" /> Back to Archive
+          </Button>
+          <div className="flex items-center gap-2">
+            <Button variant="outline" size="sm"><Bookmark className="mr-2 h-4 w-4" /> Save</Button>
+            <Button variant="outline" size="sm"><Printer className="mr-2 h-4 w-4" /> Print</Button>
+            <Button variant="default" size="sm"><Download className="mr-2 h-4 w-4" /> Download PDF</Button>
+          </div>
         </div>
-        <RetroWindow 
-          title={`Reader - ${question.title}.doc`}
-          className="flex-1"
-        >
-          <div className="flex flex-col h-full bg-[#f8f8f8] border border-gray-300 p-1">
-            {/* Toolbar */}
-            <div className="bg-retro-gray border-b border-gray-400 p-2 flex gap-4">
-              <button className="flex items-center gap-1 text-xs hover:bg-gray-300 p-1" title="Print Document">
-                <Printer className="w-4 h-4" /> Print
-              </button>
-              <button className="flex items-center gap-1 text-xs hover:bg-gray-300 p-1" title="Download Offline">
-                <Download className="w-4 h-4" /> Save
-              </button>
-              <button className="flex items-center gap-1 text-xs hover:bg-gray-300 p-1" title="Bookmark">
-                <Bookmark className="w-4 h-4" /> Bookmark
-              </button>
-            </div>
-            {/* Document Content */}
-            <div className="flex-1 overflow-auto p-8 font-serif leading-relaxed text-black max-w-2xl mx-auto bg-white shadow-sm mt-4 mb-4">
-              <div className="text-center border-b-2 border-black pb-4 mb-8">
-                <h1 className="text-2xl font-bold uppercase tracking-widest">{question.level} PAST QUESTIONS</h1>
-                <p className="text-lg">{question.subject} - {question.year}</p>
-                <p className="text-sm italic">Difficulty: {question.difficulty}</p>
+        {/* Main Document Viewer */}
+        <Card className="shadow-xl border-t-4 border-t-primary">
+          <CardContent className="p-8 md:p-16 space-y-12">
+            {/* Document Header */}
+            <div className="text-center space-y-4">
+              <div className="flex justify-center gap-2 mb-2">
+                <Badge variant="outline" className="px-4 py-1">{question.level} Archive</Badge>
+                <Badge variant="secondary" className="px-4 py-1">{question.difficulty} Difficulty</Badge>
               </div>
-              <div className="whitespace-pre-line text-lg">
+              <h1 className="text-3xl md:text-4xl font-extrabold uppercase tracking-tight text-foreground">
+                {question.subject}
+              </h1>
+              <p className="text-xl font-medium text-muted-foreground">Examination Year: {question.year}</p>
+              <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
+                <span>Official Archive ID: {question.id}</span>
+                <Separator orientation="vertical" className="h-4" />
+                <span>Verified Source</span>
+              </div>
+            </div>
+            <Separator className="bg-foreground/10" />
+            {/* Content Area */}
+            <div className="prose prose-blue max-w-none prose-lg md:prose-xl leading-relaxed font-sans text-foreground/90">
+              <div className="whitespace-pre-line">
                 {question.content}
               </div>
-              <div className="mt-20 pt-8 border-t border-gray-300 text-center text-xs text-gray-500">
-                End of Document - CyberSankofa Digital Archive
+            </div>
+            <Separator className="bg-foreground/5 mt-16" />
+            {/* Document Footer */}
+            <div className="flex flex-col items-center gap-4 pt-4 text-sm text-muted-foreground">
+              <p className="italic">© CyberSankofa Digital Archive Systems - Education for All</p>
+              <div className="flex items-center gap-6">
+                <button className="hover:text-primary flex items-center gap-1 transition-colors"><Share2 className="h-4 w-4" /> Share</button>
+                <button className="hover:text-primary flex items-center gap-1 transition-colors"><Maximize2 className="h-4 w-4" /> Fullscreen</button>
               </div>
             </div>
+          </CardContent>
+        </Card>
+        {/* Bottom Call to Action */}
+        <div className="bg-primary/5 rounded-xl p-6 flex flex-col md:flex-row items-center justify-between gap-4 border border-primary/10">
+          <div>
+            <h4 className="font-semibold">Need help with these questions?</h4>
+            <p className="text-sm text-muted-foreground">Access our curated solutions and tutor guides for this paper.</p>
           </div>
-        </RetroWindow>
+          <Button variant="secondary">View Answer Key</Button>
+        </div>
       </div>
-    </RetroLayout>
+    </AppLayout>
   );
 }

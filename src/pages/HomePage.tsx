@@ -1,73 +1,114 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { RetroLayout } from '@/components/retro/RetroLayout';
-import { RetroWindow } from '@/components/retro/RetroWindow';
-import { Library, Info, Mail, Github, ExternalLink } from 'lucide-react';
+import { AppLayout } from '@/components/layout/AppLayout';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { BookOpen, GraduationCap, ChevronRight, Star, Clock, Download } from 'lucide-react';
 export function HomePage() {
-  const DesktopIcon = ({ to, icon: Icon, label }: { to: string; icon: any; label: string }) => (
-    <Link to={to} className="flex flex-col items-center gap-1 group w-20 text-center">
-      <div className="p-3 group-hover:bg-retro-blue/20 rounded-sm">
-        <Icon className="w-10 h-10 text-neon-green" />
-      </div>
-      <span className="text-xs bg-black/50 px-1 text-white group-hover:bg-retro-blue group-hover:text-white">
-        {label}
-      </span>
-    </Link>
-  );
   return (
-    <RetroLayout>
-      <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-8 h-full items-start">
-        <DesktopIcon to="/browse/JHS" icon={Library} label="JHS Library" />
-        <DesktopIcon to="/browse/SHS" icon={Library} label="SHS Library" />
-        <DesktopIcon to="/" icon={Info} label="About.exe" />
-        <DesktopIcon to="/" icon={Mail} label="Contact" />
-        {/* Welcome Window */}
-        <div className="col-span-full md:col-span-3 mt-8">
-          <RetroWindow title="CyberSankofa_v1.0.txt">
-            <div className="space-y-4 font-pixel">
-              <h1 className="text-2xl font-bold text-retro-blue underline">Welcome to CyberSankofa!</h1>
-              <div className="marquee-container bg-black text-neon-green py-1">
-                <p className="marquee-text text-lg">
-                  *** LATEST UPDATES: 2023 BECE MATHEMATICS ADDED *** WASSCE SCIENCE PREP LOADED *** NEW SYSTEM UPDATE READY ***
-                </p>
-              </div>
-              <p>Ghana's premiere digital archive for Junior and Senior High School past questions.</p>
-              <p>Browse through subjects and years to prepare for your final examinations with the speed of light.</p>
-              <div className="border-t border-gray-300 pt-4 flex gap-4">
-                <a href="#" className="flex items-center gap-1 text-xs text-blue-800 hover:underline">
-                  <Github className="w-3 h-3" /> Source
-                </a>
-                <a href="#" className="flex items-center gap-1 text-xs text-blue-800 hover:underline">
-                  <ExternalLink className="w-3 h-3" /> WAEC Portal
-                </a>
-              </div>
-            </div>
-          </RetroWindow>
+    <AppLayout hideSidebar>
+      {/* Hero Section */}
+      <section className="text-center py-16 md:py-24 space-y-6">
+        <Badge variant="secondary" className="px-3 py-1 text-sm font-medium">
+          Official 2024 Archive Updates
+        </Badge>
+        <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight text-foreground max-w-4xl mx-auto">
+          Master Your Exams with <span className="text-primary">CyberSankofa</span>
+        </h1>
+        <p className="text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+          Access a comprehensive digital library of JHS and SHS past questions. Designed to help Ghanaian students achieve academic excellence.
+        </p>
+        <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
+          <Button size="lg" className="px-8 text-lg" asChild>
+            <Link to="/browse/JHS">Explore JHS Archives</Link>
+          </Button>
+          <Button size="lg" variant="outline" className="px-8 text-lg" asChild>
+            <Link to="/browse/SHS">Senior High Portal</Link>
+          </Button>
         </div>
-        {/* System Info Window */}
-        <div className="col-span-full md:col-span-2 mt-8 md:ml-4">
-          <RetroWindow title="System_Status.sys" icon={<Info className="w-3 h-3" />}>
-            <div className="text-xs space-y-2">
-              <div className="flex justify-between">
-                <span>CPU:</span>
-                <span className="text-retro-blue">CYBER-SANKOFA-8086</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Memory:</span>
-                <span className="text-retro-blue">640 KB OK</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Network:</span>
-                <span className="text-green-600">CONNECTED</span>
-              </div>
-              <div className="mt-4 bg-gray-200 h-4 border border-gray-400 relative">
-                <div className="bg-retro-blue h-full w-[85%] animate-pulse" />
-                <span className="absolute inset-0 flex items-center justify-center text-[10px] text-white">85% Loaded</span>
-              </div>
+      </section>
+      {/* Feature Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 my-12">
+        <Card className="hover:shadow-lg transition-shadow border-2 border-primary/10">
+          <CardHeader>
+            <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center mb-4">
+              <BookOpen className="h-6 w-6 text-primary" />
             </div>
-          </RetroWindow>
-        </div>
+            <CardTitle className="text-2xl">Junior High School</CardTitle>
+            <CardDescription>Comprehensive BECE past questions from 1990 to present.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ul className="space-y-3">
+              {['Mathematics & Science', 'English & Social Studies', 'ICT & Vocational Skills'].map(item => (
+                <li key={item} className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <ChevronRight className="h-4 w-4 text-primary" /> {item}
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+          <CardFooter>
+            <Button variant="ghost" className="w-full group" asChild>
+              <Link to="/browse/JHS">
+                Enter JHS Library <ChevronRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
+              </Link>
+            </Button>
+          </CardFooter>
+        </Card>
+        <Card className="hover:shadow-lg transition-shadow border-2 border-primary/10">
+          <CardHeader>
+            <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center mb-4">
+              <GraduationCap className="h-6 w-6 text-primary" />
+            </div>
+            <CardTitle className="text-2xl">Senior High School</CardTitle>
+            <CardDescription>WASSCE Elective and Core subjects prepared for your success.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ul className="space-y-3">
+              {['Core & Elective Maths', 'General Science & Business', 'Arts & Vocational Studies'].map(item => (
+                <li key={item} className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <ChevronRight className="h-4 w-4 text-primary" /> {item}
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+          <CardFooter>
+            <Button variant="ghost" className="w-full group" asChild>
+              <Link to="/browse/SHS">
+                Enter SHS Library <ChevronRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
+              </Link>
+            </Button>
+          </CardFooter>
+        </Card>
       </div>
-    </RetroLayout>
+      {/* Latest Updates Section */}
+      <section className="bg-muted/50 rounded-2xl p-8 md:p-12 border">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+          <div>
+            <h2 className="text-3xl font-bold">Latest Archive Releases</h2>
+            <p className="text-muted-foreground">Stay updated with the newest additions to our library.</p>
+          </div>
+          <Button variant="outline">View All Updates</Button>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {[
+            { title: "2023 BECE Mathematics", type: "JHS", date: "2 days ago" },
+            { title: "2023 WASSCE Elective Math", type: "SHS", date: "1 week ago" },
+            { title: "2022 Integrated Science", type: "JHS", date: "2 weeks ago" }
+          ].map((update, i) => (
+            <div key={i} className="flex items-center gap-4 p-4 bg-background rounded-lg border hover:border-primary transition-colors cursor-pointer">
+              <div className="p-2 bg-muted rounded-md"><Clock className="h-5 w-5 text-primary" /></div>
+              <div>
+                <p className="font-semibold text-sm">{update.title}</p>
+                <div className="flex items-center gap-2 mt-1">
+                  <Badge variant="outline" className="text-[10px] h-4">{update.type}</Badge>
+                  <span className="text-[10px] text-muted-foreground">{update.date}</span>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    </AppLayout>
   );
 }
