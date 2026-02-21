@@ -2,7 +2,7 @@ import React, { useMemo } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
-import { GraduationCap, Search, ShieldCheck, LogOut, LayoutDashboard, Trophy, Settings } from "lucide-react";
+import { GraduationCap, Search, ShieldCheck, LogOut, LayoutDashboard, Trophy, Settings, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { LoginDialog } from "@/components/auth/LoginDialog";
@@ -23,8 +23,9 @@ interface HeaderProps {
   pathname: string;
 }
 const Header = ({ hideSidebar, pathname }: HeaderProps) => {
-  const userEmail = useAuthStore((s) => s.user?.email);
-  const userName = useAuthStore((s) => s.user?.name);
+  const user = useAuthStore((s) => s.user);
+  const userEmail = user?.email;
+  const userName = user?.name;
   const logout = useAuthStore((s) => s.logout);
   const navigate = useNavigate();
   const currentLevel = useMemo(() => {
@@ -39,49 +40,43 @@ const Header = ({ hideSidebar, pathname }: HeaderProps) => {
     return 'JHS';
   }, [pathname]);
   const isAdmin = userEmail === 'admin@example.com';
+  const navLinks = [
+    { name: "Junior High", path: "/browse/JHS" },
+    { name: "Senior High", path: "/browse/SHS" },
+    { name: "Leaderboard", path: "/leaderboard", icon: Trophy },
+  ];
   return (
     <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex h-16 items-center justify-between">
         <div className="flex items-center gap-4 md:gap-8">
-          {!hideSidebar && <SidebarTrigger className="md:hidden" />}
-          <Link to="/" className="flex items-center gap-2 font-bold text-xl tracking-tight text-primary">
+          {!hideSidebar && (
+            <SidebarTrigger className="md:hidden">
+              <Menu className="h-5 w-5" />
+            </SidebarTrigger>
+          )}
+          <Link to="/" className="flex items-center gap-2 font-black text-xl tracking-tighter text-primary">
             <GraduationCap className="h-6 w-6" />
             <span className="hidden sm:inline">CyberSankofa</span>
           </Link>
-          <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
-            <Link
-              to="/browse/JHS"
-              className={cn(
-                "transition-all hover:text-primary relative py-1",
-                pathname.includes('/browse/JHS')
-                  ? "text-foreground font-semibold after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-primary"
-                  : "text-muted-foreground"
-              )}
-            >
-              Junior High
-            </Link>
-            <Link
-              to="/browse/SHS"
-              className={cn(
-                "transition-all hover:text-primary relative py-1",
-                pathname.includes('/browse/SHS')
-                  ? "text-foreground font-semibold after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-primary"
-                  : "text-muted-foreground"
-              )}
-            >
-              Senior High
-            </Link>
-            <Link
-              to="/leaderboard"
-              className={cn(
-                "transition-all hover:text-primary relative py-1 flex items-center gap-1.5",
-                pathname === '/leaderboard'
-                  ? "text-foreground font-semibold after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-primary"
-                  : "text-muted-foreground"
-              )}
-            >
-              <Trophy className="h-4 w-4" /> Leaderboard
-            </Link>
+          <nav className="hidden md:flex items-center gap-6 text-sm font-semibold">
+            {navLinks.map((link) => {
+              const isActive = pathname.startsWith(link.path);
+              return (
+                <Link
+                  key={link.path}
+                  to={link.path}
+                  className={cn(
+                    "transition-all hover:text-primary relative py-1 flex items-center gap-1.5",
+                    isActive
+                      ? "text-foreground after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-primary"
+                      : "text-muted-foreground"
+                  )}
+                >
+                  {link.icon && <link.icon className="h-4 w-4" />}
+                  {link.name}
+                </Link>
+              );
+            })}
           </nav>
         </div>
         <div className="flex items-center gap-2 sm:gap-4">
@@ -113,6 +108,10 @@ const Header = ({ hideSidebar, pathname }: HeaderProps) => {
                 <DropdownMenuItem onClick={() => navigate('/dashboard')}>
                   <LayoutDashboard className="mr-2 h-4 w-4" />
                   <span>Dashboard</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => navigate('/leaderboard')}>
+                  <Trophy className="mr-2 h-4 w-4" />
+                  <span>Rankings</span>
                 </DropdownMenuItem>
                 {isAdmin && (
                   <DropdownMenuItem onClick={() => navigate('/admin')}>
@@ -154,7 +153,7 @@ const Footer = () => {
             </p>
           </div>
           <div className="space-y-4">
-            <h4 className="font-semibold text-sm uppercase tracking-wider">Resources</h4>
+            <h4 className="font-semibold text-sm uppercase tracking-wider text-foreground">Resources</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li><Link to="/browse/JHS" className="hover:text-primary transition-colors">JHS Archives</Link></li>
               <li><Link to="/browse/SHS" className="hover:text-primary transition-colors">SHS Archives</Link></li>
@@ -162,7 +161,7 @@ const Footer = () => {
             </ul>
           </div>
           <div className="space-y-4">
-            <h4 className="font-semibold text-sm uppercase tracking-wider">Legal</h4>
+            <h4 className="font-semibold text-sm uppercase tracking-wider text-foreground">Legal</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li><a href="#" className="hover:text-primary transition-colors">Terms of Use</a></li>
               <li><a href="#" className="hover:text-primary transition-colors">Privacy Policy</a></li>
