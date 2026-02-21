@@ -1,129 +1,60 @@
-/**
- * FRANKO PASSCO ARCHIVE CORE DATA
- * This file contains the initial seed data for the Franko Passco archive store.
- * During runtime, always source subjects and questions from useArchiveStore.
- */
 export type Question = {
   id: string;
-  level: 'JHS' | 'SHS' | 'NOVDEC';
+  level: 'JHS' | 'SHS';
   subject: string;
   year: number;
   title: string;
   content: string;
-  answers?: string;
+  difficulty: 'Easy' | 'Medium' | 'Hard';
 };
-export const INITIAL_SUBJECTS = {
-  JHS: [
-    'Mathematics',
-    'Integrated Science',
-    'English Language',
-    'Social Studies',
-    'Religious & Moral Education',
-    'ICT',
-    'Creative Arts & Design',
-    'Career Technology'
-  ],
-  SHS: [
-    'Core Mathematics',
-    'Integrated Science',
-    'English Language',
-    'Social Studies',
-    'Physics',
-    'Chemistry',
-    'Biology',
-    'Elective Mathematics',
-    'Government',
-    'History',
-    'Economics',
-    'Literature-in-English',
-    'Geography',
-    'Christian Religious Studies',
-    'French',
-    'Twi',
-    'Principles of Costing',
-    'Business Management',
-    'Financial Accounting',
-    'Elective ICT'
-  ],
-  NOVDEC: [
-    'Core Mathematics',
-    'English Language',
-    'Economics',
-    'Business Management',
-    'Integrated Science',
-    'Social Studies',
-    'Government',
-    'Financial Accounting'
-  ]
-};
-const BECE_HIGH_FIDELITY: Record<string, Record<number, string>> = {
-  'Mathematics': {
-    2024: `SECTION A: OBJECTIVE TEST\n1. If P = {factors of 12} and Q = {multiples of 3 less than 15}, find P ∩ Q.\n2. Express 0.00345 in standard form.\n3. Solve for x in the equation: 2(x - 3) = 5x + 3.\n\nSECTION B: ESSAY\n1. (a) In a class of 50 students, 30 like Rice, 25 like Yam and 10 like both.\n    (i) Draw a Venn diagram to illustrate this information.\n    (ii) How many students like neither Rice nor Yam?`,
-    2023: `SECTION A: OBJECTIVE TEST\n1. Simplify: (2/3 - 1/4) ÷ 5/6.\n2. Find the set of integers for which 2x + 1 < 7.\n\nSECTION B: ESSAY\n1. (a) A woman sold an item for GHS 600.00 at a profit of 20%. Find the cost price.`
+export const PAST_QUESTIONS: Question[] = [
+  {
+    id: '1',
+    level: 'JHS',
+    subject: 'Mathematics',
+    year: 2023,
+    title: 'BECE Math Paper 1',
+    content: '1. If A = {1, 2, 3, 4} and B = {3, 4, 5, 6}, find A ∩ B.\n\n2. Solve the equation 2x + 5 = 15.\n\n3. Calculate the area of a circle with radius 7cm (Take π = 22/7).\n\n4. Simplify (2^3 * 2^2) / 2^4.',
+    difficulty: 'Medium'
+  },
+  {
+    id: '2',
+    level: 'JHS',
+    subject: 'Science',
+    year: 2022,
+    title: 'BECE Science Paper 2',
+    content: 'Section A: Answer all questions.\n\n1. (a) Define a compound.\n(b) State three differences between a mixture and a compound.\n\n2. Explain the process of photosynthesis.',
+    difficulty: 'Hard'
+  },
+  {
+    id: '3',
+    level: 'SHS',
+    subject: 'English',
+    year: 2023,
+    title: 'WASSCE English Language',
+    content: 'Part A: Essay Writing\n\nChoose one topic and write 450 words.\n1. The importance of technical education in Ghana.\n2. Write a letter to the editor of a newspaper about sanitation.',
+    difficulty: 'Medium'
+  },
+  {
+    id: '4',
+    level: 'SHS',
+    subject: 'Mathematics',
+    year: 2021,
+    title: 'WASSCE Elective Math',
+    content: '1. Find the roots of x^2 - 5x + 6 = 0.\n2. Evaluate ∫(3x^2 + 2x + 1) dx.\n3. Solve the trigonometric equation sin(x) = 0.5 for 0 ≤ x ≤ 360.',
+    difficulty: 'Hard'
+  },
+  {
+    id: '5',
+    level: 'JHS',
+    subject: 'Social Studies',
+    year: 2020,
+    title: 'BECE Social Studies',
+    content: '1. What is the significance of the 6th of March in Ghana?\n2. Identify three major ethnic groups in Ghana.\n3. Discuss the effects of Galamsey on water bodies.',
+    difficulty: 'Easy'
   }
+];
+export const SUBJECTS = {
+  JHS: ['Mathematics', 'Science', 'English', 'Social Studies', 'ICT', 'Religious & Moral Education'],
+  SHS: ['Mathematics', 'Core Science', 'English Language', 'Social Studies', 'Elective Math', 'Physics', 'Chemistry', 'Biology']
 };
-const generateMockAnswers = (level: string, subject: string, year: number, paper: string): string => {
-  if (paper === 'P2') {
-    return `OFFICIAL MARKING GUIDE (P2)\n\n1. Question Analysis:\n   - Definition of terms: 2 marks\n   - Logical progression: 3 marks\n   - Examples relevant to Ghana: 5 marks\n\n2. Key Discussion Points for ${subject} ${year}.`;
-  }
-  if (paper === 'P3') {
-    return `PRACTICAL/ORAL GUIDE (P3)\n\n1. Setup: 5 marks\n2. Observation/Data Recording: 10 marks\n3. Analysis of results: 5 marks\n4. Conclusion: 5 marks.`;
-  }
-  return `OFFICIAL ANSWER KEY (P1)\n\n1. A\n2. C\n3. B\n4. D\n5. A\n6. B\n7. C\n8. A\n9. D\n10. C`;
-};
-const generateMockQuestions = (): Question[] => {
-  const questions: Question[] = [];
-  const years = [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024];
-  const levels: ('JHS' | 'SHS' | 'NOVDEC')[] = ['JHS', 'SHS', 'NOVDEC'];
-  levels.forEach(level => {
-    const subjects = INITIAL_SUBJECTS[level];
-    years.forEach(year => {
-      subjects.forEach(subject => {
-        const isScience = ['Physics', 'Chemistry', 'Biology', 'Integrated Science'].includes(subject);
-        const isICT = subject.includes('ICT');
-        const hasP3 = (isScience || isICT) && level === 'SHS';
-        let contentBase = "";
-        let foundHighFidelity = false;
-        if (level === 'JHS' && BECE_HIGH_FIDELITY[subject]?.[year]) {
-          contentBase = BECE_HIGH_FIDELITY[subject][year];
-          foundHighFidelity = true;
-        }
-        const examType = level === 'JHS' ? 'BECE' : level === 'SHS' ? 'WASSCE' : 'Private (NOV/DEC)';
-        const baseId = `${level.toLowerCase()}-${year}-${subject.toLowerCase().replace(/\s/g, '-')}`;
-        // Paper 1
-        questions.push({
-          id: `${baseId}-p1`,
-          level,
-          subject,
-          year,
-          title: `${year} ${examType} ${subject} P1`,
-          content: foundHighFidelity ? contentBase.split('SECTION B')[0].trim() : `SECTION A: OBJECTIVE TEST\n\n1. Select the correct property of ${subject} for the year ${year}.\nA) Option A\nB) Option B\nC) Option C\nD) Option D`,
-          answers: generateMockAnswers(level, subject, year, 'P1')
-        });
-        // Paper 2
-        questions.push({
-          id: `${baseId}-p2`,
-          level,
-          subject,
-          year,
-          title: `${year} ${examType} ${subject} P2`,
-          content: foundHighFidelity ? ('SECTION B' + contentBase.split('SECTION B')[1]).trim() : `SECTION B: THEORY/ESSAY\n\n1. (a) Examine the impact of ${subject} in the Ghanaian economy during ${year}.\n(b) Describe the methodology used in ${subject} research.`,
-          answers: generateMockAnswers(level, subject, year, 'P2')
-        });
-        if (hasP3) {
-          questions.push({
-            id: `${baseId}-p3`,
-            level,
-            subject,
-            year,
-            title: `${year} ${examType} ${subject} P3 (Practicals)`,
-            content: `SECTION C: PRACTICAL EXAMINATION\n\n1. (a) Identification of apparatus.\n(b) Experiment procedures for ${subject} ${year}.`,
-            answers: generateMockAnswers(level, subject, year, 'P3')
-          });
-        }
-      });
-    });
-  });
-  return questions.sort((a, b) => b.year - a.year);
-};
-export const PAST_QUESTIONS: Question[] = generateMockQuestions();

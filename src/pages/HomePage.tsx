@@ -1,138 +1,73 @@
-// Home page of the app.
-// Currently a demo placeholder "please wait" screen.
-// Replace this file with your actual app UI. Do not delete it to use some other file as homepage. Simply replace the entire contents of this file.
-
-import { useEffect, useMemo, useState } from 'react'
-import { Sparkles } from 'lucide-react'
-
-import { ThemeToggle } from '@/components/ThemeToggle'
-import { HAS_TEMPLATE_DEMO, TemplateDemo } from '@/components/TemplateDemo'
-import { Button } from '@/components/ui/button'
-import { Toaster, toast } from '@/components/ui/sonner'
-
-function formatDuration(ms: number): string {
-  const total = Math.max(0, Math.floor(ms / 1000))
-  const m = Math.floor(total / 60)
-  const s = total % 60
-  return `${m}:${s.toString().padStart(2, '0')}`
-}
-
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { RetroLayout } from '@/components/retro/RetroLayout';
+import { RetroWindow } from '@/components/retro/RetroWindow';
+import { Library, Info, Mail, Github, ExternalLink } from 'lucide-react';
 export function HomePage() {
-  const [coins, setCoins] = useState(0)
-  const [isRunning, setIsRunning] = useState(false)
-  const [startedAt, setStartedAt] = useState<number | null>(null)
-  const [elapsedMs, setElapsedMs] = useState(0)
-
-  useEffect(() => {
-    if (!isRunning || startedAt === null) return
-
-    const t = setInterval(() => {
-      setElapsedMs(Date.now() - startedAt)
-    }, 250)
-
-    return () => clearInterval(t)
-  }, [isRunning, startedAt])
-
-  const formatted = useMemo(() => formatDuration(elapsedMs), [elapsedMs])
-
-  const onPleaseWait = () => {
-    setCoins((c) => c + 1)
-
-    if (!isRunning) {
-      // Resume from the current elapsed time
-      setStartedAt(Date.now() - elapsedMs)
-      setIsRunning(true)
-      toast.success('Building your app…', {
-        description: "Hang tight — we're setting everything up.",
-      })
-      return
-    }
-
-    setIsRunning(false)
-    toast.info('Still working…', {
-      description: 'You can come back in a moment.',
-    })
-  }
-
-  const onReset = () => {
-    setCoins(0)
-    setIsRunning(false)
-    setStartedAt(null)
-    setElapsedMs(0)
-    toast('Reset complete')
-  }
-
-  const onAddCoin = () => {
-    setCoins((c) => c + 1)
-    toast('Coin added')
-  }
-
-  return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-background text-foreground p-4 overflow-hidden relative">
-      <ThemeToggle />
-      <div className="absolute inset-0 bg-gradient-rainbow opacity-10 dark:opacity-20 pointer-events-none" />
-
-      <div className="text-center space-y-8 relative z-10 animate-fade-in w-full">
-        <div className="flex justify-center">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-primary flex items-center justify-center shadow-primary floating">
-            <Sparkles className="w-8 h-8 text-white rotating" />
-          </div>
-        </div>
-
-        <div className="space-y-3">
-          <h1 className="text-5xl md:text-7xl font-display font-bold text-balance leading-tight">
-            Creating your <span className="text-gradient">app</span>
-          </h1>
-          <p className="text-lg md:text-xl text-muted-foreground max-w-xl mx-auto text-pretty">
-            Your application would be ready soon.
-          </p>
-        </div>
-
-        {HAS_TEMPLATE_DEMO ? (
-          <div className="max-w-5xl mx-auto text-left">
-            <TemplateDemo />
-          </div>
-        ) : (
-          <>
-            <div className="flex justify-center gap-4">
-              <Button
-                size="lg"
-                onClick={onPleaseWait}
-                className="btn-gradient px-8 py-4 text-lg font-semibold hover:-translate-y-0.5 transition-all duration-200"
-                aria-live="polite"
-              >
-                Please Wait
-              </Button>
-            </div>
-
-            <div className="flex items-center justify-center gap-6 text-sm text-muted-foreground">
-              <div>
-                Time elapsed:{' '}
-                <span className="font-medium tabular-nums text-foreground">{formatted}</span>
-              </div>
-              <div>
-                Coins:{' '}
-                <span className="font-medium tabular-nums text-foreground">{coins}</span>
-              </div>
-            </div>
-
-            <div className="flex justify-center gap-2">
-              <Button variant="outline" size="sm" onClick={onReset}>
-                Reset
-              </Button>
-              <Button variant="outline" size="sm" onClick={onAddCoin}>
-                Add Coin
-              </Button>
-            </div>
-          </>
-        )}
+  const DesktopIcon = ({ to, icon: Icon, label }: { to: string; icon: any; label: string }) => (
+    <Link to={to} className="flex flex-col items-center gap-1 group w-20 text-center">
+      <div className="p-3 group-hover:bg-retro-blue/20 rounded-sm">
+        <Icon className="w-10 h-10 text-neon-green" />
       </div>
-
-      <footer className="absolute bottom-8 text-center text-muted-foreground/80">
-        <p>Powered by Cloudflare</p>
-      </footer>
-
-      <Toaster richColors closeButton />
-    </div>
-  )
+      <span className="text-xs bg-black/50 px-1 text-white group-hover:bg-retro-blue group-hover:text-white">
+        {label}
+      </span>
+    </Link>
+  );
+  return (
+    <RetroLayout>
+      <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-8 h-full items-start">
+        <DesktopIcon to="/browse/JHS" icon={Library} label="JHS Library" />
+        <DesktopIcon to="/browse/SHS" icon={Library} label="SHS Library" />
+        <DesktopIcon to="/" icon={Info} label="About.exe" />
+        <DesktopIcon to="/" icon={Mail} label="Contact" />
+        {/* Welcome Window */}
+        <div className="col-span-full md:col-span-3 mt-8">
+          <RetroWindow title="CyberSankofa_v1.0.txt">
+            <div className="space-y-4 font-pixel">
+              <h1 className="text-2xl font-bold text-retro-blue underline">Welcome to CyberSankofa!</h1>
+              <div className="marquee-container bg-black text-neon-green py-1">
+                <p className="marquee-text text-lg">
+                  *** LATEST UPDATES: 2023 BECE MATHEMATICS ADDED *** WASSCE SCIENCE PREP LOADED *** NEW SYSTEM UPDATE READY ***
+                </p>
+              </div>
+              <p>Ghana's premiere digital archive for Junior and Senior High School past questions.</p>
+              <p>Browse through subjects and years to prepare for your final examinations with the speed of light.</p>
+              <div className="border-t border-gray-300 pt-4 flex gap-4">
+                <a href="#" className="flex items-center gap-1 text-xs text-blue-800 hover:underline">
+                  <Github className="w-3 h-3" /> Source
+                </a>
+                <a href="#" className="flex items-center gap-1 text-xs text-blue-800 hover:underline">
+                  <ExternalLink className="w-3 h-3" /> WAEC Portal
+                </a>
+              </div>
+            </div>
+          </RetroWindow>
+        </div>
+        {/* System Info Window */}
+        <div className="col-span-full md:col-span-2 mt-8 md:ml-4">
+          <RetroWindow title="System_Status.sys" icon={<Info className="w-3 h-3" />}>
+            <div className="text-xs space-y-2">
+              <div className="flex justify-between">
+                <span>CPU:</span>
+                <span className="text-retro-blue">CYBER-SANKOFA-8086</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Memory:</span>
+                <span className="text-retro-blue">640 KB OK</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Network:</span>
+                <span className="text-green-600">CONNECTED</span>
+              </div>
+              <div className="mt-4 bg-gray-200 h-4 border border-gray-400 relative">
+                <div className="bg-retro-blue h-full w-[85%] animate-pulse" />
+                <span className="absolute inset-0 flex items-center justify-center text-[10px] text-white">85% Loaded</span>
+              </div>
+            </div>
+          </RetroWindow>
+        </div>
+      </div>
+    </RetroLayout>
+  );
 }
