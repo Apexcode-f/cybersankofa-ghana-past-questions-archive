@@ -4,13 +4,19 @@ import { AppLayout } from '@/components/layout/AppLayout';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { BookOpen, GraduationCap, ChevronRight, Clock, Users, FileText } from 'lucide-react';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { BookOpen, GraduationCap, ChevronRight, Clock, Users, FileText, Trophy, Zap } from 'lucide-react';
 import { PAST_QUESTIONS } from '@/data/mockArchive';
+import { LEADERBOARD_DATA } from '@/data/mockLeaderboard';
+import { motion } from 'framer-motion';
 export function HomePage() {
   const navigate = useNavigate();
   const latestReleases = useMemo(() => {
-    // Take the last 6 items from the expanded mock archive as "latest"
     return [...PAST_QUESTIONS].reverse().slice(0, 6);
+  }, []);
+  const topStudents = useMemo(() => {
+    return LEADERBOARD_DATA.slice(0, 5);
   }, []);
   return (
     <AppLayout hideSidebar>
@@ -23,7 +29,7 @@ export function HomePage() {
           Academic Excellence Starts with <span className="text-primary">CyberSankofa</span>
         </h1>
         <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-          The ultimate digital repository for Ghanaian JHS, SHS, and Private Candidate past questions. Simplified navigation for better exam preparation.
+          The ultimate digital repository for Ghanaian JHS, SHS, and Private Candidate past questions. 
         </p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
           <Button size="lg" className="px-8 text-lg" asChild>
@@ -33,106 +39,111 @@ export function HomePage() {
             <Link to="/browse/SHS">SHS Library</Link>
           </Button>
           <Button size="lg" variant="outline" className="px-8 text-lg border-2" asChild>
-            <Link to="/browse/NOVDEC">Private Candidate Portal</Link>
+            <Link to="/browse/NOVDEC">Private Portal</Link>
           </Button>
         </div>
       </section>
       {/* Feature Grid */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8 my-12">
-        <Card className="hover:shadow-lg transition-all hover:-translate-y-1 border-2 border-primary/5">
+        <Card className="hover:shadow-lg transition-all hover:-translate-y-1">
           <CardHeader>
-            <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center mb-4">
-              <BookOpen className="h-6 w-6 text-primary" />
-            </div>
-            <CardTitle className="text-2xl">JHS Portal</CardTitle>
-            <CardDescription>Official BECE papers for Junior High students.</CardDescription>
+            <BookOpen className="h-10 w-10 text-primary mb-2" />
+            <CardTitle>JHS Portal</CardTitle>
+            <CardDescription>BECE preparatory archive.</CardDescription>
           </CardHeader>
-          <CardContent>
-            <ul className="space-y-3">
-              {['Core Subjects', 'ICT & Vocational', 'Pre-Tech Skills'].map(item => (
-                <li key={item} className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <ChevronRight className="h-4 w-4 text-primary" /> {item}
-                </li>
-              ))}
-            </ul>
-          </CardContent>
           <CardFooter>
             <Button variant="ghost" className="w-full group" asChild>
-              <Link to="/browse/JHS">
-                Enter JHS <ChevronRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
-              </Link>
+              <Link to="/browse/JHS">Enter JHS <ChevronRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" /></Link>
             </Button>
           </CardFooter>
         </Card>
-        <Card className="hover:shadow-lg transition-all hover:-translate-y-1 border-2 border-primary/5">
+        <Card className="hover:shadow-lg transition-all hover:-translate-y-1 border-primary/20">
           <CardHeader>
-            <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center mb-4">
-              <GraduationCap className="h-6 w-6 text-primary" />
-            </div>
-            <CardTitle className="text-2xl">SHS Portal</CardTitle>
-            <CardDescription>Standard WASSCE school candidate repository.</CardDescription>
+            <GraduationCap className="h-10 w-10 text-primary mb-2" />
+            <CardTitle>SHS Portal</CardTitle>
+            <CardDescription>WASSCE standard repository.</CardDescription>
           </CardHeader>
-          <CardContent>
-            <ul className="space-y-3">
-              {['Science & Arts', 'Business & Core', 'Home Economics'].map(item => (
-                <li key={item} className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <ChevronRight className="h-4 w-4 text-primary" /> {item}
-                </li>
-              ))}
-            </ul>
-          </CardContent>
           <CardFooter>
             <Button variant="ghost" className="w-full group" asChild>
-              <Link to="/browse/SHS">
-                Enter SHS <ChevronRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
-              </Link>
+              <Link to="/browse/SHS">Enter SHS <ChevronRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" /></Link>
             </Button>
           </CardFooter>
         </Card>
-        <Card className="hover:shadow-lg transition-all hover:-translate-y-1 border-2 border-primary/5">
+        <Card className="hover:shadow-lg transition-all hover:-translate-y-1">
           <CardHeader>
-            <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center mb-4">
-              <Users className="h-6 w-6 text-primary" />
-            </div>
-            <CardTitle className="text-2xl">Private Portal</CardTitle>
-            <CardDescription>NOV/DEC private candidate specialist archive.</CardDescription>
+            <Users className="h-10 w-10 text-primary mb-2" />
+            <CardTitle>Private Portal</CardTitle>
+            <CardDescription>NOV/DEC candidate specialist.</CardDescription>
           </CardHeader>
-          <CardContent>
-            <ul className="space-y-3">
-              {['NOV/DEC Core', 'Private Electives', 'Adult Education'].map(item => (
-                <li key={item} className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <ChevronRight className="h-4 w-4 text-primary" /> {item}
-                </li>
-              ))}
-            </ul>
-          </CardContent>
           <CardFooter>
             <Button variant="ghost" className="w-full group" asChild>
-              <Link to="/browse/NOVDEC">
-                Enter Private <ChevronRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
-              </Link>
+              <Link to="/browse/NOVDEC">Enter Private <ChevronRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" /></Link>
             </Button>
           </CardFooter>
         </Card>
       </div>
-      {/* Latest Updates Section */}
-      <section className="bg-muted/30 rounded-2xl p-8 md:p-12 border">
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
-          <div>
-            <h2 className="text-3xl font-bold flex items-center gap-3">
-              <FileText className="h-8 w-8 text-primary" /> Latest Archive Releases
+      {/* Leaderboard Preview */}
+      <section className="mb-16">
+        <div className="flex justify-between items-end mb-8">
+          <div className="space-y-1">
+            <h2 className="text-3xl font-bold flex items-center gap-2">
+              <Trophy className="h-8 w-8 text-yellow-500" /> Top Achievers
             </h2>
-            <p className="text-muted-foreground">Fresh updates across all academic portals.</p>
+            <p className="text-muted-foreground">National student rankings based on papers solved.</p>
           </div>
           <Button variant="outline" asChild>
-            <Link to="/browse/NOVDEC">View All Updates</Link>
+            <Link to="/leaderboard">View Full Rankings</Link>
           </Button>
+        </div>
+        <Card>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="w-[80px]">Rank</TableHead>
+                <TableHead>Student</TableHead>
+                <TableHead className="hidden md:table-cell">Papers Solved</TableHead>
+                <TableHead className="hidden md:table-cell">Avg Score</TableHead>
+                <TableHead className="text-right">Streak</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {topStudents.map((student) => (
+                <TableRow key={student.id} className="cursor-pointer hover:bg-muted/50 transition-colors">
+                  <TableCell className="font-bold text-lg">#{student.rank}</TableCell>
+                  <TableCell>
+                    <div className="flex items-center gap-3">
+                      <Avatar className="h-8 w-8">
+                        <AvatarImage src={student.avatar} />
+                        <AvatarFallback>{student.name[0]}</AvatarFallback>
+                      </Avatar>
+                      <span className="font-medium">{student.name}</span>
+                    </div>
+                  </TableCell>
+                  <TableCell className="hidden md:table-cell">{student.papersSolved}</TableCell>
+                  <TableCell className="hidden md:table-cell">{student.avgScore}%</TableCell>
+                  <TableCell className="text-right">
+                    <Badge variant="secondary" className="bg-orange-100 text-orange-700 hover:bg-orange-100 flex items-center gap-1 ml-auto w-fit">
+                      <Zap className="h-3 w-3 fill-current" /> {student.streak}d
+                    </Badge>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </Card>
+      </section>
+      {/* Latest Updates */}
+      <section className="bg-muted/30 rounded-2xl p-8 border">
+        <div className="flex justify-between items-center mb-8">
+          <h2 className="text-3xl font-bold flex items-center gap-3">
+            <FileText className="h-8 w-8 text-primary" /> Latest Releases
+          </h2>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {latestReleases.map((q) => (
             <div
               key={q.id}
-              className="flex items-center gap-4 p-4 bg-background rounded-lg border hover:border-primary/50 transition-all cursor-pointer group hover:shadow-sm"
+              className="flex items-center gap-4 p-4 bg-background rounded-lg border hover:border-primary/50 transition-all cursor-pointer group"
               onClick={() => navigate(`/question/${q.id}`)}
             >
               <div className="p-2 bg-muted rounded-md group-hover:bg-primary/10 transition-colors">
@@ -142,7 +153,7 @@ export function HomePage() {
                 <p className="font-semibold text-sm truncate">{q.title}</p>
                 <div className="flex items-center gap-2 mt-1">
                   <Badge variant="outline" className="text-[9px] h-4 px-1 leading-none">
-                    {q.level === 'NOVDEC' ? 'PRIVATE' : q.level}
+                    {q.level}
                   </Badge>
                   <span className="text-[10px] text-muted-foreground">{q.year} Release</span>
                 </div>

@@ -1,10 +1,8 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState } from 'react';
 import { Navigate } from 'react-router-dom';
-import { useShallow } from 'zustand/react/shallow';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { useAuthStore } from '@/store/use-auth-store';
-import { useArchiveStore, AcademicLevel } from '@/store/use-archive-store';
-import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
@@ -12,356 +10,181 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription } from "@/components/ui/alert-dialog";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { SEO } from '@/components/SEO';
 import { toast } from 'sonner';
-import {
-  PlusCircle,
-  ShieldCheck,
-  Search,
-  Pencil,
-  Trash2,
-  Users,
-  Calendar,
-  Activity,
-  UserCheck,
-  UserPlus,
-  BarChart3,
-  FileSearch
-} from 'lucide-react';
-import { Question } from '@/data/mockArchive';
-import { MOCK_ADMIN_USERS, USER_KPI_STATS } from '@/data/mockUsers';
+import { Database, PlusCircle, FileCheck, AlertTriangle, ShieldCheck } from 'lucide-react';
+import { PAST_QUESTIONS, Question } from '@/data/mockArchive';
 export function AdminPage() {
-  const userEmail = useAuthStore(s => s.user?.email);
-  const questions = useArchiveStore(useShallow(s => s.questions));
-  const subjects = useArchiveStore(useShallow(s => s.subjects));
-  const addQuestion = useArchiveStore(s => s.addQuestion);
-  const updateQuestion = useArchiveStore(s => s.updateQuestion);
-  const deleteQuestion = useArchiveStore(s => s.deleteQuestion);
-  const addSubject = useArchiveStore(s => s.addSubject);
-  const deleteSubject = useArchiveStore(s => s.deleteSubject);
-  const [archiveSearch, setArchiveSearch] = useState('');
-  const [studentSearch, setStudentSearch] = useState('');
-  const [newSubjectName, setNewSubjectName] = useState('');
-  const [newSubjectLevel, setNewSubjectLevel] = useState<AcademicLevel>('SHS');
-  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
-  const [deletingQuestionId, setDeletingQuestionId] = useState<string | null>(null);
-  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-  const [editFormData, setEditFormData] = useState<Question | null>(null);
-  const currentYear = new Date().getFullYear();
+  const userEmail = useAuthStore((s) => s.user?.email);
+  const [newQuestions, setNewQuestions] = useState<Question[]>([]);
+  // Local form state
   const [formData, setFormData] = useState({
-    level: 'SHS' as AcademicLevel,
+    level: 'SHS' as const,
     subject: '',
-    year: currentYear.toString(),
+    year: new Date().getFullYear(),
     title: '',
     content: '',
-    answers: ''
+    difficulty: 'Medium' as const
   });
-  const availableSubjectsForNewPaper = useMemo(() => {
-    return subjects[formData.level] || [];
-  }, [subjects, formData.level]);
-  const filteredArchive = useMemo(() => {
-    const search = archiveSearch.toLowerCase();
-    return questions.filter(q =>
-      q.title.toLowerCase().includes(search) ||
-      q.subject.toLowerCase().includes(search) ||
-      q.year.toString().includes(search)
-    );
-  }, [questions, archiveSearch]);
-  const filteredStudents = useMemo(() => {
-    const search = studentSearch.toLowerCase();
-    return MOCK_ADMIN_USERS.filter(u => 
-      u.name.toLowerCase().includes(search) || 
-      u.email.toLowerCase().includes(search)
-    );
-  }, [studentSearch]);
   if (userEmail !== 'admin@example.com') {
     return <Navigate to="/" replace />;
   }
-  const handleSubmitPaper = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const yearNum = parseInt(formData.year);
-    if (isNaN(yearNum) || yearNum < 1990) {
-      toast.error('Invalid Academic Year');
-      return;
-    }
     if (!formData.subject || !formData.title || !formData.content) {
-      toast.error('Missing Required Fields');
+      toast.error('Missing Fields', { description: 'Please fill in all required question details.' });
       return;
     }
     const newQ: Question = {
       id: `admin-${Date.now()}`,
-      level: formData.level,
+      level: formData.level as any,
       subject: formData.subject,
-      year: yearNum,
+      year: Number(formData.year),
       title: formData.title,
       content: formData.content,
-      answers: formData.answers
+      difficulty: formData.difficulty as any
     };
-    addQuestion(newQ);
-    toast.success('Question Archived Successfully');
-    setFormData(prev => ({ ...prev, subject: '', title: '', content: '', answers: '' }));
-  };
-  const handleUpdate = () => {
-    if (editFormData) {
-      updateQuestion(editFormData.id, editFormData);
-      setIsEditDialogOpen(false);
-      setEditFormData(null);
-      toast.success('Record Synchronized');
-    }
+    setNewQuestions([newQ, ...newQuestions]);
+    toast.success('Question Archived', { description: `${formData.title} has been added to the local repository.` });
+    // Reset partial form
+    setFormData({ ...formData, title: '', content: '' });
   };
   return (
     <AppLayout hideSidebar>
-      <SEO title="Archive Management | Franko Passco Admin" noindex={true} />
       <div className="space-y-8">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div className="space-y-1">
-            <h1 className="text-3xl font-bold flex items-center gap-2 text-foreground">
-              <ShieldCheck className="h-8 w-8 text-primary" /> Franko Passco Admin Control
+            <h1 className="text-3xl font-bold flex items-center gap-2">
+              <ShieldCheck className="h-8 w-8 text-primary" /> Admin Control Panel
             </h1>
-            <p className="text-muted-foreground">Manage global academic archives and curricula.</p>
+            <p className="text-muted-foreground">Internal tool for academic archive management.</p>
           </div>
-          <Badge variant="outline" className="px-4 py-1 text-sm bg-primary/5 border-primary/20">System Status: Optimal</Badge>
+          <div className="flex gap-4">
+            <Badge variant="outline" className="px-4 py-1 text-sm bg-primary/5">
+              Archive Size: {PAST_QUESTIONS.length + newQuestions.length}
+            </Badge>
+          </div>
         </div>
-        <Tabs defaultValue="directory" className="w-full">
-          <TabsList className="grid w-full md:w-[800px] grid-cols-4 mb-8">
-            <TabsTrigger value="directory">Directory</TabsTrigger>
-            <TabsTrigger value="add">Publish Paper</TabsTrigger>
-            <TabsTrigger value="curriculum">Registry</TabsTrigger>
-            <TabsTrigger value="users">Students</TabsTrigger>
-          </TabsList>
-          <TabsContent value="directory" className="space-y-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* Submission Form */}
+          <Card className="lg:col-span-1 h-fit">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <PlusCircle className="h-5 w-5 text-primary" /> Contribute Paper
+              </CardTitle>
+              <CardDescription>Add new past question data.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="space-y-2">
+                  <Label>Academic Level</Label>
+                  <Select onValueChange={(val) => setFormData({...formData, level: val as any})} defaultValue={formData.level}>
+                    <SelectTrigger><SelectValue placeholder="Select Level" /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="JHS">Junior High (BECE)</SelectItem>
+                      <SelectItem value="SHS">Senior High (WASSCE)</SelectItem>
+                      <SelectItem value="NOVDEC">Private (NOV/DEC)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label>Subject</Label>
+                    <Input placeholder="e.g. Core Math" value={formData.subject} onChange={(e) => setFormData({...formData, subject: e.target.value})} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Year</Label>
+                    <Input type="number" value={formData.year} onChange={(e) => setFormData({...formData, year: parseInt(e.target.value)})} />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label>Paper Title</Label>
+                  <Input placeholder="e.g. 2024 Mock P1" value={formData.title} onChange={(e) => setFormData({...formData, title: e.target.value})} />
+                </div>
+                <div className="space-y-2">
+                  <Label>Difficulty</Label>
+                  <Select onValueChange={(val) => setFormData({...formData, difficulty: val as any})} defaultValue={formData.difficulty}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Easy">Easy</SelectItem>
+                      <SelectItem value="Medium">Medium</SelectItem>
+                      <SelectItem value="Hard">Hard</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label>Content Body</Label>
+                  <Textarea 
+                    className="min-h-[200px] font-mono text-xs" 
+                    placeholder="Enter examination text here..." 
+                    value={formData.content} 
+                    onChange={(e) => setFormData({...formData, content: e.target.value})}
+                  />
+                </div>
+                <Button type="submit" className="w-full">Publish to Archive</Button>
+              </form>
+            </CardContent>
+          </Card>
+          {/* Recently Added */}
+          <div className="lg:col-span-2 space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <Card className="bg-green-50/30 border-green-200">
+                <CardHeader className="pb-2">
+                  <CardDescription className="flex items-center gap-2"><FileCheck className="h-4 w-4 text-green-600" /> Live Database</CardDescription>
+                  <CardTitle className="text-2xl text-green-700">{PAST_QUESTIONS.length} Papers</CardTitle>
+                </CardHeader>
+              </Card>
+              <Card className="bg-blue-50/30 border-blue-200">
+                <CardHeader className="pb-2">
+                  <CardDescription className="flex items-center gap-2"><Database className="h-4 w-4 text-blue-600" /> Pending Review</CardDescription>
+                  <CardTitle className="text-2xl text-blue-700">{newQuestions.length} Pending</CardTitle>
+                </CardHeader>
+              </Card>
+            </div>
             <Card>
-              <CardHeader className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div className="space-y-1">
-                  <CardTitle className="text-lg">Archive Records</CardTitle>
-                  <CardDescription>Management of {questions.length} total educational documents.</CardDescription>
-                </div>
-                <div className="relative w-full md:w-80">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input placeholder="Filter records..." className="pl-9" value={archiveSearch} onChange={(e) => setArchiveSearch(e.target.value)} />
-                </div>
+              <CardHeader>
+                <CardTitle>Session Additions</CardTitle>
+                <CardDescription>Questions added during this administrative session.</CardDescription>
               </CardHeader>
-              <ScrollArea className="h-[600px] border-t">
-                <Table>
-                  <TableHeader className="sticky top-0 bg-background z-10 shadow-sm">
-                    <TableRow>
-                      <TableHead>Level</TableHead>
-                      <TableHead>Year</TableHead>
-                      <TableHead>Subject</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead className="text-right">Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {filteredArchive.map((q) => (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Title</TableHead>
+                    <TableHead>Level</TableHead>
+                    <TableHead>Subject</TableHead>
+                    <TableHead className="text-right">Status</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {newQuestions.length > 0 ? (
+                    newQuestions.map((q) => (
                       <TableRow key={q.id}>
-                        <TableCell><Badge variant="secondary" className="text-[10px] font-bold">{q.level}</Badge></TableCell>
-                        <TableCell className="font-medium">{q.year}</TableCell>
-                        <TableCell className="text-sm font-medium">{q.subject}</TableCell>
-                        <TableCell>
-                          {q.answers ? <Badge className="bg-green-100 text-green-700">Scheme Linked</Badge> : <Badge variant="outline" className="text-muted-foreground">Draft</Badge>}
-                        </TableCell>
+                        <TableCell className="font-medium">{q.title}</TableCell>
+                        <TableCell><Badge variant="outline">{q.level}</Badge></TableCell>
+                        <TableCell>{q.subject}</TableCell>
                         <TableCell className="text-right">
-                          <div className="flex justify-end gap-2 items-center">
-                            <Button variant="ghost" size="icon" onClick={() => { setEditFormData({ ...q }); setIsEditDialogOpen(true); }} className="h-8 w-8 hover:bg-primary/10 hover:text-primary"><Pencil className="h-4 w-4" /></Button>
-                            <Button variant="ghost" size="icon" onClick={() => { setDeletingQuestionId(q.id); setIsDeleteDialogOpen(true); }} className="h-8 w-8 text-destructive hover:bg-destructive/10"><Trash2 className="h-4 w-4" /></Button>
-                          </div>
+                          <Badge className="bg-green-500">Live</Badge>
                         </TableCell>
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-                {filteredArchive.length === 0 && (
-                  <div className="py-20 text-center text-muted-foreground flex flex-col items-center gap-2">
-                    <FileSearch className="h-8 w-8 opacity-20" />
-                    <p>No archive records match your search criteria.</p>
-                  </div>
-                )}
-              </ScrollArea>
-            </Card>
-          </TabsContent>
-          <TabsContent value="add">
-            <Card className="max-w-4xl mx-auto shadow-sm">
-              <CardHeader><CardTitle>Publish New Academic Document</CardTitle></CardHeader>
-              <CardContent>
-                <form onSubmit={handleSubmitPaper} className="space-y-6">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                      <Label>Academic Level</Label>
-                      <Select value={formData.level} onValueChange={(v: AcademicLevel) => setFormData(p => ({...p, level: v, subject: ''}))}>
-                        <SelectTrigger><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="JHS">JHS (BECE)</SelectItem>
-                          <SelectItem value="SHS">SHS (WASSCE)</SelectItem>
-                          <SelectItem value="NOVDEC">Private (NOV/DEC)</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Subject Area</Label>
-                      <Select value={formData.subject} onValueChange={(v) => setFormData(p => ({...p, subject: v}))}>
-                        <SelectTrigger><SelectValue placeholder="Choose subject..." /></SelectTrigger>
-                        <SelectContent>
-                          {availableSubjectsForNewPaper.map((sub) => (
-                            <SelectItem key={sub} value={sub}>{sub}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Examination Year</Label>
-                      <Input value={formData.year} onChange={(e) => setFormData(p => ({...p, year: e.target.value.replace(/\D/g, '')}))} />
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Official Title</Label>
-                      <Input placeholder="e.g. 2024 WASSCE Core Mathematics P1" value={formData.title} onChange={(e) => setFormData(p => ({...p, title: e.target.value}))} />
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Primary Question Content</Label>
-                    <Textarea className="min-h-[200px] font-sans" value={formData.content} onChange={(e) => setFormData(p => ({...p, content: e.target.value}))} />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Marking Scheme / Answers</Label>
-                    <Textarea className="min-h-[150px] font-mono text-sm bg-muted/20" value={formData.answers} onChange={(e) => setFormData(p => ({...p, answers: e.target.value}))} />
-                  </div>
-                  <Button type="submit" className="w-full font-bold h-12">Deploy to Global Archive</Button>
-                </form>
-              </CardContent>
-            </Card>
-          </TabsContent>
-          <TabsContent value="users" className="space-y-6">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <Card className="bg-primary/5 border-primary/10">
-                <CardHeader className="pb-2">
-                  <CardDescription className="flex items-center gap-2 font-bold uppercase text-[10px]">
-                    <Users className="h-3 w-3" /> Total Enrolled
-                  </CardDescription>
-                  <CardTitle className="text-2xl font-black">{USER_KPI_STATS.totalUsers}</CardTitle>
-                </CardHeader>
-              </Card>
-              <Card className="bg-green-50/50 border-green-100">
-                <CardHeader className="pb-2">
-                  <CardDescription className="flex items-center gap-2 font-bold uppercase text-[10px] text-green-600">
-                    <UserCheck className="h-3 w-3" /> Active Today
-                  </CardDescription>
-                  <CardTitle className="text-2xl font-black">{USER_KPI_STATS.activeToday}</CardTitle>
-                </CardHeader>
-              </Card>
-              <Card className="bg-blue-50/50 border-blue-100">
-                <CardHeader className="pb-2">
-                  <CardDescription className="flex items-center gap-2 font-bold uppercase text-[10px] text-blue-600">
-                    <UserPlus className="h-3 w-3" /> New Registrations
-                  </CardDescription>
-                  <CardTitle className="text-2xl font-black">{USER_KPI_STATS.newToday}</CardTitle>
-                </CardHeader>
-              </Card>
-              <Card className="bg-yellow-50/50 border-yellow-100">
-                <CardHeader className="pb-2">
-                  <CardDescription className="flex items-center gap-2 font-bold uppercase text-[10px] text-yellow-600">
-                    <BarChart3 className="h-3 w-3" /> Completion Rate
-                  </CardDescription>
-                  <CardTitle className="text-2xl font-black">{USER_KPI_STATS.completionRate}</CardTitle>
-                </CardHeader>
-              </Card>
-            </div>
-            <Card>
-              <CardHeader className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div className="space-y-1">
-                  <CardTitle className="text-lg">Student Engagement Registry</CardTitle>
-                  <CardDescription>Activity tracking for verified platform users.</CardDescription>
-                </div>
-                <div className="relative w-full md:w-80">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input placeholder="Search students..." className="pl-9" value={studentSearch} onChange={(e) => setStudentSearch(e.target.value)} />
-                </div>
-              </CardHeader>
-              <div className="border-t">
-                <Table>
-                  <TableHeader>
+                    ))
+                  ) : (
                     <TableRow>
-                      <TableHead>Student</TableHead>
-                      <TableHead>Academic Email</TableHead>
-                      <TableHead><div className="flex items-center gap-1"><Activity className="h-3 w-3" /> Solved</div></TableHead>
-                      <TableHead><div className="flex items-center gap-1"><Calendar className="h-3 w-3" /> Joined</div></TableHead>
-                      <TableHead className="text-right">Status</TableHead>
+                      <TableCell colSpan={4} className="text-center py-10 text-muted-foreground">
+                        No new additions in this session.
+                      </TableCell>
                     </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {filteredStudents.map(u => (
-                      <TableRow key={u.id}>
-                        <TableCell className="font-bold">{u.name}</TableCell>
-                        <TableCell className="text-muted-foreground text-sm">{u.email}</TableCell>
-                        <TableCell>
-                          <Badge variant="secondary" className="font-mono text-[10px]">{u.papersSolved} Records</Badge>
-                        </TableCell>
-                        <TableCell className="text-xs">{u.joinedDate}</TableCell>
-                        <TableCell className="text-right">
-                          <Badge variant={u.status === 'Active' ? 'default' : 'secondary'} className={u.status === 'Active' ? 'bg-green-500' : ''}>
-                            {u.status}
-                          </Badge>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-                {filteredStudents.length === 0 && (
-                  <div className="py-20 text-center text-muted-foreground">
-                    <p>No students match the filter "{studentSearch}".</p>
-                  </div>
-                )}
-              </div>
+                  )}
+                </TableBody>
+              </Table>
             </Card>
-          </TabsContent>
-        </Tabs>
-        {/* Edit Dialog */}
-        <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-          <DialogContent className="max-w-4xl max-h-[90vh] flex flex-col p-0 overflow-hidden">
-            <div className="p-6 border-b">
-              <DialogTitle className="text-xl font-black">Edit Academic Record</DialogTitle>
-              <DialogDescription>Synchronizing global changes for "{editFormData?.title}".</DialogDescription>
+            <div className="p-4 rounded-lg border-2 border-dashed border-amber-200 bg-amber-50/50 flex items-start gap-3">
+              <AlertTriangle className="h-5 w-5 text-amber-600 mt-0.5" />
+              <div className="text-sm text-amber-800">
+                <p className="font-bold">Administrative Notice</p>
+                <p>Data submitted via this panel is currently persisted only for the current browser session. Connect to Cloudflare R2 for permanent storage in Phase 10.</p>
+              </div>
             </div>
-            {editFormData && (
-              <ScrollArea className="flex-1 p-6">
-                <div className="space-y-4">
-                  <div className="space-y-2">
-                    <Label>Document Title</Label>
-                    <Input value={editFormData.title} onChange={(e) => setEditFormData({...editFormData, title: e.target.value})} />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Question Metadata Content</Label>
-                    <Textarea className="min-h-[300px] font-sans leading-relaxed" value={editFormData.content} onChange={(e) => setEditFormData({...editFormData, content: e.target.value})} />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Official Marking Scheme</Label>
-                    <Textarea className="min-h-[200px] font-mono text-sm bg-muted/50" value={editFormData.answers || ''} onChange={(e) => setEditFormData({...editFormData, answers: e.target.value})} />
-                  </div>
-                </div>
-              </ScrollArea>
-            )}
-            <div className="p-6 border-t flex justify-end gap-3 bg-muted/20">
-              <Button variant="ghost" onClick={() => setIsEditDialogOpen(false)}>Cancel</Button>
-              <Button onClick={handleUpdate} className="px-8 font-bold">Deploy Changes</Button>
-            </div>
-          </DialogContent>
-        </Dialog>
-        {/* Delete Dialog */}
-        <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Permanent Deletion Warning</AlertDialogTitle>
-              <AlertDialogDescription>This operation cannot be reversed. The record will be purged from the Franko Passco global archive library.</AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction onClick={() => { if (deletingQuestionId) deleteQuestion(deletingQuestionId); setIsDeleteDialogOpen(false); toast.success('Record Purged'); }} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Confirm Purge</AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+          </div>
+        </div>
       </div>
     </AppLayout>
   );

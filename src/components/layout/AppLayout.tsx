@@ -2,7 +2,7 @@ import React, { useMemo } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
-import { GraduationCap, Search, ShieldCheck, User as UserIcon, LogOut, LayoutDashboard } from "lucide-react";
+import { GraduationCap, Search, ShieldCheck, LogOut, LayoutDashboard, Trophy, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { LoginDialog } from "@/components/auth/LoginDialog";
@@ -22,8 +22,9 @@ interface HeaderProps {
   hideSidebar?: boolean;
   pathname: string;
 }
-function Header({ hideSidebar, pathname }: HeaderProps) {
-  const user = useAuthStore((s) => s.user);
+const Header = ({ hideSidebar, pathname }: HeaderProps) => {
+  const userEmail = useAuthStore((s) => s.user?.email);
+  const userName = useAuthStore((s) => s.user?.name);
   const logout = useAuthStore((s) => s.logout);
   const navigate = useNavigate();
   const currentLevel = useMemo(() => {
@@ -37,6 +38,7 @@ function Header({ hideSidebar, pathname }: HeaderProps) {
     }
     return 'JHS';
   }, [pathname]);
+  const isAdmin = userEmail === 'admin@example.com';
   return (
     <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex h-16 items-center justify-between">
@@ -70,15 +72,15 @@ function Header({ hideSidebar, pathname }: HeaderProps) {
               Senior High
             </Link>
             <Link
-              to="/browse/NOVDEC"
+              to="/leaderboard"
               className={cn(
                 "transition-all hover:text-primary relative py-1 flex items-center gap-1.5",
-                pathname.includes('/browse/NOVDEC')
+                pathname === '/leaderboard'
                   ? "text-foreground font-semibold after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-primary"
                   : "text-muted-foreground"
               )}
             >
-              Private (NOV/DEC)
+              <Trophy className="h-4 w-4" /> Leaderboard
             </Link>
           </nav>
         </div>
@@ -89,13 +91,13 @@ function Header({ hideSidebar, pathname }: HeaderProps) {
               <Search className="h-5 w-5" />
             </Link>
           </Button>
-          {user ? (
+          {userEmail ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="relative h-9 w-9 rounded-full">
                   <Avatar className="h-9 w-9 border-2 border-primary/20">
                     <AvatarFallback className="bg-primary/5 text-primary text-xs font-bold uppercase">
-                      {user.name?.[0] || 'U'}
+                      {userName?.[0] || 'U'}
                     </AvatarFallback>
                   </Avatar>
                 </Button>
@@ -103,8 +105,8 @@ function Header({ hideSidebar, pathname }: HeaderProps) {
               <DropdownMenuContent className="w-56" align="end" forceMount>
                 <DropdownMenuLabel className="font-normal">
                   <div className="flex flex-col space-y-1">
-                    <p className="text-sm font-medium leading-none">{user.name}</p>
-                    <p className="text-xs leading-none text-muted-foreground">{user.email}</p>
+                    <p className="text-sm font-medium leading-none">{userName}</p>
+                    <p className="text-xs leading-none text-muted-foreground">{userEmail}</p>
                   </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
@@ -112,6 +114,12 @@ function Header({ hideSidebar, pathname }: HeaderProps) {
                   <LayoutDashboard className="mr-2 h-4 w-4" />
                   <span>Dashboard</span>
                 </DropdownMenuItem>
+                {isAdmin && (
+                  <DropdownMenuItem onClick={() => navigate('/admin')}>
+                    <Settings className="mr-2 h-4 w-4" />
+                    <span>Admin Panel</span>
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={() => logout()} className="text-destructive focus:bg-destructive/10 focus:text-destructive">
                   <LogOut className="mr-2 h-4 w-4" />
@@ -130,8 +138,8 @@ function Header({ hideSidebar, pathname }: HeaderProps) {
       </div>
     </header>
   );
-}
-function Footer() {
+};
+const Footer = () => {
   return (
     <footer className="border-t py-12 bg-muted/30">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -142,7 +150,7 @@ function Footer() {
               <span>CyberSankofa Digital Archive</span>
             </div>
             <p className="text-sm text-muted-foreground leading-relaxed max-w-sm">
-              Ghana's premier digital archive for JHS and SHS past questions. Dedicated to ensuring every student has the tools to succeed in BECE and WASSCE.
+              Ghana's premier digital archive for JHS and SHS past questions. Dedicated to ensuring every student has the tools to succeed.
             </p>
           </div>
           <div className="space-y-4">
@@ -150,8 +158,7 @@ function Footer() {
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li><Link to="/browse/JHS" className="hover:text-primary transition-colors">JHS Archives</Link></li>
               <li><Link to="/browse/SHS" className="hover:text-primary transition-colors">SHS Archives</Link></li>
-              <li><Link to="/browse/NOVDEC" className="hover:text-primary transition-colors">Private NOV/DEC</Link></li>
-              <li><Link to="/dashboard" className="hover:text-primary transition-colors">Student Dashboard</Link></li>
+              <li><Link to="/leaderboard" className="hover:text-primary transition-colors">National Leaderboard</Link></li>
             </ul>
           </div>
           <div className="space-y-4">
@@ -159,7 +166,6 @@ function Footer() {
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li><a href="#" className="hover:text-primary transition-colors">Terms of Use</a></li>
               <li><a href="#" className="hover:text-primary transition-colors">Privacy Policy</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Copyright Info</a></li>
             </ul>
           </div>
         </div>
@@ -169,7 +175,7 @@ function Footer() {
       </div>
     </footer>
   );
-}
+};
 type AppLayoutProps = {
   children: React.ReactNode;
   container?: boolean;

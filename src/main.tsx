@@ -15,11 +15,13 @@ import { HomePage } from '@/pages/HomePage'
 import { BrowsePage } from '@/pages/BrowsePage'
 import { QuestionReaderPage } from '@/pages/QuestionReaderPage'
 import { DashboardPage } from '@/pages/DashboardPage'
+import { LeaderboardPage } from '@/pages/LeaderboardPage'
+import { AdminPage } from '@/pages/AdminPage'
 import { Toaster } from '@/components/ui/sonner';
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 1000 * 60 * 5, // 5 minutes
+      staleTime: 1000 * 60 * 5,
     },
   },
 });
@@ -42,6 +44,16 @@ const router = createBrowserRouter([
   {
     path: "/dashboard",
     element: <DashboardPage />,
+    errorElement: <RouteErrorBoundary />,
+  },
+  {
+    path: "/leaderboard",
+    element: <LeaderboardPage />,
+    errorElement: <RouteErrorBoundary />,
+  },
+  {
+    path: "/admin",
+    element: <AdminPage />,
     errorElement: <RouteErrorBoundary />,
   },
 ]);

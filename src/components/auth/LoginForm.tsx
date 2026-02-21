@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAuthStore } from '@/store/use-auth-store';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Info } from 'lucide-react';
 import { toast } from 'sonner';
 const loginSchema = z.object({
   email: z.string().email('Please enter a valid academic email address'),
@@ -28,7 +28,6 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
   });
   const onSubmit = async (values: LoginFormValues) => {
     setIsLoading(true);
-    // Simulate API delay
     await new Promise((resolve) => setTimeout(resolve, 1500));
     login(values.email);
     setIsLoading(false);
@@ -67,17 +66,19 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
       </div>
       <Button type="submit" className="w-full" disabled={isLoading}>
         {isLoading ? (
-          <>
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            Authenticating...
-          </>
+          <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Authenticating...</>
         ) : (
           'Sign In to Dashboard'
         )}
       </Button>
-      <p className="text-center text-[10px] text-muted-foreground pt-2">
-        Secure academic access provided by CyberSankofa Auth Gateway.
-      </p>
+      <div className="p-3 bg-muted/50 rounded-lg flex items-start gap-2 border border-border">
+        <Info className="h-4 w-4 text-primary mt-0.5 shrink-0" />
+        <div className="text-[10px] text-muted-foreground leading-tight">
+          <p className="font-bold text-foreground mb-1">Demo Credentials</p>
+          <p>Admin: <span className="font-mono bg-background px-1 border select-all">admin@example.com</span> / password</p>
+          <p>Student: <span className="font-mono bg-background px-1 border select-all">test@student.edu</span> / password</p>
+        </div>
+      </div>
     </form>
   );
 }
