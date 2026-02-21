@@ -1,11 +1,17 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useMemo } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { BookOpen, GraduationCap, ChevronRight, Star, Clock, Download } from 'lucide-react';
+import { BookOpen, GraduationCap, ChevronRight, Clock } from 'lucide-react';
+import { PAST_QUESTIONS } from '@/data/mockArchive';
 export function HomePage() {
+  const navigate = useNavigate();
+  const latestReleases = useMemo(() => {
+    // Take the last 3 items from the mock archive as "latest"
+    return [...PAST_QUESTIONS].reverse().slice(0, 3);
+  }, []);
   return (
     <AppLayout hideSidebar>
       {/* Hero Section */}
@@ -88,21 +94,25 @@ export function HomePage() {
             <h2 className="text-3xl font-bold">Latest Archive Releases</h2>
             <p className="text-muted-foreground">Stay updated with the newest additions to our library.</p>
           </div>
-          <Button variant="outline">View All Updates</Button>
+          <Button variant="outline" asChild>
+            <Link to="/browse/SHS">View All Updates</Link>
+          </Button>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {[
-            { title: "2023 BECE Mathematics", type: "JHS", date: "2 days ago" },
-            { title: "2023 WASSCE Elective Math", type: "SHS", date: "1 week ago" },
-            { title: "2022 Integrated Science", type: "JHS", date: "2 weeks ago" }
-          ].map((update, i) => (
-            <div key={i} className="flex items-center gap-4 p-4 bg-background rounded-lg border hover:border-primary transition-colors cursor-pointer">
-              <div className="p-2 bg-muted rounded-md"><Clock className="h-5 w-5 text-primary" /></div>
+          {latestReleases.map((q) => (
+            <div 
+              key={q.id} 
+              className="flex items-center gap-4 p-4 bg-background rounded-lg border hover:border-primary transition-colors cursor-pointer group"
+              onClick={() => navigate(`/question/${q.id}`)}
+            >
+              <div className="p-2 bg-muted rounded-md group-hover:bg-primary/10 transition-colors">
+                <Clock className="h-5 w-5 text-primary" />
+              </div>
               <div>
-                <p className="font-semibold text-sm">{update.title}</p>
+                <p className="font-semibold text-sm line-clamp-1">{q.title}</p>
                 <div className="flex items-center gap-2 mt-1">
-                  <Badge variant="outline" className="text-[10px] h-4">{update.type}</Badge>
-                  <span className="text-[10px] text-muted-foreground">{update.date}</span>
+                  <Badge variant="outline" className="text-[10px] h-4">{q.level}</Badge>
+                  <span className="text-[10px] text-muted-foreground">{q.year} Release</span>
                 </div>
               </div>
             </div>

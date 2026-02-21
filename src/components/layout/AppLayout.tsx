@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
@@ -10,6 +10,10 @@ interface HeaderProps {
   pathname: string;
 }
 function Header({ hideSidebar, pathname }: HeaderProps) {
+  const currentLevel = useMemo(() => {
+    if (pathname.includes('/browse/SHS') || pathname.includes('level=SHS')) return 'SHS';
+    return 'JHS';
+  }, [pathname]);
   return (
     <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex h-16 items-center justify-between">
@@ -20,20 +24,24 @@ function Header({ hideSidebar, pathname }: HeaderProps) {
             <span>CyberSankofa</span>
           </Link>
           <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
-            <Link 
-              to="/browse/JHS" 
+            <Link
+              to="/browse/JHS"
               className={cn(
-                "transition-colors hover:text-primary", 
-                pathname.includes('/browse/JHS') ? "text-foreground font-semibold" : "text-muted-foreground"
+                "transition-all hover:text-primary relative py-1",
+                pathname.includes('/browse/JHS') 
+                  ? "text-foreground font-semibold after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-primary" 
+                  : "text-muted-foreground"
               )}
             >
               Junior High
             </Link>
-            <Link 
-              to="/browse/SHS" 
+            <Link
+              to="/browse/SHS"
               className={cn(
-                "transition-colors hover:text-primary", 
-                pathname.includes('/browse/SHS') ? "text-foreground font-semibold" : "text-muted-foreground"
+                "transition-all hover:text-primary relative py-1",
+                pathname.includes('/browse/SHS') 
+                  ? "text-foreground font-semibold after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-primary" 
+                  : "text-muted-foreground"
               )}
             >
               Senior High
@@ -41,8 +49,8 @@ function Header({ hideSidebar, pathname }: HeaderProps) {
           </nav>
         </div>
         <div className="flex items-center gap-4">
-          <Button variant="ghost" size="icon" asChild>
-            <Link to="/browse/JHS">
+          <Button variant="ghost" size="icon" asChild title={`Search ${currentLevel} Archives`}>
+            <Link to={`/browse/${currentLevel}`}>
               <Search className="h-5 w-5" />
             </Link>
           </Button>
@@ -101,8 +109,8 @@ export function AppLayout({ children, container = true, className, hideSidebar =
     <>
       <Header hideSidebar={hideSidebar} pathname={location.pathname} />
       <main className={cn(
-        "flex-1", 
-        container && "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-10 lg:py-12", 
+        "flex-1",
+        container && "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-10 lg:py-12",
         className
       )}>
         {children}

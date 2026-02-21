@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import {
   BookOpen,
@@ -33,16 +33,13 @@ import {
 } from "@/components/ui/sidebar";
 import { SUBJECTS } from "@/data/mockArchive";
 const subjectIconMap: Record<string, React.ReactNode> = {
-  // Core & Math
   "Mathematics": <Calculator className="size-4" />,
   "Elective Mathematics": <Calculator className="size-4" />,
-  // Sciences
   "Science": <Beaker className="size-4" />,
   "Integrated Science": <Atom className="size-4" />,
   "Physics": <FlaskConical className="size-4" />,
   "Chemistry": <Beaker className="size-4" />,
   "Biology": <Dna className="size-4" />,
-  // Languages & Humanities
   "English": <Languages className="size-4" />,
   "English Language": <Languages className="size-4" />,
   "French": <Quote className="size-4" />,
@@ -53,7 +50,6 @@ const subjectIconMap: Record<string, React.ReactNode> = {
   "Government": <Landmark className="size-4" />,
   "Literature in English": <Library className="size-4" />,
   "Religious & Moral Education": <ScrollText className="size-4" />,
-  // Business & Tech
   "Economics": <TrendingUp className="size-4" />,
   "Principles of Business": <Briefcase className="size-4" />,
   "Business Administration": <Briefcase className="size-4" />,
@@ -63,7 +59,11 @@ const subjectIconMap: Record<string, React.ReactNode> = {
 export function AppSidebar(): JSX.Element {
   const { level } = useParams();
   const [searchParams] = useSearchParams();
-  const currentLevel = level === "SHS" ? "SHS" : "JHS";
+  // Robust level detection
+  const currentLevel = useMemo(() => {
+    if (level === "SHS") return "SHS";
+    return "JHS";
+  }, [level]);
   const subjects = SUBJECTS[currentLevel];
   const activeSubject = searchParams.get('subject');
   return (
@@ -101,6 +101,7 @@ export function AppSidebar(): JSX.Element {
                 asChild
                 tooltip="All Archives"
                 isActive={!activeSubject}
+                className={!activeSubject ? "bg-primary/10 text-primary font-bold hover:bg-primary/20" : ""}
               >
                 <Link to={`/browse/${currentLevel}`}>
                   <LayoutGrid className="size-4" />
