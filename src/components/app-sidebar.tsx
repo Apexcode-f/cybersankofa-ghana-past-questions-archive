@@ -24,7 +24,8 @@ import {
   GraduationCap,
   Scale,
   Palette,
-  UtensilsCrossed
+  UtensilsCrossed,
+  Cross
 } from "lucide-react";
 import {
   Sidebar,
@@ -50,7 +51,6 @@ const subjectIconMap: Record<string, React.ReactNode> = {
   "English": <Languages className="size-4" />,
   "English Language": <Languages className="size-4" />,
   "French": <Quote className="size-4" />,
-  "Twi": <Quote className="size-4" />,
   "Ghanaian Language": <Quote className="size-4" />,
   "Social Studies": <Globe className="size-4" />,
   "Geography": <Map className="size-4" />,
@@ -58,8 +58,8 @@ const subjectIconMap: Record<string, React.ReactNode> = {
   "Government": <Landmark className="size-4" />,
   "Literature in English": <Library className="size-4" />,
   "Religious & Moral Education": <ScrollText className="size-4" />,
+  "Christian Religious Studies": <Cross className="size-4" />,
   "Economics": <TrendingUp className="size-4" />,
-  "Principles of Business": <Briefcase className="size-4" />,
   "Business Management": <Briefcase className="size-4" />,
   "Financial Accounting": <Wallet className="size-4" />,
   "Cost Accounting": <Scale className="size-4" />,
@@ -83,7 +83,10 @@ export function AppSidebar(): JSX.Element {
       NOVDEC: PAST_QUESTIONS.filter(q => q.level === 'NOVDEC').length,
     };
   }, []);
-  const subjects = SUBJECTS[currentLevel as keyof typeof SUBJECTS] || SUBJECTS.JHS;
+  const subjects = useMemo(() => {
+    const list = SUBJECTS[currentLevel as keyof typeof SUBJECTS] || SUBJECTS.JHS;
+    return [...list].sort();
+  }, [currentLevel]);
   const activeSubject = searchParams.get('subject');
   return (
     <Sidebar variant="inset" className="border-r">

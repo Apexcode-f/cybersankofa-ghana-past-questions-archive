@@ -6,44 +6,43 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { BookOpen, GraduationCap, ChevronRight, Clock, Users, FileText, Trophy, Zap } from 'lucide-react';
+import { BookOpen, GraduationCap, ChevronRight, Clock, Users, FileText, Trophy, Zap, Library } from 'lucide-react';
 import { PAST_QUESTIONS } from '@/data/mockArchive';
 import { LEADERBOARD_DATA } from '@/data/mockLeaderboard';
 import { motion } from 'framer-motion';
 export function HomePage() {
   const navigate = useNavigate();
   const latestReleases = useMemo(() => {
-    return [...PAST_QUESTIONS].reverse().slice(0, 6);
+    // Already sorted by year descending in mockArchive
+    return PAST_QUESTIONS.slice(0, 9);
   }, []);
   const topStudents = useMemo(() => {
     return LEADERBOARD_DATA.slice(0, 5);
   }, []);
+  const getPaperTypeTag = (title: string) => {
+    if (title.includes('Paper 1')) return 'P1';
+    if (title.includes('Paper 2')) return 'P2';
+    if (title.includes('Paper 3')) return 'P3';
+    return null;
+  };
   return (
     <AppLayout hideSidebar>
-      {/* Hero Section */}
       <section className="text-center py-16 md:py-24 space-y-6">
         <Badge variant="secondary" className="px-3 py-1 text-sm font-medium border-primary/20">
-          Official 2024 NOV/DEC Archive Now Live
+          Official 2024 WASSCE Archive Now Live
         </Badge>
         <h1 className="text-4xl md:text-7xl font-extrabold tracking-tight text-foreground max-w-5xl mx-auto">
           Academic Excellence Starts with <span className="text-primary">CyberSankofa</span>
         </h1>
         <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-          The ultimate digital repository for Ghanaian JHS, SHS, and Private Candidate past questions. 
+          The ultimate digital repository for Ghanaian JHS, SHS, and Private Candidate past questions.
         </p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
-          <Button size="lg" className="px-8 text-lg" asChild>
-            <Link to="/browse/JHS">JHS Library</Link>
-          </Button>
-          <Button size="lg" variant="secondary" className="px-8 text-lg" asChild>
-            <Link to="/browse/SHS">SHS Library</Link>
-          </Button>
-          <Button size="lg" variant="outline" className="px-8 text-lg border-2" asChild>
-            <Link to="/browse/NOVDEC">Private Portal</Link>
-          </Button>
+          <Button size="lg" className="px-8 text-lg" asChild><Link to="/browse/JHS">JHS Library</Link></Button>
+          <Button size="lg" variant="secondary" className="px-8 text-lg" asChild><Link to="/browse/SHS">SHS Library</Link></Button>
+          <Button size="lg" variant="outline" className="px-8 text-lg border-2" asChild><Link to="/browse/NOVDEC">Private Portal</Link></Button>
         </div>
       </section>
-      {/* Feature Grid */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8 my-12">
         <Card className="hover:shadow-lg transition-all hover:-translate-y-1">
           <CardHeader>
@@ -59,7 +58,7 @@ export function HomePage() {
         </Card>
         <Card className="hover:shadow-lg transition-all hover:-translate-y-1 border-primary/20">
           <CardHeader>
-            <GraduationCap className="h-10 w-10 text-primary mb-2" />
+            <Library className="h-10 w-10 text-primary mb-2" />
             <CardTitle>SHS Portal</CardTitle>
             <CardDescription>WASSCE standard repository.</CardDescription>
           </CardHeader>
@@ -82,7 +81,6 @@ export function HomePage() {
           </CardFooter>
         </Card>
       </div>
-      {/* Leaderboard Preview */}
       <section className="mb-16">
         <div className="flex justify-between items-end mb-8">
           <div className="space-y-1">
@@ -91,9 +89,7 @@ export function HomePage() {
             </h2>
             <p className="text-muted-foreground">National student rankings based on papers solved.</p>
           </div>
-          <Button variant="outline" asChild>
-            <Link to="/leaderboard">View Full Rankings</Link>
-          </Button>
+          <Button variant="outline" asChild><Link to="/leaderboard">View Full Rankings</Link></Button>
         </div>
         <Card>
           <Table>
@@ -108,7 +104,7 @@ export function HomePage() {
             </TableHeader>
             <TableBody>
               {topStudents.map((student) => (
-                <TableRow key={student.id} className="cursor-pointer hover:bg-muted/50 transition-colors">
+                <TableRow key={student.id} className="cursor-pointer hover:bg-muted/50 transition-colors" onClick={() => navigate('/leaderboard')}>
                   <TableCell className="font-bold text-lg">#{student.rank}</TableCell>
                   <TableCell>
                     <div className="flex items-center gap-3">
@@ -132,34 +128,39 @@ export function HomePage() {
           </Table>
         </Card>
       </section>
-      {/* Latest Updates */}
       <section className="bg-muted/30 rounded-2xl p-8 border">
         <div className="flex justify-between items-center mb-8">
           <h2 className="text-3xl font-bold flex items-center gap-3">
-            <FileText className="h-8 w-8 text-primary" /> Latest Releases
+            <Clock className="h-8 w-8 text-primary" /> Latest Releases
           </h2>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {latestReleases.map((q) => (
-            <div
-              key={q.id}
-              className="flex items-center gap-4 p-4 bg-background rounded-lg border hover:border-primary/50 transition-all cursor-pointer group"
-              onClick={() => navigate(`/question/${q.id}`)}
-            >
-              <div className="p-2 bg-muted rounded-md group-hover:bg-primary/10 transition-colors">
-                <Clock className="h-5 w-5 text-primary" />
-              </div>
-              <div className="min-w-0">
-                <p className="font-semibold text-sm truncate">{q.title}</p>
-                <div className="flex items-center gap-2 mt-1">
-                  <Badge variant="outline" className="text-[9px] h-4 px-1 leading-none">
-                    {q.level}
-                  </Badge>
-                  <span className="text-[10px] text-muted-foreground">{q.year} Release</span>
+          {latestReleases.map((q) => {
+            const pType = getPaperTypeTag(q.title);
+            return (
+              <div
+                key={q.id}
+                className="flex items-center gap-4 p-4 bg-background rounded-lg border hover:border-primary/50 transition-all cursor-pointer group"
+                onClick={() => navigate(`/question/${q.id}`)}
+              >
+                <div className="p-2 bg-muted rounded-md group-hover:bg-primary/10 transition-colors">
+                  <FileText className="h-5 w-5 text-primary" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold text-sm truncate">{q.title}</p>
+                  <div className="flex items-center gap-2 mt-1">
+                    {pType && (
+                      <Badge variant="secondary" className="text-[8px] h-3 px-1 font-bold">
+                        {pType}
+                      </Badge>
+                    )}
+                    <Badge variant="outline" className="text-[8px] h-3 px-1">{q.level}</Badge>
+                    <span className="text-[10px] text-muted-foreground">{q.year}</span>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
     </AppLayout>
