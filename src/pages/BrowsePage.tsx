@@ -35,13 +35,13 @@ export function BrowsePage() {
       // Handle common acronyms in Ghana
       const isRME = trimmedQuery === 'rme' && qSubject.includes('religious');
       const isICT = trimmedQuery === 'ict' && qSubject.includes('information');
-      const matchQuery = qTitle.includes(trimmedQuery) || 
-                         qSubject.includes(trimmedQuery) || 
+      const matchQuery = qTitle.includes(trimmedQuery) ||
+                         qSubject.includes(trimmedQuery) ||
                          qYear.includes(trimmedQuery) ||
                          isRME || isICT;
       return matchLevel && matchSubject && matchQuery;
     });
-    return results.sort((a, b) => 
+    return results.sort((a, b) =>
       sortOrder === 'desc' ? b.year - a.year : a.year - b.year
     );
   }, [currentLevel, activeSubject, searchQuery, sortOrder]);
@@ -85,9 +85,9 @@ export function BrowsePage() {
                 </Button>
               )}
             </div>
-            <Button 
-              variant="outline" 
-              size="icon" 
+            <Button
+              variant="outline"
+              size="icon"
               className="h-11 w-11 shrink-0"
               onClick={() => setSortOrder(prev => prev === 'desc' ? 'asc' : 'desc')}
             >
@@ -100,8 +100,8 @@ export function BrowsePage() {
             {filteredQuestions.map((q) => {
               const paperType = getPaperTypeTag(q.title);
               return (
-                <Card 
-                  key={q.id} 
+                <Card
+                  key={q.id}
                   className="group cursor-pointer hover:border-primary/40 transition-all hover:shadow-lg hover:-translate-y-1 flex flex-col bg-card/50"
                   onClick={() => navigate(`/question/${q.id}`)}
                 >
@@ -116,12 +116,6 @@ export function BrowsePage() {
                             {paperType}
                           </Badge>
                         )}
-                        <Badge 
-                          variant={q.difficulty === 'Hard' ? 'destructive' : q.difficulty === 'Medium' ? 'default' : 'secondary'}
-                          className="text-[9px] font-black uppercase"
-                        >
-                          {q.difficulty}
-                        </Badge>
                       </div>
                     </div>
                     <div>

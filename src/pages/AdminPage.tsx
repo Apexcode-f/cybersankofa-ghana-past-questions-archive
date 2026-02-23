@@ -13,34 +13,27 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from 'sonner';
 import {
-  Database,
   PlusCircle,
-  FileCheck,
-  AlertTriangle,
   ShieldCheck,
-  Users,
-  TrendingUp,
-  UserPlus,
   RefreshCw,
-  Search
+  Search,
+  AlertTriangle
 } from 'lucide-react';
-import { PAST_QUESTIONS, Question } from '@/data/mockArchive';
-import { MOCK_ADMIN_USERS, USER_KPI_STATS } from '@/data/mockUsers';
+import { Question } from '@/data/mockArchive';
+import { MOCK_ADMIN_USERS } from '@/data/mockUsers';
 type AcademicLevel = 'JHS' | 'SHS' | 'NOVDEC';
-type DifficultyLevel = 'Easy' | 'Medium' | 'Hard';
 export function AdminPage() {
   const userEmail = useAuthStore(s => s.user?.email);
   const [newQuestions, setNewQuestions] = useState<Question[]>([]);
   const [userSearch, setUserSearch] = useState('');
   const [isRefreshing, setIsRefreshing] = useState(false);
-  // Type-safe form state
+  // Type-safe form state (Difficulty removed)
   const [formData, setFormData] = useState({
     level: 'SHS' as AcademicLevel,
     subject: '',
     year: new Date().getFullYear(),
     title: '',
-    content: '',
-    difficulty: 'Medium' as DifficultyLevel
+    content: ''
   });
   const filteredUsers = useMemo(() => {
     return MOCK_ADMIN_USERS.filter(u =>
@@ -74,8 +67,7 @@ export function AdminPage() {
       subject: formData.subject,
       year: Number(formData.year),
       title: formData.title,
-      content: formData.content,
-      difficulty: formData.difficulty
+      content: formData.content
     };
     setNewQuestions([newQ, ...newQuestions]);
     toast.success('Question Archived', { description: `${formData.title} has been added to the local repository.` });
@@ -112,8 +104,8 @@ export function AdminPage() {
                   <form onSubmit={handleSubmit} className="space-y-4">
                     <div className="space-y-2">
                       <Label>Academic Level</Label>
-                      <Select 
-                        value={formData.level} 
+                      <Select
+                        value={formData.level}
                         onValueChange={(val: AcademicLevel) => setFormData(prev => ({...prev, level: val}))}
                       >
                         <SelectTrigger><SelectValue placeholder="Select Level" /></SelectTrigger>
@@ -139,22 +131,8 @@ export function AdminPage() {
                       <Input placeholder="e.g. 2024 Mock P1" value={formData.title} onChange={(e) => setFormData(prev => ({...prev, title: e.target.value}))} />
                     </div>
                     <div className="space-y-2">
-                      <Label>Difficulty</Label>
-                      <Select 
-                        value={formData.difficulty} 
-                        onValueChange={(val: DifficultyLevel) => setFormData(prev => ({...prev, difficulty: val}))}
-                      >
-                        <SelectTrigger><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="Easy">Easy</SelectItem>
-                          <SelectItem value="Medium">Medium</SelectItem>
-                          <SelectItem value="Hard">Hard</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="space-y-2">
                       <Label>Content Body</Label>
-                      <Textarea 
+                      <Textarea
                         className="min-h-[200px] font-mono text-xs"
                         placeholder="Enter examination text here..."
                         value={formData.content}
@@ -219,9 +197,9 @@ export function AdminPage() {
                 <div className="flex flex-col sm:flex-row items-center gap-2">
                   <div className="relative w-full sm:w-64">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input 
-                      placeholder="Filter by name or email..." 
-                      className="pl-9 h-9" 
+                    <Input
+                      placeholder="Filter by name or email..."
+                      className="pl-9 h-9"
                       value={userSearch}
                       onChange={(e) => setUserSearch(e.target.value)}
                     />

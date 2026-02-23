@@ -6,7 +6,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { PAST_QUESTIONS, Question } from '@/data/mockArchive';
+import { PAST_QUESTIONS } from '@/data/mockArchive';
 import { useAuthStore } from '@/store/use-auth-store';
 import { LoginDialog } from '@/components/auth/LoginDialog';
 import { toast } from 'sonner';
@@ -30,9 +30,7 @@ const levelLabelMap: Record<string, string> = {
 export function QuestionReaderPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  // Refactor: Use primitive selectors
   const isAuthenticated = useAuthStore((s) => !!s.user);
-  const userEmail = useAuthStore((s) => s.user?.email);
   const savedQuestions = useAuthStore(useShallow((s) => s.savedQuestions));
   const toggleSave = useAuthStore((s) => s.toggleSaveQuestion);
   const question = PAST_QUESTIONS.find(q => q.id === id);
@@ -120,12 +118,6 @@ export function QuestionReaderPage() {
               <div className="flex justify-center flex-wrap gap-2 mb-2 print:hidden">
                 <Badge variant="outline" className="px-4 py-1 border-primary/20 bg-primary/5">
                   {levelLabelMap[question.level] || question.level} Portal
-                </Badge>
-                <Badge
-                  variant={question.difficulty === 'Hard' ? 'destructive' : question.difficulty === 'Medium' ? 'default' : 'secondary'}
-                  className="px-4 py-1"
-                >
-                  {question.difficulty} Difficulty
                 </Badge>
               </div>
               <h1 className="text-3xl md:text-5xl font-extrabold uppercase tracking-tight text-foreground print:text-black">

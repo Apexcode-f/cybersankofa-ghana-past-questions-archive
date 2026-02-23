@@ -5,7 +5,6 @@ export type Question = {
   year: number;
   title: string;
   content: string;
-  difficulty: 'Easy' | 'Medium' | 'Hard';
 };
 export const SUBJECTS = {
   JHS: [
@@ -60,8 +59,7 @@ const generateMockQuestions = (): Question[] => {
         subject,
         year,
         title: `${year} WASSCE ${subject} P1 (Objectives)`,
-        content: `WASSCE OBJECTIVE TEST\n\n1. Solve for x: 3x + 5 = 20.\n2. Which of the following is a unit of power?`,
-        difficulty: 'Medium'
+        content: `WASSCE OBJECTIVE TEST\n\n1. Solve for x: 3x + 5 = 20.\n2. Which of the following is a unit of power?`
       });
       questions.push({
         id: `shs-${year}-${subject.toLowerCase().replace(/\s/g, '-')}-p2`,
@@ -69,8 +67,7 @@ const generateMockQuestions = (): Question[] => {
         subject,
         year,
         title: `${year} WASSCE ${subject} P2 (Theory)`,
-        content: `WASSCE THEORY SECTION\n\n1. (a) Define photosynthesis.\n(b) Explain the laws of thermodynamics in relation to energy flow.`,
-        difficulty: 'Hard'
+        content: `WASSCE THEORY SECTION\n\n1. (a) Define photosynthesis.\n(b) Explain the laws of thermodynamics in relation to energy flow.`
       });
     });
   });
@@ -84,8 +81,7 @@ const generateMockQuestions = (): Question[] => {
         subject,
         year,
         title: `${year} BECE ${subject} P1 (Objectives)`,
-        content: `BECE OBJECTIVE TEST\n\n1. Which of the following is a primary color?\n2. Change 0.25 to a fraction in its simplest form.`,
-        difficulty: 'Easy'
+        content: `BECE OBJECTIVE TEST\n\n1. Which of the following is a primary color?\n2. Change 0.25 to a fraction in its simplest form.`
       });
       questions.push({
         id: `jhs-${year}-${subject.toLowerCase().replace(/\s/g, '-')}-p2`,
@@ -93,8 +89,7 @@ const generateMockQuestions = (): Question[] => {
         subject,
         year,
         title: `${year} BECE ${subject} P2 (Essay)`,
-        content: `BECE ESSAY QUESTIONS\n\n1. (a) List three components of a computer system.\n(b) Describe two ways of maintaining personal hygiene.`,
-        difficulty: 'Medium'
+        content: `BECE ESSAY QUESTIONS\n\n1. (a) List three components of a computer system.\n(b) Describe two ways of maintaining personal hygiene.`
       });
     });
   });
@@ -109,8 +104,7 @@ const generateMockQuestions = (): Question[] => {
         subject,
         year,
         title: `NOV/DEC ${year} Private Candidate ${subject} P2`,
-        content: `PRIVATE CANDIDATE SERIES\n\n1. Discuss the impact of inflation on small-scale businesses in Ghana.\n2. Solve the quadratic equation using the formula method.`,
-        difficulty: 'Medium'
+        content: `PRIVATE CANDIDATE SERIES\n\n1. Discuss the impact of inflation on small-scale businesses in Ghana.\n2. Solve the quadratic equation using the formula method.`
       });
     });
   });
