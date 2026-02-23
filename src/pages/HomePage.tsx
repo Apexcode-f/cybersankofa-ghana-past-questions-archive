@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { BookOpen, GraduationCap, ChevronRight, Clock, Users, FileText, Trophy, Zap, Library } from 'lucide-react';
+import { BookOpen, ChevronRight, Clock, Users, FileText, Trophy, Zap, Library } from 'lucide-react';
 import { PAST_QUESTIONS } from '@/data/mockArchive';
 import { LEADERBOARD_DATA } from '@/data/mockLeaderboard';
 export function HomePage() {
@@ -17,7 +17,6 @@ export function HomePage() {
     const eng24 = PAST_QUESTIONS.filter(q => q.year === 2024 && q.subject.includes('English')).slice(0, 3);
     const others24 = PAST_QUESTIONS.filter(q => q.year === 2024 && !q.subject.includes('Math') && !q.subject.includes('English')).slice(0, 2);
     return [...math24, ...eng24, ...others24];
-    return [...shs24, ...jhs24, ...nd24];
   }, []);
   const topStudents = useMemo(() => {
     return LEADERBOARD_DATA.slice(0, 5);
