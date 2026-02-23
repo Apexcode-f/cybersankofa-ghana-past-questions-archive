@@ -7,8 +7,8 @@ import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { LoginDialog } from "@/components/auth/LoginDialog";
 import { useAuthStore } from "@/store/use-auth-store";
+import { useArchiveStore } from "@/store/use-archive-store";
 import { cn } from "@/lib/utils";
-import { PAST_QUESTIONS } from "@/data/mockArchive";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,21 +24,23 @@ interface HeaderProps {
   pathname: string;
 }
 const Header = ({ hideSidebar, pathname }: HeaderProps) => {
-  const userEmail = useAuthStore((s) => s.user?.email);
-  const userName = useAuthStore((s) => s.user?.name);
-  const logout = useAuthStore((s) => s.logout);
+  const user = useAuthStore(s => s.user);
+  const logout = useAuthStore(s => s.logout);
+  const questions = useArchiveStore(s => s.questions);
   const navigate = useNavigate();
+  const userEmail = user?.email;
+  const userName = user?.name;
   const currentLevel = useMemo(() => {
     if (pathname.includes('/browse/SHS')) return 'SHS';
     if (pathname.includes('/browse/NOVDEC')) return 'NOVDEC';
     if (pathname.includes('/browse/JHS')) return 'JHS';
     if (pathname.startsWith('/question/')) {
       const qId = pathname.split('/').pop();
-      const question = PAST_QUESTIONS.find(q => q.id === qId);
+      const question = questions.find(q => q.id === qId);
       if (question) return question.level;
     }
     return 'JHS';
-  }, [pathname]);
+  }, [pathname, questions]);
   const isAdmin = userEmail === 'admin@example.com';
   const navLinks = [
     { name: "JHS", path: "/browse/JHS", icon: GraduationCap },

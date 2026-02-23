@@ -33,11 +33,12 @@ export function QuestionReaderPage() {
   const navigate = useNavigate();
   const readerRef = useRef<HTMLDivElement>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const userEmail = useAuthStore((s) => s.user?.email);
-  const isAuthenticated = !!userEmail;
-  const savedQuestions = useAuthStore((s) => s.savedQuestions);
-  const toggleSave = useAuthStore((s) => s.toggleSaveQuestion);
+  const user = useAuthStore(s => s.user);
+  const savedQuestions = useAuthStore(s => s.savedQuestions);
+  const toggleSave = useAuthStore(s => s.toggleSaveQuestion);
   const questions = useArchiveStore(s => s.questions);
+  const userEmail = user?.email;
+  const isAuthenticated = !!userEmail;
   const question = useMemo(() => questions.find(q => q.id === id), [questions, id]);
   const isSaved = useMemo(() => savedQuestions.includes(id || ""), [savedQuestions, id]);
   useEffect(() => {
