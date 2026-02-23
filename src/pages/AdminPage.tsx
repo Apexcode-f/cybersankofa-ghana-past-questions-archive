@@ -42,10 +42,10 @@ export function AdminPage() {
   const [archiveSearch, setArchiveSearch] = useState('');
   const [userSearch, setUserSearch] = useState('');
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [editingQuestion, setEditingQuestion] = useState<Question | null>(null);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [deletingQuestionId, setDeletingQuestionId] = useState<string | null>(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [editFormData, setEditFormData] = useState<Question | null>(null);
   const [formData, setFormData] = useState({
     level: 'SHS' as AcademicLevel,
     subject: '',
@@ -96,14 +96,16 @@ export function AdminPage() {
     toast.success('Question Archived');
     setFormData({ level: 'SHS', subject: '', year: new Date().getFullYear(), title: '', content: '', answers: '' });
   };
+
   const handleEditClick = (q: Question) => {
-    setEditingQuestion(q);
+    setEditFormData(q);
     setIsEditDialogOpen(true);
   };
   const handleUpdate = () => {
-    if (editingQuestion) {
-      updateQuestion(editingQuestion.id, editingQuestion);
+    if (editFormData) {
+      updateQuestion(editFormData.id, editFormData);
       setIsEditDialogOpen(false);
+      setEditFormData(null);
       toast.success('Question Updated');
     }
   };
@@ -222,19 +224,89 @@ export function AdminPage() {
               </CardContent>
             </Card>
           </TabsContent>
+          <TabsContent value="users" className="space-y-6">
+            <Card>
+              <CardHeader className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <CardTitle className="text-lg">Users Overview</CardTitle>
+                <div className="relative w-full md:w-80">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input placeholder="Search users..." className="pl-9" value={userSearch} onChange={(e) => setUserSearch(e.target.value)} />
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  <div className="space-y-2 p-6 rounded-lg border bg-card">
+                    <div className="flex items-center gap-2">
+                      <Users className="h-6 w-6 text-primary" />
+                      <span className="text-2xl font-bold">{MOCK_ADMIN_USERS.length}</span>
+                    </div>
+                    <p className="text-sm text-muted-foreground">Total Users</p>
+                  </div>
+                  <div className="space-y-2 p-6 rounded-lg border bg-card">
+                    <div className="flex items-center gap-2">
+                      <Zap className="h-6 w-6 text-primary" />
+                      <span className="text-2xl font-bold">{USER_KPI_STATS.activeToday}</span>
+                    </div>
+                    <p className="text-sm text-muted-foreground">Active Today</p>
+                  </div>
+                  <div className="space-y-2 p-6 rounded-lg border bg-card">
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 className="h-6 w-6 text-primary" />
+                      <span className="text-2xl font-bold">{USER_KPI_STATS.newToday}</span>
+                    </div>
+                    <p className="text-sm text-muted-foreground">New Today</p>
+                  </div>
+                </div>
+                <div className="mt-8">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Name</TableHead>
+                        <TableHead>Email</TableHead>
+                        <TableHead>Status</TableHead>
+                        <TableHead className="text-right">Actions</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {filteredUsers.slice(0, 5).map((user) => (
+                        <TableRow key={user.id}>
+                          <TableCell className="font-medium">{user.name}</TableCell>
+                          <TableCell>{user.email}</TableCell>
+                          <TableCell>
+                            <Badge variant={user.status === 'Active' ? "default" : "secondary"}>
+                              {user.status}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <Button variant="ghost" size="sm">
+                              <Pencil className="h-4 w-4 mr-1" />
+                              Manage
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
         </Tabs>
-        <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+        <Dialog open={isEditDialogOpen} onOpenChange={(open) => { setIsEditDialogOpen(open); if (!open) setEditFormData(null); }}>
           <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-            <DialogHeader><DialogTitle>Edit Archive Record</DialogTitle></DialogHeader>
-            {editingQuestion && (
+            <DialogHeader>
+              <DialogTitle>Edit Archive Record</DialogTitle>
+              <DialogDescription>Update the selected archive record, including examination content and marking scheme.</DialogDescription>
+            </DialogHeader>
+            {editFormData && (
               <div className="space-y-4 py-4">
                 <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2"><Label>Subject</Label><Input value={editingQuestion.subject} onChange={(e) => setEditingQuestion({...editingQuestion, subject: e.target.value})} /></div>
-                  <div className="space-y-2"><Label>Year</Label><Input type="number" value={editingQuestion.year} onChange={(e) => setEditingQuestion({...editingQuestion, year: parseInt(e.target.value)})} /></div>
+                  <div className="space-y-2"><Label>Subject</Label><Input value={editFormData.subject} onChange={(e) => setEditFormData({...editFormData, subject: e.target.value})} /></div>
+                  <div className="space-y-2"><Label>Year</Label><Input type="number" value={editFormData.year} onChange={(e) => setEditFormData({...editFormData, year: parseInt(e.target.value)})} /></div>
                 </div>
-                <div className="space-y-2"><Label>Title</Label><Input value={editingQuestion.title} onChange={(e) => setEditingQuestion({...editingQuestion, title: e.target.value})} /></div>
-                <div className="space-y-2"><Label>Examination Content</Label><Textarea className="min-h-[300px]" value={editingQuestion.content} onChange={(e) => setEditingQuestion({...editingQuestion, content: e.target.value})} /></div>
-                <div className="space-y-2"><Label>Marking Scheme</Label><Textarea className="min-h-[200px] font-mono" value={editingQuestion.answers || ''} onChange={(e) => setEditingQuestion({...editingQuestion, answers: e.target.value})} /></div>
+                <div className="space-y-2"><Label>Title</Label><Input value={editFormData.title} onChange={(e) => setEditFormData({...editFormData, title: e.target.value})} /></div>
+                <div className="space-y-2"><Label>Examination Content</Label><Textarea className="min-h-[300px]" value={editFormData.content} onChange={(e) => setEditFormData({...editFormData, content: e.target.value})} /></div>
+                <div className="space-y-2"><Label>Marking Scheme</Label><Textarea className="min-h-[200px] font-mono" value={editFormData.answers || ''} onChange={(e) => setEditFormData({...editFormData, answers: e.target.value})} /></div>
               </div>
             )}
             <DialogFooter>
