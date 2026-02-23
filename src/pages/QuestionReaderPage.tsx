@@ -102,7 +102,7 @@ export function QuestionReaderPage() {
     <AppLayout hideSidebar>
       <div className="max-w-4xl mx-auto space-y-6 print:p-0">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 print:hidden">
-          <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className="w-fit">
+          <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className="w-fit hover:bg-muted">
             <ArrowLeft className="mr-2 h-4 w-4" /> Back to Archive
           </Button>
           <div className="flex items-center gap-2">
@@ -125,8 +125,8 @@ export function QuestionReaderPage() {
           </div>
         </div>
         <div ref={readerRef} className="bg-background">
-          <Card className="shadow-xl border-t-4 border-t-primary overflow-hidden print:shadow-none print:border-none print:bg-white fullscreen:rounded-none fullscreen:border-none">
-            <CardContent className="p-8 md:p-16 space-y-12">
+          <Card className="shadow-2xl border-t-4 border-t-primary overflow-hidden print:shadow-none print:border-none print:bg-white fullscreen:rounded-none fullscreen:border-none">
+            <CardContent className="p-6 md:p-14 lg:p-20 space-y-12">
               <div className="text-center space-y-4">
                 <div className="flex justify-center flex-wrap gap-2 mb-2 print:hidden">
                   <Badge variant="outline" className="px-4 py-1 border-primary/20 bg-primary/5">
@@ -146,14 +146,14 @@ export function QuestionReaderPage() {
                 </div>
               </div>
               <Separator className="bg-foreground/10 print:bg-black/10" />
-              <div className="max-w-none text-foreground/90 bg-slate-50/50 dark:bg-slate-900/20 p-6 md:p-10 rounded-xl border border-dashed relative overflow-hidden print:bg-transparent print:border-none print:p-0">
+              <div className="max-w-none text-foreground/90 bg-slate-50/40 dark:bg-slate-900/10 p-6 md:p-12 rounded-xl border border-dashed relative overflow-hidden print:bg-transparent print:border-none print:p-0">
                 {!isAuthenticated && (
                   <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-background to-transparent z-10 pointer-events-none print:hidden" />
                 )}
-                <div className="whitespace-pre-line text-lg md:text-xl leading-relaxed font-sans space-y-6 text-justify print:text-black print:text-base">
+                <div className="whitespace-pre-line text-base md:text-lg leading-relaxed font-sans space-y-8 text-justify print:text-black print:text-base">
                   {question.content.split('\n\n').map((paragraph, idx) => (
-                    <p key={idx} className="mb-6 last:mb-0">
-                      {paragraph}
+                    <p key={idx} className={paragraph.includes('SECTION') ? "font-bold text-xl md:text-2xl mt-8 mb-4 border-b pb-2" : "mb-6 last:mb-0"}>
+                      {paragraph.includes('SECTION') ? paragraph.toUpperCase() : paragraph}
                     </p>
                   ))}
                 </div>

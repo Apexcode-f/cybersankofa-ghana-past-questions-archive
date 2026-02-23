@@ -12,10 +12,11 @@ import { LEADERBOARD_DATA } from '@/data/mockLeaderboard';
 export function HomePage() {
   const navigate = useNavigate();
   const latestReleases = useMemo(() => {
-    // Get a diverse mix of 2024 papers
-    const jhs24 = PAST_QUESTIONS.filter(q => q.level === 'JHS' && q.year === 2024).slice(0, 3);
-    const shs24 = PAST_QUESTIONS.filter(q => q.level === 'SHS' && q.year === 2024).slice(0, 3);
-    const nd24 = PAST_QUESTIONS.filter(q => q.level === 'NOVDEC' && q.year === 2024).slice(0, 3);
+    // Prioritize high-fidelity 2024 Mathematics and English papers
+    const math24 = PAST_QUESTIONS.filter(q => q.year === 2024 && q.subject.includes('Math')).slice(0, 4);
+    const eng24 = PAST_QUESTIONS.filter(q => q.year === 2024 && q.subject.includes('English')).slice(0, 3);
+    const others24 = PAST_QUESTIONS.filter(q => q.year === 2024 && !q.subject.includes('Math') && !q.subject.includes('English')).slice(0, 2);
+    return [...math24, ...eng24, ...others24];
     return [...shs24, ...jhs24, ...nd24];
   }, []);
   const topStudents = useMemo(() => {
@@ -30,8 +31,8 @@ export function HomePage() {
   return (
     <AppLayout hideSidebar>
       <section className="text-center py-16 md:py-24 space-y-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <Badge variant="secondary" className="px-3 py-1 text-sm font-medium border-primary/20">
-          Official 2024 BECE & WASSCE Archive Now Live
+        <Badge variant="secondary" className="px-3 py-1 text-sm font-bold border-primary/30 bg-primary/10 text-primary animate-pulse">
+          Verified 2024 BECE & WASSCE Content Integrated
         </Badge>
         <h1 className="text-4xl md:text-7xl font-extrabold tracking-tight text-foreground max-w-5xl mx-auto">
           Academic Excellence Starts with <span className="text-primary">CyberSankofa</span>
@@ -42,12 +43,12 @@ export function HomePage() {
         <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
           <Button size="lg" className="px-8 text-lg" asChild><Link to="/browse/JHS">JHS Library</Link></Button>
           <Button size="lg" variant="secondary" className="px-8 text-lg" asChild><Link to="/browse/SHS">SHS Library</Link></Button>
-          <Button size="lg" variant="outline" className="px-8 text-lg border-2" asChild><Link to="/browse/NOVDEC">Private Portal</Link></Button>
+          <Button size="lg" variant="outline" className="px-8 text-lg border-2 hover:bg-muted" asChild><Link to="/browse/NOVDEC">Private Portal</Link></Button>
         </div>
       </section>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-10 lg:py-12">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
-          <Card className="hover:shadow-lg transition-all hover:-translate-y-1">
+          <Card className="hover:shadow-xl transition-all hover:-translate-y-1.5 border-primary/5">
             <CardHeader>
               <BookOpen className="h-10 w-10 text-primary mb-2" />
               <CardTitle>JHS Portal</CardTitle>
@@ -59,7 +60,7 @@ export function HomePage() {
               </Button>
             </CardFooter>
           </Card>
-          <Card className="hover:shadow-lg transition-all hover:-translate-y-1 border-primary/20">
+          <Card className="hover:shadow-xl transition-all hover:-translate-y-1.5 border-primary/20">
             <CardHeader>
               <Library className="h-10 w-10 text-primary mb-2" />
               <CardTitle>SHS Portal</CardTitle>
@@ -71,7 +72,7 @@ export function HomePage() {
               </Button>
             </CardFooter>
           </Card>
-          <Card className="hover:shadow-lg transition-all hover:-translate-y-1">
+          <Card className="hover:shadow-xl transition-all hover:-translate-y-1.5 border-primary/5">
             <CardHeader>
               <Users className="h-10 w-10 text-primary mb-2" />
               <CardTitle>Private Portal</CardTitle>
@@ -143,7 +144,7 @@ export function HomePage() {
               return (
                 <div
                   key={q.id}
-                  className="flex items-center gap-4 p-4 bg-background rounded-lg border hover:border-primary/50 transition-all cursor-pointer group"
+                  className="flex items-center gap-4 p-4 bg-background rounded-xl border hover:border-primary/50 hover:shadow-md transition-all cursor-pointer group"
                   onClick={() => navigate(`/question/${q.id}`)}
                 >
                   <div className="p-2 bg-muted rounded-md group-hover:bg-primary/10 transition-colors">
