@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useShallow } from 'zustand/react/shallow';
 import { AppLayout } from '@/components/layout/AppLayout';
@@ -10,6 +10,7 @@ import { PAST_QUESTIONS } from '@/data/mockArchive';
 import { useAuthStore } from '@/store/use-auth-store';
 import { LoginDialog } from '@/components/auth/LoginDialog';
 import { toast } from 'sonner';
+import { cn } from '@/lib/utils';
 import {
   ArrowLeft,
   Printer,
@@ -17,6 +18,7 @@ import {
   Bookmark,
   Share2,
   Maximize2,
+  Minimize2,
   AlertCircle,
   CheckCircle2,
   Lock,
@@ -31,11 +33,21 @@ export function QuestionReaderPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const readerRef = useRef<HTMLDivElement>(null);
-  const isAuthenticated = useAuthStore((s) => !!s.user);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const user = useAuthStore((s) => s.user);
+  const isAuthenticated = !!user;
   const savedQuestions = useAuthStore(useShallow((s) => s.savedQuestions));
   const toggleSave = useAuthStore((s) => s.toggleSaveQuestion);
   const question = PAST_QUESTIONS.find(q => q.id === id);
   const isSaved = question ? savedQuestions.includes(question.id) : false;
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      setIsFullscreen(!!document.fullscreenElement);
+    };
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
+  }, []);
   const handlePrint = () => {
     window.print();
   };
@@ -47,14 +59,13 @@ export function QuestionReaderPage() {
     });
   };
   const handleFullscreen = () => {
-    if (readerRef.current) {
-      if (document.fullscreenElement) {
-        document.exitFullscreen();
-      } else {
-        readerRef.current.requestFullscreen().catch((err) => {
-          toast.error("Fullscreen failed", { description: err.message });
-        });
-      }
+    if (!readerRef.current) return;
+    if (!document.fullscreenElement) {
+      readerRef.current.requestFullscreen().catch((err) => {
+        toast.error("Fullscreen failed", { description: err.message });
+      });
+    } else {
+      document.exitFullscreen();
     }
   };
   const handleDownload = () => {
@@ -100,7 +111,7 @@ export function QuestionReaderPage() {
   }
   return (
     <AppLayout hideSidebar>
-      <div className="max-w-4xl mx-auto space-y-6 print:p-0">
+      <div className="max-w-4xl mx-auto space-y-6 print:m-0 print:max-w-none">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 print:hidden">
           <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className="w-fit hover:bg-muted">
             <ArrowLeft className="mr-2 h-4 w-4" /> Back to Archive
@@ -112,7 +123,7 @@ export function QuestionReaderPage() {
               className="flex items-center"
               onClick={handleSaveToggle}
             >
-              <Bookmark className={isSaved ? "mr-2 h-4 w-4 fill-current" : "mr-2 h-4 w-4"} />
+              <Bookmark className={cn("mr-2 h-4 w-4", isSaved && "fill-current")} />
               {isSaved ? 'Saved' : 'Save Record'}
             </Button>
             <Button variant="outline" size="sm" className="hidden sm:flex" onClick={handlePrint}>
@@ -124,8 +135,11 @@ export function QuestionReaderPage() {
             </Button>
           </div>
         </div>
-        <div ref={readerRef} className="bg-background">
-          <Card className="shadow-2xl border-t-4 border-t-primary overflow-hidden print:shadow-none print:border-none print:bg-white fullscreen:rounded-none fullscreen:border-none">
+        <div ref={readerRef} className={cn("bg-background", isFullscreen && "p-4 md:p-8 overflow-y-auto h-screen")}>
+          <Card className={cn(
+            "shadow-2xl border-t-4 border-t-primary overflow-hidden print:shadow-none print:border-none print:bg-white",
+            isFullscreen && "rounded-none shadow-none border-t-0 max-w-5xl mx-auto"
+          )}>
             <CardContent className="p-6 md:p-14 lg:p-20 space-y-12">
               <div className="text-center space-y-4">
                 <div className="flex justify-center flex-wrap gap-2 mb-2 print:hidden">
@@ -133,40 +147,43 @@ export function QuestionReaderPage() {
                     {levelLabelMap[question.level] || question.level} Portal
                   </Badge>
                 </div>
-                <h1 className="text-3xl md:text-5xl font-extrabold uppercase tracking-tight text-foreground print:text-black">
+                <h1 className="text-3xl md:text-5xl font-extrabold uppercase tracking-tight text-foreground print:text-black print:text-3xl">
                   {question.subject}
                 </h1>
-                <p className="text-xl font-semibold text-muted-foreground print:text-gray-600">Official Examination Year: {question.year}</p>
+                <p className="text-xl font-semibold text-muted-foreground print:text-gray-600 print:text-base">Official Examination Year: {question.year}</p>
                 <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-muted-foreground pt-2">
-                  <span className="font-mono">ARCHIVE-REF: {question.id}</span>
+                  <span className="font-mono uppercase">REF: {question.id}</span>
                   <Separator orientation="vertical" className="hidden sm:block h-4" />
-                  <span className="flex items-center gap-1 text-green-600 dark:text-green-400 font-medium">
+                  <span className="flex items-center gap-1 text-green-600 dark:text-green-400 font-medium print:text-green-700">
                     <CheckCircle2 className="h-3 w-3" /> Verified Official Source
                   </span>
                 </div>
               </div>
-              <Separator className="bg-foreground/10 print:bg-black/10" />
+              <Separator className="bg-foreground/10 print:bg-black/20" />
               <div className="max-w-none text-foreground/90 bg-slate-50/40 dark:bg-slate-900/10 p-6 md:p-12 rounded-xl border border-dashed relative overflow-hidden print:bg-transparent print:border-none print:p-0">
                 {!isAuthenticated && (
                   <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-background to-transparent z-10 pointer-events-none print:hidden" />
                 )}
-                <div className="whitespace-pre-line text-base md:text-lg leading-relaxed font-sans space-y-8 text-justify print:text-black print:text-base">
+                <div className="whitespace-pre-line text-base md:text-lg leading-relaxed font-sans space-y-8 text-justify print:text-black print:text-sm">
                   {question.content.split('\n\n').map((paragraph, idx) => (
-                    <p key={idx} className={paragraph.includes('SECTION') ? "font-bold text-xl md:text-2xl mt-8 mb-4 border-b pb-2" : "mb-6 last:mb-0"}>
+                    <div key={idx} className={cn(
+                      paragraph.includes('SECTION') ? "font-bold text-xl md:text-2xl mt-8 mb-4 border-b pb-2 text-primary print:text-black print:text-lg print:mt-4" : "mb-6 last:mb-0"
+                    )}>
                       {paragraph.includes('SECTION') ? paragraph.toUpperCase() : paragraph}
-                    </p>
+                    </div>
                   ))}
                 </div>
               </div>
-              <Separator className="bg-foreground/5 mt-16 print:bg-black/10" />
-              <div className="flex flex-col items-center gap-4 pt-4 text-sm text-muted-foreground print:text-black print:text-xs">
+              <Separator className="bg-foreground/5 mt-16 print:bg-black/10 print:mt-8" />
+              <div className="flex flex-col items-center gap-4 pt-4 text-sm text-muted-foreground print:text-black print:text-[10px] print:pt-2">
                 <p className="italic text-center">© CyberSankofa Digital Archive Systems - Secure Educational Repository</p>
                 <div className="flex items-center gap-8 print:hidden">
                   <button onClick={handleShare} className="hover:text-primary flex items-center gap-1.5 transition-colors font-medium">
                     <Share2 className="h-4 w-4" /> Share Record
                   </button>
                   <button onClick={handleFullscreen} className="hover:text-primary flex items-center gap-1.5 transition-colors font-medium">
-                    <Maximize2 className="h-4 w-4" /> Toggle Fullscreen
+                    {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+                    {isFullscreen ? 'Exit Fullscreen' : 'Toggle Fullscreen'}
                   </button>
                 </div>
               </div>
@@ -207,16 +224,11 @@ export function QuestionReaderPage() {
       </div>
       <style>{`
         @media print {
-          body * { visibility: hidden; }
-          .print\\:p-0, .print\\:p-0 * { visibility: visible; }
-          .print\\:p-0 { 
-            position: absolute; 
-            left: 0; 
-            top: 0; 
-            width: 100%;
-            padding: 0 !important;
-            margin: 0 !important;
-          }
+          body { background: white !important; padding: 0 !important; margin: 0 !important; }
+          .max-w-7xl, header, footer, .sidebar-inset, .print\\:hidden { display: none !important; }
+          .print\\:m-0 { margin: 0 !important; max-width: 100% !important; display: block !important; }
+          .print\\:p-0 { padding: 0 !important; }
+          @page { margin: 2cm; }
         }
       `}</style>
     </AppLayout>

@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import { useParams, useSearchParams, useNavigate } from 'react-router-dom';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { Input } from '@/components/ui/input';
@@ -17,6 +17,7 @@ export function BrowsePage() {
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
   const [sortOrder, setSortOrder] = useState<'desc' | 'asc'>('desc');
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const currentLevel = useMemo(() => {
     if (level === 'SHS') return 'SHS';
     if (level === 'NOVDEC') return 'NOVDEC';
@@ -32,9 +33,8 @@ export function BrowsePage() {
       const qTitle = q.title.toLowerCase();
       const qSubject = q.subject.toLowerCase();
       const qYear = q.year.toString();
-      // Handle Ghanaian specific terms/acronyms
-      const isRME = trimmedQuery === 'rme' && qSubject.includes('religious');
-      const isICT = trimmedQuery === 'ict' && qSubject.includes('information');
+      const isRME = (trimmedQuery === 'rme') && qSubject.includes('religious');
+      const isICT = (trimmedQuery === 'ict') && qSubject.includes('information');
       const isBECE = (trimmedQuery === 'bece') && q.level === 'JHS';
       const isWASSCE = (trimmedQuery === 'wassce') && q.level === 'SHS';
       const matchQuery = qTitle.includes(trimmedQuery) ||
@@ -43,11 +43,14 @@ export function BrowsePage() {
                          isRME || isICT || isBECE || isWASSCE;
       return matchLevel && matchSubject && matchQuery;
     });
-    return results.sort((a, b) =>
+    return [...results].sort((a, b) =>
       sortOrder === 'desc' ? b.year - a.year : a.year - b.year
     );
   }, [currentLevel, activeSubject, searchQuery, sortOrder]);
-  const handleClearSearch = () => setSearchQuery('');
+  const handleClearSearch = () => {
+    setSearchQuery('');
+    searchInputRef.current?.focus();
+  };
   const getPaperTypeTag = (title: string) => {
     if (title.includes('P1') || title.includes('Paper 1')) return 'P1';
     if (title.includes('P2') || title.includes('Paper 2')) return 'P2';
@@ -75,7 +78,8 @@ export function BrowsePage() {
             <div className="relative w-full md:w-80">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Search by year or 'BECE'..."
+                ref={searchInputRef}
+                placeholder="Search year, subject, or 'BECE'..."
                 className="pl-10 h-11 bg-muted/30 border-primary/10"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -91,6 +95,7 @@ export function BrowsePage() {
               size="icon"
               className="h-11 w-11 shrink-0"
               onClick={() => setSortOrder(prev => prev === 'desc' ? 'asc' : 'desc')}
+              title={sortOrder === 'desc' ? "Newest first" : "Oldest first"}
             >
               {sortOrder === 'desc' ? <SortDesc className="h-5 w-5" /> : <SortAsc className="h-5 w-5" />}
             </Button>
@@ -118,7 +123,7 @@ export function BrowsePage() {
                             {paperType}
                           </Badge>
                         )}
-                        {isLatest && <Badge className="text-[9px] bg-green-500 hover:bg-green-500">NEW</Badge>}
+                        {isLatest && <Badge className="text-[9px] bg-green-600 hover:bg-green-600">NEW</Badge>}
                       </div>
                     </div>
                     <div>
@@ -132,7 +137,7 @@ export function BrowsePage() {
                     </div>
                   </CardHeader>
                   <CardFooter className="pt-0 pb-4">
-                    <Button variant="outline" className="w-full h-9 text-xs font-bold group-hover:bg-primary group-hover:text-primary-foreground">
+                    <Button variant="outline" className="w-full h-9 text-xs font-bold group-hover:bg-primary group-hover:text-primary-foreground group-active:scale-95 transition-transform">
                       Read Paper
                       <ArrowRight className="ml-2 h-3.5 w-3.5 group-hover:translate-x-1" />
                     </Button>
@@ -144,11 +149,20 @@ export function BrowsePage() {
         ) : (
           <div className="py-24 text-center space-y-6 border-2 border-dashed rounded-3xl bg-muted/10 border-muted-foreground/20">
             <Search className="h-12 w-12 text-muted-foreground/40 mx-auto" />
-            <h2 className="text-2xl font-black">Archive Record Not Found</h2>
-            <p className="text-muted-foreground max-w-sm mx-auto">
-              We couldn't find any {currentLevel} papers matching your criteria. Try searching for 'BECE 2024'.
-            </p>
-            <Button variant="default" onClick={() => toast.info("Feedback sent!")}><MessageSquarePlus className="mr-2 h-4 w-4" /> Request Missing Paper</Button>
+            <div className="space-y-2">
+              <h2 className="text-2xl font-black">Archive Record Not Found</h2>
+              <p className="text-muted-foreground max-w-sm mx-auto">
+                We couldn't find any {currentLevel} papers matching your criteria. Try searching for a specific year or exploring other academic levels.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-4">
+              <Button variant="outline" onClick={() => navigate(currentLevel === 'JHS' ? '/browse/SHS' : '/browse/JHS')}>
+                Switch to {currentLevel === 'JHS' ? 'SHS' : 'JHS'}
+              </Button>
+              <Button variant="default" onClick={() => toast.info("Feedback sent!")}>
+                <MessageSquarePlus className="mr-2 h-4 w-4" /> Request Missing Paper
+              </Button>
+            </div>
           </div>
         )}
       </div>

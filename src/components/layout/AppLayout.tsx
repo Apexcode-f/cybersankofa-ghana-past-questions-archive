@@ -24,10 +24,11 @@ interface HeaderProps {
   pathname: string;
 }
 const Header = ({ hideSidebar, pathname }: HeaderProps) => {
-  const userEmail = useAuthStore((s) => s.user?.email);
-  const userName = useAuthStore((s) => s.user?.name);
+  const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
   const navigate = useNavigate();
+  const userEmail = user?.email;
+  const userName = user?.name;
   const currentLevel = useMemo(() => {
     if (pathname.includes('/browse/SHS')) return 'SHS';
     if (pathname.includes('/browse/NOVDEC')) return 'NOVDEC';
@@ -47,19 +48,19 @@ const Header = ({ hideSidebar, pathname }: HeaderProps) => {
     { name: "Leaderboard", path: "/leaderboard", icon: Trophy },
   ];
   return (
-    <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 print:hidden">
+    <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur-md supports-[backdrop-filter]:bg-background/60 print:hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex h-16 items-center justify-between">
-        <div className="flex items-center gap-4 md:gap-8">
+        <div className="flex items-center gap-2 md:gap-8">
           {!hideSidebar && (
-            <SidebarTrigger className="md:hidden">
+            <SidebarTrigger className="shrink-0 md:hidden">
               <Menu className="h-5 w-5" />
             </SidebarTrigger>
           )}
-          <Link to="/" className="flex items-center gap-2 font-black text-xl tracking-tighter text-primary">
+          <Link to="/" className="flex items-center gap-2 font-black text-xl tracking-tighter text-primary shrink-0">
             <GraduationCap className="h-6 w-6" />
-            <span className="hidden lg:inline">CyberSankofa</span>
+            <span className="hidden sm:inline-block">CyberSankofa</span>
           </Link>
-          <nav className="hidden md:flex items-center gap-4 lg:gap-6 text-sm font-semibold">
+          <nav className="hidden lg:flex items-center gap-6 text-sm font-semibold">
             {navLinks.map((link) => {
               const isActive = pathname.startsWith(link.path);
               return (
@@ -73,7 +74,7 @@ const Header = ({ hideSidebar, pathname }: HeaderProps) => {
                       : "text-muted-foreground"
                   )}
                 >
-                  {link.icon && <link.icon className="h-4 w-4 lg:hidden xl:block" />}
+                  <link.icon className="h-4 w-4 hidden xl:block" />
                   {link.name}
                 </Link>
               );
@@ -90,8 +91,8 @@ const Header = ({ hideSidebar, pathname }: HeaderProps) => {
           {userEmail ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="relative h-9 w-9 rounded-full">
-                  <Avatar className="h-9 w-9 border-2 border-primary/20">
+                <Button variant="ghost" className="relative h-9 w-9 rounded-full group">
+                  <Avatar className="h-9 w-9 border-2 border-primary/20 group-hover:border-primary transition-colors">
                     <AvatarFallback className={cn(
                       "text-xs font-bold uppercase",
                       isAdmin ? "bg-amber-100 text-amber-700" : "bg-primary/5 text-primary"
@@ -108,7 +109,7 @@ const Header = ({ hideSidebar, pathname }: HeaderProps) => {
                       <p className="text-sm font-medium leading-none">{userName}</p>
                       {isAdmin && <Badge className="text-[9px] h-4 px-1 bg-amber-500 text-white border-none">Admin</Badge>}
                     </div>
-                    <p className="text-xs leading-none text-muted-foreground">{userEmail}</p>
+                    <p className="text-xs leading-none text-muted-foreground truncate">{userEmail}</p>
                   </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
@@ -135,8 +136,10 @@ const Header = ({ hideSidebar, pathname }: HeaderProps) => {
             </DropdownMenu>
           ) : (
             <LoginDialog>
-              <Button className="hidden sm:flex items-center gap-2" variant="secondary">
-                <ShieldCheck className="h-4 w-4" /> Student Login
+              <Button className="flex items-center gap-2 h-9 px-3 sm:px-4" variant="secondary">
+                <ShieldCheck className="h-4 w-4" /> 
+                <span className="hidden xs:inline">Student Login</span>
+                <span className="xs:hidden">Login</span>
               </Button>
             </LoginDialog>
           )}
@@ -195,8 +198,8 @@ export function AppLayout({ children, container = true, className, hideSidebar =
     <>
       <Header hideSidebar={hideSidebar} pathname={location.pathname} />
       <main className={cn(
-        "flex-1",
-        container && "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-10 lg:py-12 print:p-0",
+        "flex-1 print:p-0",
+        container && "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-10 lg:py-12",
         className
       )}>
         {children}
@@ -206,7 +209,7 @@ export function AppLayout({ children, container = true, className, hideSidebar =
   );
   if (hideSidebar) {
     return (
-      <div className="min-h-screen flex flex-col bg-background">
+      <div className="min-h-screen flex flex-col bg-background print:bg-white">
         {content}
       </div>
     );
@@ -214,7 +217,7 @@ export function AppLayout({ children, container = true, className, hideSidebar =
   return (
     <SidebarProvider defaultOpen={true}>
       <AppSidebar />
-      <SidebarInset className="bg-background flex flex-col min-h-screen">
+      <SidebarInset className="bg-background flex flex-col min-h-screen print:bg-white print:block">
         {content}
       </SidebarInset>
     </SidebarProvider>
