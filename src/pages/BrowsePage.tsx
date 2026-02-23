@@ -6,20 +6,22 @@ import { Card, CardFooter, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useArchiveStore } from '@/store/use-archive-store';
-import { useShallow } from 'zustand/react/shallow';
 import {
   Search, FileText, Calendar, ArrowRight, BookOpen, X,
   Users, GraduationCap, Library, MessageSquarePlus, SortDesc, SortAsc
 } from 'lucide-react';
 import { toast } from 'sonner';
 export function BrowsePage() {
+  // Hooks must be called at the top of the component
   const { level } = useParams();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  // State
   const [searchQuery, setSearchQuery] = useState('');
   const [sortOrder, setSortOrder] = useState<'desc' | 'asc'>('desc');
-  const searchInputRef = useRef<HTMLInputElement>(null);
-  const questions = useArchiveStore(useShallow(s => s.questions));
+  // Zustand: Primitive-only selectors for maximum stability and reliability
+  const questions = useArchiveStore(s => s.questions);
   const currentLevel = useMemo(() => {
     if (level === 'SHS') return 'SHS';
     if (level === 'NOVDEC') return 'NOVDEC';
@@ -35,12 +37,12 @@ export function BrowsePage() {
       const qTitle = q.title.toLowerCase();
       const qSubject = q.subject.toLowerCase();
       const qYear = q.year.toString();
-      const matchQuery = qTitle.includes(trimmedQuery) || 
-                         qSubject.includes(trimmedQuery) || 
+      const matchQuery = qTitle.includes(trimmedQuery) ||
+                         qSubject.includes(trimmedQuery) ||
                          qYear.includes(trimmedQuery);
       return matchLevel && matchSubject && matchQuery;
     });
-    return [...results].sort((a, b) => 
+    return [...results].sort((a, b) =>
       sortOrder === 'desc' ? b.year - a.year : a.year - b.year
     );
   }, [currentLevel, activeSubject, searchQuery, sortOrder, questions]);
