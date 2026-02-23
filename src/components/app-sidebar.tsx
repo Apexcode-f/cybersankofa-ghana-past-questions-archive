@@ -25,7 +25,8 @@ import {
   Scale,
   Palette,
   UtensilsCrossed,
-  Cross
+  Cross,
+  FileText
 } from "lucide-react";
 import {
   Sidebar,
@@ -43,26 +44,20 @@ const subjectIconMap: Record<string, React.ReactNode> = {
   "Mathematics": <Calculator className="size-4" />,
   "Core Mathematics": <Calculator className="size-4" />,
   "Elective Mathematics": <Calculator className="size-4" />,
-  "Science": <Beaker className="size-4" />,
   "Integrated Science": <Atom className="size-4" />,
   "Physics": <FlaskConical className="size-4" />,
   "Chemistry": <Beaker className="size-4" />,
   "Biology": <Dna className="size-4" />,
-  "English": <Languages className="size-4" />,
   "English Language": <Languages className="size-4" />,
-  "French": <Quote className="size-4" />,
-  "Ghanaian Language": <Quote className="size-4" />,
   "Social Studies": <Globe className="size-4" />,
   "Geography": <Map className="size-4" />,
   "History": <History className="size-4" />,
   "Government": <Landmark className="size-4" />,
-  "Literature in English": <Library className="size-4" />,
   "Religious & Moral Education": <ScrollText className="size-4" />,
   "Christian Religious Studies": <Cross className="size-4" />,
   "Economics": <TrendingUp className="size-4" />,
   "Business Management": <Briefcase className="size-4" />,
   "Financial Accounting": <Wallet className="size-4" />,
-  "Cost Accounting": <Scale className="size-4" />,
   "ICT": <Cpu className="size-4" />,
   "ICT Elective": <Cpu className="size-4" />,
   "Home Economics": <UtensilsCrossed className="size-4" />,
@@ -85,7 +80,7 @@ export function AppSidebar(): JSX.Element {
   }, []);
   const subjects = useMemo(() => {
     const list = SUBJECTS[currentLevel as keyof typeof SUBJECTS] || SUBJECTS.JHS;
-    return [...list].sort();
+    return [...list].sort((a, b) => a.localeCompare(b));
   }, [currentLevel]);
   const activeSubject = searchParams.get('subject');
   return (
@@ -93,9 +88,9 @@ export function AppSidebar(): JSX.Element {
       <SidebarHeader className="p-4">
         <div className="flex flex-col gap-4">
           <div className="px-2">
-            <h2 className="text-lg font-bold tracking-tight">Archive Browser</h2>
+            <h2 className="text-lg font-bold tracking-tight">Archive Library</h2>
             <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-tighter">
-              Selected Examination Portal
+              Academic Portal Selection
             </p>
           </div>
           <div className="grid grid-cols-1 gap-1.5 p-1.5 bg-muted rounded-lg border">
@@ -122,7 +117,7 @@ export function AppSidebar(): JSX.Element {
               className={`flex items-center justify-between gap-2 px-3 py-1.5 text-xs font-semibold rounded-md transition-all ${currentLevel === 'NOVDEC' ? 'bg-background shadow-sm text-primary border border-primary/20' : 'text-muted-foreground hover:bg-background/50'}`}
             >
               <div className="flex items-center gap-2">
-                <Users className="size-3.5" /> NOV/DEC (Private)
+                <Users className="size-3.5" /> NOV/DEC
               </div>
               <Badge variant="outline" className="text-[9px] px-1 h-4 border-none bg-muted-foreground/10">{levelCounts.NOVDEC}</Badge>
             </Link>
@@ -131,14 +126,14 @@ export function AppSidebar(): JSX.Element {
       </SidebarHeader>
       <SidebarContent className="overflow-y-auto">
         <SidebarGroup>
-          <SidebarGroupLabel>Library Navigation</SidebarGroupLabel>
+          <SidebarGroupLabel>Library View</SidebarGroupLabel>
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton
                 asChild
-                tooltip="All Archives"
+                tooltip="Show All"
                 isActive={!activeSubject}
-                className={!activeSubject ? "bg-primary/10 text-primary font-bold hover:bg-primary/20" : ""}
+                className={!activeSubject ? "bg-primary/10 text-primary font-bold" : ""}
               >
                 <Link to={`/browse/${currentLevel}`}>
                   <LayoutGrid className="size-4" />
@@ -149,7 +144,7 @@ export function AppSidebar(): JSX.Element {
           </SidebarMenu>
         </SidebarGroup>
         <SidebarGroup>
-          <SidebarGroupLabel>Filter by Subject</SidebarGroupLabel>
+          <SidebarGroupLabel>Browse Subjects</SidebarGroupLabel>
           <SidebarMenu>
             {subjects.map((sub) => {
               const isActive = activeSubject === sub;
@@ -161,7 +156,7 @@ export function AppSidebar(): JSX.Element {
                     className={isActive ? "bg-accent text-accent-foreground font-medium" : ""}
                   >
                     <Link to={`/browse/${currentLevel}?subject=${encodeURIComponent(sub)}`}>
-                      {subjectIconMap[sub] || <BookOpen className="size-4" />}
+                      {subjectIconMap[sub] || <FileText className="size-4" />}
                       <span>{sub}</span>
                     </Link>
                   </SidebarMenuButton>

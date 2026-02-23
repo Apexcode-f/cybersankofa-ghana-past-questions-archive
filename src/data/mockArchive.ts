@@ -13,10 +13,8 @@ export const SUBJECTS = {
     'Integrated Science',
     'English Language',
     'Social Studies',
-    'ICT',
     'Religious & Moral Education',
-    'French',
-    'Ghanaian Language'
+    'ICT'
   ],
   SHS: [
     'Core Mathematics',
@@ -41,31 +39,28 @@ export const SUBJECTS = {
   NOVDEC: [
     'Core Mathematics',
     'English Language',
+    'Economics',
+    'Business Management',
     'Integrated Science',
     'Social Studies',
-    'Economics',
-    'Financial Accounting',
     'Government',
-    'Business Management',
-    'Biology',
-    'Physics'
+    'Financial Accounting'
   ]
 };
 const generateMockQuestions = (): Question[] => {
   const questions: Question[] = [];
-  // 1. HIGH-FIDELITY SHS (WASSCE) 2015-2024 (50+ entries)
+  // 1. SHS (WASSCE) 2015-2024
   const shsYears = [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024];
   shsYears.forEach(year => {
-    // Core Subjects - Generate P1 and P2 for all years
-    const core = ['Core Mathematics', 'Integrated Science', 'Social Studies'];
+    const core = ['Core Mathematics', 'Integrated Science', 'Social Studies', 'English Language'];
     core.forEach(subject => {
       questions.push({
         id: `shs-${year}-${subject.toLowerCase().replace(/\s/g, '-')}-p1`,
         level: 'SHS',
         subject,
         year,
-        title: `WASSCE ${year} ${subject} Paper 1 (Objectives)`,
-        content: `OBJECTIVE TEST\n45 Minutes\n\n1. If A = {x: x is a prime factor of 42}, find n(A).\nA. 2\nB. 3\nC. 4\nD. 5\n\n2. Solve for y in 2^(y+1) = 32.`,
+        title: `${year} WASSCE ${subject} P1 (Objectives)`,
+        content: `WASSCE OBJECTIVE TEST\n\n1. Solve for x: 3x + 5 = 20.\n2. Which of the following is a unit of power?`,
         difficulty: 'Medium'
       });
       questions.push({
@@ -73,77 +68,56 @@ const generateMockQuestions = (): Question[] => {
         level: 'SHS',
         subject,
         year,
-        title: `WASSCE ${year} ${subject} Paper 2 (Theory)`,
-        content: `ESSAY\n2 Hours\n\nSECTION A: Answer all questions.\n1. (a) Using a ruler and a pair of compasses only, construct a triangle ABC.\n(b) Calculate the area of the inscribed circle.`,
-        difficulty: 'Hard'
-      });
-    });
-    // English Language - Specific P1, P2, and P3 (Oral)
-    questions.push({
-      id: `shs-${year}-english-p3`,
-      level: 'SHS',
-      subject: 'English Language',
-      year,
-      title: `WASSCE ${year} English Language Paper 3 (Oral)`,
-      content: `TEST OF ORALS\nCandidates are required to choose the word that has the same vowel sound as the one represented by the underlined letter(s).\n\n1. Gate\nA. Cat\nB. Wait\nC. Task\nD. Mad`,
-      difficulty: 'Medium'
-    });
-    // Elective Science - Include P3 (Practical)
-    if (year >= 2018) {
-      ['Physics', 'Chemistry', 'Biology'].forEach(subject => {
-        questions.push({
-          id: `shs-${year}-${subject.toLowerCase()}-p3`,
-          level: 'SHS',
-          subject,
-          year,
-          title: `WASSCE ${year} ${subject} Paper 3 (Practical)`,
-          content: `PRACTICAL EXAMINATION\n\nInstructions to Candidates:\n1. You are provided with a pendulum bob, a stop clock, and a meter rule.\n2. Determine the acceleration due to gravity (g) by measuring the period of oscillation for five different lengths.`,
-          difficulty: 'Hard'
-        });
-      });
-    }
-    // Arts/Business Electives - P1 and P2
-    const electives = ['Economics', 'Government', 'Financial Accounting'];
-    electives.forEach(subject => {
-      questions.push({
-        id: `shs-${year}-${subject.toLowerCase().replace(/\s/g, '-')}-p2`,
-        level: 'SHS',
-        subject,
-        year,
-        title: `WASSCE ${year} ${subject} Paper 2 (Theory)`,
-        content: `SECTION B: STRUCTURED QUESTIONS\n\n1. Explain four reasons why the government of Ghana might implement a price ceiling on essential commodities.\n2. Discuss the impact of the African Continental Free Trade Area (AfCFTA) on local industries.`,
+        title: `${year} WASSCE ${subject} P2 (Theory)`,
+        content: `WASSCE THEORY SECTION\n\n1. (a) Define photosynthesis.\n(b) Explain the laws of thermodynamics in relation to energy flow.`,
         difficulty: 'Hard'
       });
     });
   });
-  // 2. JHS (BECE) 2020-2024 (Essential parity)
-  [2022, 2023, 2024].forEach(year => {
-    SUBJECTS.JHS.slice(0, 4).forEach(subject => {
+  // 2. JHS (BECE) 2015-2024
+  const jhsYears = [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024];
+  jhsYears.forEach(year => {
+    SUBJECTS.JHS.forEach(subject => {
       questions.push({
         id: `jhs-${year}-${subject.toLowerCase().replace(/\s/g, '-')}-p1`,
         level: 'JHS',
         subject,
         year,
-        title: `${year} BECE ${subject} Paper 1 (Objectives)`,
-        content: `SECTION A\n1. Which organ is responsible for pumping blood?\n2. What is the value of 5! ?`,
+        title: `${year} BECE ${subject} P1 (Objectives)`,
+        content: `BECE OBJECTIVE TEST\n\n1. Which of the following is a primary color?\n2. Change 0.25 to a fraction in its simplest form.`,
         difficulty: 'Easy'
+      });
+      questions.push({
+        id: `jhs-${year}-${subject.toLowerCase().replace(/\s/g, '-')}-p2`,
+        level: 'JHS',
+        subject,
+        year,
+        title: `${year} BECE ${subject} P2 (Essay)`,
+        content: `BECE ESSAY QUESTIONS\n\n1. (a) List three components of a computer system.\n(b) Describe two ways of maintaining personal hygiene.`,
+        difficulty: 'Medium'
       });
     });
   });
-  // 3. NOV/DEC (Private)
-  [2023, 2024].forEach(year => {
-    ['Core Mathematics', 'English Language'].forEach(subject => {
+  // 3. NOV/DEC (Private Candidates) 2020-2024
+  const ndYears = [2020, 2021, 2022, 2023, 2024];
+  ndYears.forEach(year => {
+    const ndSubjects = ['Core Mathematics', 'English Language', 'Economics', 'Business Management'];
+    ndSubjects.forEach(subject => {
       questions.push({
         id: `nd-${year}-${subject.toLowerCase().replace(/\s/g, '-')}-p2`,
         level: 'NOVDEC',
         subject,
         year,
         title: `NOV/DEC ${year} Private Candidate ${subject} P2`,
-        content: `PRIVATE SERIES\nCandidates should answer five questions in all.\n1. A man spends 1/3 of his salary on rent...`,
+        content: `PRIVATE CANDIDATE SERIES\n\n1. Discuss the impact of inflation on small-scale businesses in Ghana.\n2. Solve the quadratic equation using the formula method.`,
         difficulty: 'Medium'
       });
     });
   });
-  return questions.sort((a, b) => b.year - a.year);
+  return questions.sort((a, b) => {
+    if (b.year !== a.year) return b.year - a.year;
+    const levelOrder = { SHS: 0, NOVDEC: 1, JHS: 2 };
+    return levelOrder[a.level] - levelOrder[b.level];
+  });
 };
 export const PAST_QUESTIONS: Question[] = generateMockQuestions();
