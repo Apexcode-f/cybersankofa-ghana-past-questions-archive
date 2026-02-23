@@ -27,7 +27,7 @@ export const useArchiveStore = create<ArchiveState>()(
         })),
     }),
     {
-      name: 'cybersankofa-archive-storage',
+      name: 'cybersankofa-archive-storage-v2', // Bumped version for new schema support
     }
   )
 );

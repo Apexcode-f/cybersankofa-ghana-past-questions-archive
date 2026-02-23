@@ -6,6 +6,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { useArchiveStore } from '@/store/use-archive-store';
 import { useAuthStore } from '@/store/use-auth-store';
 import { LoginDialog } from '@/components/auth/LoginDialog';
@@ -22,7 +23,8 @@ import {
   AlertCircle,
   CheckCircle2,
   Lock,
-  Unlock
+  Unlock,
+  Key
 } from 'lucide-react';
 const levelLabelMap: Record<string, string> = {
   'JHS': 'Junior High',
@@ -34,12 +36,11 @@ export function QuestionReaderPage() {
   const navigate = useNavigate();
   const readerRef = useRef<HTMLDivElement>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const user = useAuthStore(s => s.user);
+  const user = useAuthStore(useShallow(s => s.user));
   const savedQuestions = useAuthStore(useShallow(s => s.savedQuestions));
   const toggleSave = useAuthStore(s => s.toggleSaveQuestion);
   const questions = useArchiveStore(useShallow(s => s.questions));
-  const userEmail = user?.email;
-  const isAuthenticated = !!userEmail;
+  const isAuthenticated = !!user?.email;
   const question = useMemo(() => questions.find(q => q.id === id), [questions, id]);
   const isSaved = useMemo(() => savedQuestions.includes(id || ""), [savedQuestions, id]);
   useEffect(() => {
@@ -139,6 +140,29 @@ export function QuestionReaderPage() {
                   </div>
                 ))}
               </div>
+              {question.answers && (
+                <div className="mt-12 bg-muted/30 rounded-xl p-4 md:p-6 border-2 border-dashed border-primary/20">
+                  <Accordion type="single" collapsible className="w-full">
+                    <AccordionItem value="marking-scheme" className="border-none">
+                      <AccordionTrigger className="hover:no-underline py-2">
+                        <div className="flex items-center gap-3 text-primary font-bold">
+                          <Key className="h-5 w-5" />
+                          <span>View Official Marking Scheme</span>
+                        </div>
+                      </AccordionTrigger>
+                      <AccordionContent className="pt-6">
+                        <div className="bg-background rounded-lg p-6 border shadow-sm whitespace-pre-line font-mono text-sm md:text-base leading-loose">
+                          {question.answers}
+                        </div>
+                        <div className="mt-4 flex items-center gap-2 text-[10px] text-muted-foreground italic">
+                          <InfoIcon className="h-3 w-3" />
+                          Disclaimer: Schemes are for educational reference only.
+                        </div>
+                      </AccordionContent>
+                    </AccordionItem>
+                  </Accordion>
+                </div>
+              )}
               <Separator />
               <div className="flex flex-col items-center gap-4 pt-4 text-sm text-muted-foreground print:hidden">
                 <p className="italic">© CyberSankofa Digital Archive Systems</p>
@@ -154,7 +178,7 @@ export function QuestionReaderPage() {
             </CardContent>
           </Card>
         </div>
-        {!isAuthenticated ? (
+        {!isAuthenticated && (
           <Card className="bg-primary/5 border-primary/20 print:hidden">
             <div className="flex flex-col md:flex-row items-center gap-6 p-6">
               <div className="p-4 bg-primary/10 rounded-full shrink-0"><Lock className="h-8 w-8 text-primary" /></div>
@@ -165,17 +189,6 @@ export function QuestionReaderPage() {
               <LoginDialog><Button size="lg" className="px-8 w-full md:w-auto">Sign Up Free</Button></LoginDialog>
             </div>
           </Card>
-        ) : (
-          <div className="bg-green-500/5 rounded-xl p-6 flex flex-col md:flex-row items-center justify-between gap-6 border border-green-500/10 print:hidden">
-            <div className="text-center md:text-left flex items-center gap-4">
-              <div className="h-10 w-10 bg-green-500/10 rounded-full flex items-center justify-center"><Unlock className="h-5 w-5 text-green-600" /></div>
-              <div>
-                <h4 className="font-bold text-lg">Premium Access Enabled</h4>
-                <p className="text-sm text-muted-foreground">Full document and marking scheme access verified.</p>
-              </div>
-            </div>
-            <Button variant="secondary" size="lg" onClick={() => toast.success('Marking scheme requested!')}>View Marking Scheme</Button>
-          </div>
         )}
       </div>
       <style>{`
@@ -184,8 +197,14 @@ export function QuestionReaderPage() {
           header, footer, nav, .print\\:hidden, button { display: none !important; }
           .max-w-4xl { max-width: none !important; margin: 0 !important; }
           @page { margin: 2cm; }
+          .accordion-content { display: block !important; }
         }
       `}</style>
     </AppLayout>
+  );
+}
+function InfoIcon(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
   );
 }
