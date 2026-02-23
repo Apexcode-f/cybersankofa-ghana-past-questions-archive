@@ -25,7 +25,7 @@ interface HeaderProps {
   pathname: string;
 }
 const Header = ({ hideSidebar, pathname }: HeaderProps) => {
-  const user = useAuthStore(s => s.user);
+  const user = useAuthStore(useShallow(s => s.user));
   const logout = useAuthStore(s => s.logout);
   const questions = useArchiveStore(useShallow(s => s.questions));
   const navigate = useNavigate();

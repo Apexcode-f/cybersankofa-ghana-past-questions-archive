@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useRef } from 'react';
 import { useParams, useSearchParams, useNavigate } from 'react-router-dom';
+import { useShallow } from 'zustand/react/shallow';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { Input } from '@/components/ui/input';
 import { Card, CardFooter, CardHeader } from '@/components/ui/card';
@@ -13,16 +14,13 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 export function BrowsePage() {
-  // Hooks must be called at the top of the component
   const { level } = useParams();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const searchInputRef = useRef<HTMLInputElement>(null);
-  // State
   const [searchQuery, setSearchQuery] = useState('');
   const [sortOrder, setSortOrder] = useState<'desc' | 'asc'>('desc');
-  // Zustand: Primitive-only selectors for maximum stability and reliability
-  const questions = useArchiveStore(s => s.questions);
+  const questions = useArchiveStore(useShallow(s => s.questions));
   const currentLevel = useMemo(() => {
     if (level === 'SHS') return 'SHS';
     if (level === 'NOVDEC') return 'NOVDEC';
@@ -58,7 +56,7 @@ export function BrowsePage() {
   };
   return (
     <AppLayout>
-      <SEO 
+      <SEO
         title={activeSubject ? `${activeSubject} ${currentLevel} Archives` : `${currentLevel} Academic Portal`}
         description={`Browse the latest ${currentLevel} (2023-2024) past questions and official marking schemes for ${activeSubject || 'all subjects'} in the Ghanaian curriculum.`}
         keywords={`${currentLevel}, ${activeSubject || 'Past Questions'}, Ghana Education, BECE, WASSCE`}

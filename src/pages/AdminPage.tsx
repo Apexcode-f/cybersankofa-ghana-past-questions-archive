@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Navigate } from 'react-router-dom';
+import { useShallow } from 'zustand/react/shallow';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { useAuthStore } from '@/store/use-auth-store';
 import { useArchiveStore } from '@/store/use-archive-store';
@@ -19,30 +20,26 @@ import { toast } from 'sonner';
 import {
   PlusCircle,
   ShieldCheck,
-  RefreshCw,
   Search,
-  AlertTriangle,
   Users,
   Zap,
-  UserPlus,
   CheckCircle2,
   Pencil,
   Trash2,
-  FileText,
   Key
 } from 'lucide-react';
 import { Question } from '@/data/mockArchive';
 import { MOCK_ADMIN_USERS, USER_KPI_STATS } from '@/data/mockUsers';
 type AcademicLevel = 'JHS' | 'SHS' | 'NOVDEC';
 export function AdminPage() {
-  const userEmail = useAuthStore(s => s.user?.email);
-  const questions = useArchiveStore(s => s.questions);
+  const user = useAuthStore(useShallow(s => s.user));
+  const userEmail = user?.email;
+  const questions = useArchiveStore(useShallow(s => s.questions));
   const addQuestion = useArchiveStore(s => s.addQuestion);
   const updateQuestion = useArchiveStore(s => s.updateQuestion);
   const deleteQuestion = useArchiveStore(s => s.deleteQuestion);
   const [archiveSearch, setArchiveSearch] = useState('');
   const [userSearch, setUserSearch] = useState('');
-  const [isRefreshing, setIsRefreshing] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [deletingQuestionId, setDeletingQuestionId] = useState<string | null>(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
@@ -71,13 +68,6 @@ export function AdminPage() {
   if (userEmail !== 'admin@example.com') {
     return <Navigate to="/" replace />;
   }
-  const handleRefresh = () => {
-    setIsRefreshing(true);
-    setTimeout(() => {
-      setIsRefreshing(false);
-      toast.success('Analytics data updated');
-    }, 1200);
-  };
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.subject || !formData.title || !formData.content) {
@@ -97,7 +87,6 @@ export function AdminPage() {
     toast.success('Question Archived');
     setFormData({ level: 'SHS', subject: '', year: new Date().getFullYear(), title: '', content: '', answers: '' });
   };
-
   const handleEditClick = (q: Question) => {
     setEditFormData(q);
     setIsEditDialogOpen(true);
@@ -120,8 +109,8 @@ export function AdminPage() {
   };
   return (
     <AppLayout hideSidebar>
-      <SEO 
-        title="Archive Management | Admin Portal" 
+      <SEO
+        title="Archive Management | Admin Portal"
         description="Internal administration portal for managing CyberSankofa academic records."
         noindex={true}
       />
