@@ -15,13 +15,8 @@ import { cn } from '@/lib/utils';
 export function HomePage() {
   const navigate = useNavigate();
   const latestReleases = useMemo(() => {
-    // Feature official 2024 high-fidelity papers
-    const jhs24 = PAST_QUESTIONS.filter(q => q.level === 'JHS' && q.year === 2024 && 
-      (q.subject.includes('Math') || q.subject.includes('English') || q.subject.includes('Science'))).slice(0, 4);
-    const shs24 = PAST_QUESTIONS.filter(q => q.level === 'SHS' && q.year === 2024 && 
-      (q.subject.includes('Math') || q.subject.includes('English'))).slice(0, 4);
-    const others24 = PAST_QUESTIONS.filter(q => q.year === 2024 && !jhs24.includes(q) && !shs24.includes(q)).slice(0, 1);
-    return [...jhs24, ...shs24, ...others24].sort((a, b) => b.year - a.year);
+    const papers = PAST_QUESTIONS.filter(q => q.year === 2024).slice(0, 9);
+    return papers.length > 0 ? papers : PAST_QUESTIONS.slice(0, 9);
   }, []);
   const topStudents = useMemo(() => {
     return LEADERBOARD_DATA.slice(0, 5);
@@ -135,46 +130,52 @@ export function HomePage() {
             </Table>
           </Card>
         </section>
-        <section className="bg-muted/30 rounded-2xl p-8 border">
+        <section className="bg-muted/30 rounded-2xl p-8 border mb-16">
           <div className="flex justify-between items-center mb-8">
             <h2 className="text-3xl font-bold flex items-center gap-3">
               <Clock className="h-8 w-8 text-primary" /> 2024 High-Fidelity Releases
             </h2>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {latestReleases.map((q) => {
-              const pType = getPaperTypeTag(q.title);
-              return (
-                <div
-                  key={q.id}
-                  className="flex items-center gap-4 p-4 bg-background rounded-xl border hover:border-primary/50 hover:shadow-md transition-all cursor-pointer group"
-                  onClick={() => navigate(`/question/${q.id}`)}
-                >
-                  <div className="p-2 bg-muted rounded-md group-hover:bg-primary/10 transition-colors">
-                    <FileText className="h-5 w-5 text-primary" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="font-semibold text-sm truncate">{q.title}</p>
-                    <div className="flex items-center gap-2 mt-1">
-                      {pType && (
-                        <Badge variant="secondary" className="text-[8px] h-3 px-1 font-bold">
-                          {pType}
-                        </Badge>
-                      )}
-                      <Badge variant="outline" className="text-[8px] h-3 px-1 uppercase">{q.level}</Badge>
-                      <span className="text-[10px] text-muted-foreground">{q.year}</span>
+          {latestReleases.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {latestReleases.map((q) => {
+                const pType = getPaperTypeTag(q.title);
+                return (
+                  <div
+                    key={q.id}
+                    className="flex items-center gap-4 p-4 bg-background rounded-xl border hover:border-primary/50 hover:shadow-md transition-all cursor-pointer group"
+                    onClick={() => navigate(`/question/${q.id}`)}
+                  >
+                    <div className="p-2 bg-muted rounded-md group-hover:bg-primary/10 transition-colors">
+                      <FileText className="h-5 w-5 text-primary" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-semibold text-sm truncate">{q.title}</p>
+                      <div className="flex items-center gap-2 mt-1">
+                        {pType && (
+                          <Badge variant="secondary" className="text-[8px] h-3 px-1 font-bold">
+                            {pType}
+                          </Badge>
+                        )}
+                        <Badge variant="outline" className="text-[8px] h-3 px-1 uppercase">{q.level}</Badge>
+                        <span className="text-[10px] text-muted-foreground">{q.year}</span>
+                      </div>
                     </div>
                   </div>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="text-center py-10 text-muted-foreground">
+              No recent releases available. Check back soon.
+            </div>
+          )}
         </section>
-        <section id="mobile-services" className="py-12 md:py-16 border-t">
+        <section id="mobile-services" className="py-12 md:py-16 border-t scroll-mt-20">
           <div className="flex flex-col md:flex-row justify-between items-end mb-10 gap-4">
             <div className="space-y-2">
               <h2 className="text-3xl font-bold tracking-tight flex items-center gap-3">
-                <Zap className="h-8 w-8 text-primary fill-primary/20" /> Mobile Result Services
+                <Zap className="h-8 w-8 text-primary fill-primary/20" /> Mobile Exam Services
               </h2>
               <p className="text-muted-foreground max-w-2xl">
                 Quickly check your BECE/WASSCE results or purchase exam vouchers using official USSD codes and trusted partner portals.
@@ -190,7 +191,8 @@ export function HomePage() {
                 transition={{ delay: idx * 0.1 }}
                 viewport={{ once: true }}
               >
-                <Card className="h-full hover:shadow-lg transition-all border-muted">
+                <Card className="h-full hover:shadow-lg transition-all border-muted overflow-hidden">
+                  <div className={cn("h-1.5 w-full", service.color.split(' ')[0])} />
                   <CardHeader>
                     <div className={cn("w-fit px-3 py-1 rounded-full text-[10px] font-black uppercase mb-3 border", service.color)}>
                       {service.carrier} Network
@@ -212,7 +214,12 @@ export function HomePage() {
             <h3 className="text-lg font-bold mb-6 flex items-center gap-2">External Education Portals</h3>
             <div className="flex flex-wrap gap-4">
               {EXTERNAL_PORTALS.map((portal) => (
-                <Button key={portal.id} variant="outline" className="bg-background hover:bg-primary hover:text-primary-foreground group" asChild>
+                <Button 
+                  key={portal.id} 
+                  variant="outline" 
+                  className="bg-background hover:bg-primary hover:text-primary-foreground group hover:-translate-y-1 transition-all" 
+                  asChild
+                >
                   <a href={portal.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2">
                     {portal.name} <ChevronRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
                   </a>

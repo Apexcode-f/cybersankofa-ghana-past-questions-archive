@@ -40,10 +40,19 @@ export function QuestionReaderPage() {
   const question = PAST_QUESTIONS.find(q => q.id === id);
   useEffect(() => {
     const handleFullscreenChange = () => {
-      setIsFullscreen(!!document.fullscreenElement);
+      const active = !!document.fullscreenElement;
+      setIsFullscreen(active);
+      if (!active) {
+        document.body.style.overflow = 'auto';
+      } else {
+        document.body.style.overflow = 'hidden';
+      }
     };
     document.addEventListener('fullscreenchange', handleFullscreenChange);
-    return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
+    return () => {
+      document.removeEventListener('fullscreenchange', handleFullscreenChange);
+      document.body.style.overflow = 'auto';
+    };
   }, []);
   const handlePrint = () => {
     window.print();
@@ -134,10 +143,13 @@ export function QuestionReaderPage() {
         </div>
         <div ref={readerRef} className={cn("bg-background", isFullscreen && "p-4 md:p-8 overflow-y-auto h-screen")}>
           <Card className={cn(
-            "shadow-2xl border-t-4 border-t-primary overflow-hidden print:shadow-none print:border-none print:bg-white",
+            "shadow-2xl border-t-4 border-t-primary overflow-hidden print:shadow-none print:border-none print:bg-white relative",
             isFullscreen && "rounded-none shadow-none border-t-0 max-w-5xl mx-auto"
           )}>
-            <CardContent className="p-6 md:p-14 lg:p-20 space-y-12">
+            <div className="absolute inset-0 opacity-[0.03] pointer-events-none hidden print:block flex items-center justify-center rotate-45 select-none">
+              <span className="text-8xl font-black">CyberSankofa Archive</span>
+            </div>
+            <CardContent className="p-6 md:p-14 lg:p-20 space-y-12 print:p-8">
               <div className="text-center space-y-4">
                 <div className="flex justify-center flex-wrap gap-2 mb-2 print:hidden">
                   <Badge variant="outline" className="px-4 py-1 border-primary/20 bg-primary/5">
@@ -161,18 +173,18 @@ export function QuestionReaderPage() {
                 {!isAuthenticated && (
                   <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-background to-transparent z-10 pointer-events-none print:hidden" />
                 )}
-                <div className="whitespace-pre-line text-base md:text-lg leading-relaxed font-sans space-y-8 text-justify print:text-black print:text-sm">
+                <div className="whitespace-pre-line text-base md:text-lg leading-relaxed font-sans space-y-8 text-justify print:text-black print:text-sm print:space-y-4">
                   {question.content.split('\n\n').map((paragraph, idx) => (
                     <div key={idx} className={cn(
-                      paragraph.includes('SECTION') ? "font-bold text-xl md:text-2xl mt-8 mb-4 border-b pb-2 text-primary print:text-black print:text-lg print:mt-4" : "mb-6 last:mb-0"
+                      paragraph.includes('SECTION') ? "font-bold text-xl md:text-2xl mt-8 mb-4 border-b pb-2 text-primary print:text-black print:text-lg print:mt-6 print:page-break-after-avoid" : "mb-6 last:mb-0 print:mb-4"
                     )}>
                       {paragraph.includes('SECTION') ? paragraph.toUpperCase() : paragraph}
                     </div>
                   ))}
                 </div>
               </div>
-              <Separator className="bg-foreground/5 mt-16 print:bg-black/10 print:mt-8" />
-              <div className="flex flex-col items-center gap-4 pt-4 text-sm text-muted-foreground print:text-black print:text-[10px] print:pt-2">
+              <Separator className="bg-foreground/5 mt-16 print:bg-black/10 print:mt-10" />
+              <div className="flex flex-col items-center gap-4 pt-4 text-sm text-muted-foreground print:text-black print:text-[10px] print:pt-4">
                 <p className="italic text-center">© CyberSankofa Digital Archive Systems - Secure Educational Repository</p>
                 <div className="flex items-center gap-8 print:hidden">
                   <button onClick={handleShare} className="hover:text-primary flex items-center gap-1.5 transition-colors font-medium">
@@ -221,11 +233,15 @@ export function QuestionReaderPage() {
       </div>
       <style>{`
         @media print {
-          body { background: white !important; padding: 0 !important; margin: 0 !important; }
-          .max-w-7xl, header, footer, .sidebar-inset, .print\\:hidden { display: none !important; }
+          body { background: white !important; padding: 0 !important; margin: 0 !important; overflow: visible !important; }
+          header, footer, .sidebar-inset, nav, .print\\:hidden, button, [role="button"] { display: none !important; }
+          .max-w-7xl, .max-w-4xl { max-width: none !important; margin: 0 !important; }
           .print\\:m-0 { margin: 0 !important; max-width: 100% !important; display: block !important; }
           .print\\:p-0 { padding: 0 !important; }
-          @page { margin: 2cm; }
+          .print\\:page-break-after-avoid { page-break-after: avoid; }
+          .print\\:block { display: block !important; }
+          @page { margin: 2cm; size: auto; }
+          * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
         }
       `}</style>
     </AppLayout>

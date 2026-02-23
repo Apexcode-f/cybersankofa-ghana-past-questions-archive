@@ -47,11 +47,11 @@ const Header = ({ hideSidebar, pathname }: HeaderProps) => {
     { name: "Leaderboard", path: "/leaderboard", icon: Trophy },
   ];
   return (
-    <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur-md supports-[backdrop-filter]:bg-background/60 print:hidden">
+    <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur-md supports-[backdrop-filter]:bg-background/60 print:hidden mb-1">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex h-16 items-center justify-between">
         <div className="flex items-center gap-2 md:gap-8">
           {!hideSidebar && (
-            <SidebarTrigger className="shrink-0 md:hidden">
+            <SidebarTrigger className="shrink-0 md:hidden text-slate-600 hover:text-primary">
               <Menu className="h-5 w-5" />
             </SidebarTrigger>
           )}
@@ -149,7 +149,7 @@ const Header = ({ hideSidebar, pathname }: HeaderProps) => {
 };
 const Footer = () => {
   return (
-    <footer className="border-t py-12 bg-muted/30 print:hidden">
+    <footer className="border-t py-12 bg-muted/30 print:hidden mt-auto">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div className="space-y-4 md:col-span-2">
@@ -206,7 +206,7 @@ export function AppLayout({ children, container = true, className, hideSidebar =
     <>
       <Header hideSidebar={hideSidebar} pathname={location.pathname} />
       <main className={cn(
-        "flex-1 print:p-0",
+        "flex-1 print:p-0 min-h-[calc(100vh-64px-300px)]",
         container && "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-10 lg:py-12",
         className
       )}>
