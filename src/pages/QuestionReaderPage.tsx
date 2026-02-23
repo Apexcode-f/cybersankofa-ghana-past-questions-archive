@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useShallow } from 'zustand/react/shallow';
 import { AppLayout } from '@/components/layout/AppLayout';
@@ -30,6 +30,7 @@ const levelLabelMap: Record<string, string> = {
 export function QuestionReaderPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const readerRef = useRef<HTMLDivElement>(null);
   const isAuthenticated = useAuthStore((s) => !!s.user);
   const savedQuestions = useAuthStore(useShallow((s) => s.savedQuestions));
   const toggleSave = useAuthStore((s) => s.toggleSaveQuestion);
@@ -44,6 +45,17 @@ export function QuestionReaderPage() {
     toast.success('Link Copied', {
       description: 'Archive record link copied to clipboard.',
     });
+  };
+  const handleFullscreen = () => {
+    if (readerRef.current) {
+      if (document.fullscreenElement) {
+        document.exitFullscreen();
+      } else {
+        readerRef.current.requestFullscreen().catch((err) => {
+          toast.error("Fullscreen failed", { description: err.message });
+        });
+      }
+    }
   };
   const handleDownload = () => {
     if (!isAuthenticated) {
@@ -112,53 +124,55 @@ export function QuestionReaderPage() {
             </Button>
           </div>
         </div>
-        <Card className="shadow-xl border-t-4 border-t-primary overflow-hidden print:shadow-none print:border-none print:bg-white">
-          <CardContent className="p-8 md:p-16 space-y-12">
-            <div className="text-center space-y-4">
-              <div className="flex justify-center flex-wrap gap-2 mb-2 print:hidden">
-                <Badge variant="outline" className="px-4 py-1 border-primary/20 bg-primary/5">
-                  {levelLabelMap[question.level] || question.level} Portal
-                </Badge>
+        <div ref={readerRef} className="bg-background">
+          <Card className="shadow-xl border-t-4 border-t-primary overflow-hidden print:shadow-none print:border-none print:bg-white fullscreen:rounded-none fullscreen:border-none">
+            <CardContent className="p-8 md:p-16 space-y-12">
+              <div className="text-center space-y-4">
+                <div className="flex justify-center flex-wrap gap-2 mb-2 print:hidden">
+                  <Badge variant="outline" className="px-4 py-1 border-primary/20 bg-primary/5">
+                    {levelLabelMap[question.level] || question.level} Portal
+                  </Badge>
+                </div>
+                <h1 className="text-3xl md:text-5xl font-extrabold uppercase tracking-tight text-foreground print:text-black">
+                  {question.subject}
+                </h1>
+                <p className="text-xl font-semibold text-muted-foreground print:text-gray-600">Official Examination Year: {question.year}</p>
+                <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-muted-foreground pt-2">
+                  <span className="font-mono">ARCHIVE-REF: {question.id}</span>
+                  <Separator orientation="vertical" className="hidden sm:block h-4" />
+                  <span className="flex items-center gap-1 text-green-600 dark:text-green-400 font-medium">
+                    <CheckCircle2 className="h-3 w-3" /> Verified Official Source
+                  </span>
+                </div>
               </div>
-              <h1 className="text-3xl md:text-5xl font-extrabold uppercase tracking-tight text-foreground print:text-black">
-                {question.subject}
-              </h1>
-              <p className="text-xl font-semibold text-muted-foreground print:text-gray-600">Official Examination Year: {question.year}</p>
-              <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-muted-foreground pt-2">
-                <span className="font-mono">ARCHIVE-REF: {question.id}</span>
-                <Separator orientation="vertical" className="hidden sm:block h-4" />
-                <span className="flex items-center gap-1 text-green-600 dark:text-green-400 font-medium">
-                  <CheckCircle2 className="h-3 w-3" /> Verified Official Source
-                </span>
+              <Separator className="bg-foreground/10 print:bg-black/10" />
+              <div className="max-w-none text-foreground/90 bg-slate-50/50 dark:bg-slate-900/20 p-6 md:p-10 rounded-xl border border-dashed relative overflow-hidden print:bg-transparent print:border-none print:p-0">
+                {!isAuthenticated && (
+                  <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-background to-transparent z-10 pointer-events-none print:hidden" />
+                )}
+                <div className="whitespace-pre-line text-lg md:text-xl leading-relaxed font-sans space-y-6 text-justify print:text-black print:text-base">
+                  {question.content.split('\n\n').map((paragraph, idx) => (
+                    <p key={idx} className="mb-6 last:mb-0">
+                      {paragraph}
+                    </p>
+                  ))}
+                </div>
               </div>
-            </div>
-            <Separator className="bg-foreground/10 print:bg-black/10" />
-            <div className="max-w-none text-foreground/90 bg-slate-50/50 dark:bg-slate-900/20 p-6 md:p-10 rounded-xl border border-dashed relative overflow-hidden print:bg-transparent print:border-none print:p-0">
-              {!isAuthenticated && (
-                <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-background to-transparent z-10 pointer-events-none print:hidden" />
-              )}
-              <div className="whitespace-pre-line text-lg md:text-xl leading-relaxed font-sans space-y-6 text-justify print:text-black print:text-base">
-                {question.content.split('\n\n').map((paragraph, idx) => (
-                  <p key={idx} className="mb-6 last:mb-0">
-                    {paragraph}
-                  </p>
-                ))}
+              <Separator className="bg-foreground/5 mt-16 print:bg-black/10" />
+              <div className="flex flex-col items-center gap-4 pt-4 text-sm text-muted-foreground print:text-black print:text-xs">
+                <p className="italic text-center">© CyberSankofa Digital Archive Systems - Secure Educational Repository</p>
+                <div className="flex items-center gap-8 print:hidden">
+                  <button onClick={handleShare} className="hover:text-primary flex items-center gap-1.5 transition-colors font-medium">
+                    <Share2 className="h-4 w-4" /> Share Record
+                  </button>
+                  <button onClick={handleFullscreen} className="hover:text-primary flex items-center gap-1.5 transition-colors font-medium">
+                    <Maximize2 className="h-4 w-4" /> Toggle Fullscreen
+                  </button>
+                </div>
               </div>
-            </div>
-            <Separator className="bg-foreground/5 mt-16 print:bg-black/10" />
-            <div className="flex flex-col items-center gap-4 pt-4 text-sm text-muted-foreground print:text-black print:text-xs">
-              <p className="italic text-center">© CyberSankofa Digital Archive Systems - Secure Educational Repository</p>
-              <div className="flex items-center gap-8 print:hidden">
-                <button onClick={handleShare} className="hover:text-primary flex items-center gap-1.5 transition-colors font-medium">
-                  <Share2 className="h-4 w-4" /> Share Record
-                </button>
-                <button className="hover:text-primary flex items-center gap-1.5 transition-colors font-medium">
-                  <Maximize2 className="h-4 w-4" /> Toggle Fullscreen
-                </button>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        </div>
         {!isAuthenticated ? (
           <Card className="bg-primary/5 border-primary/20 overflow-hidden print:hidden">
             <div className="flex flex-col md:flex-row items-center gap-6 p-6">
@@ -191,6 +205,20 @@ export function QuestionReaderPage() {
           </div>
         )}
       </div>
+      <style>{`
+        @media print {
+          body * { visibility: hidden; }
+          .print\\:p-0, .print\\:p-0 * { visibility: visible; }
+          .print\\:p-0 { 
+            position: absolute; 
+            left: 0; 
+            top: 0; 
+            width: 100%;
+            padding: 0 !important;
+            margin: 0 !important;
+          }
+        }
+      `}</style>
     </AppLayout>
   );
 }

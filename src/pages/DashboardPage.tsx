@@ -20,7 +20,6 @@ import {
 } from 'lucide-react';
 export function DashboardPage() {
   const navigate = useNavigate();
-  // Refactor: Use primitive selectors for store values
   const userEmail = useAuthStore((s) => s.user?.email);
   const userName = useAuthStore((s) => s.user?.name);
   const savedQuestionIds = useAuthStore(useShallow((s) => s.savedQuestions));
@@ -28,15 +27,14 @@ export function DashboardPage() {
     return PAST_QUESTIONS.filter((q) => savedQuestionIds?.includes(q.id));
   }, [savedQuestionIds]);
   const isAdmin = userEmail === 'admin@example.com';
-  // Update redirection logic to use primitive userEmail
   if (!userEmail) {
     return <Navigate to="/" replace />;
   }
   const stats = [
-    { label: 'Papers Accessed', value: '24', icon: FileText, color: 'text-blue-500' },
-    { label: 'Saved Records', value: savedQuestions.length, icon: Bookmark, color: 'text-primary' },
-    { label: 'Current Rank', value: '#42', icon: Trophy, color: 'text-yellow-600', link: '/leaderboard' },
-    { label: 'Prep Score', value: '82%', icon: TrendingUp, color: 'text-green-500' },
+    { label: 'Papers Accessed', value: '24', icon: FileText, color: 'text-blue-500', bg: 'hover:border-blue-500/30' },
+    { label: 'Saved Records', value: savedQuestions.length, icon: Bookmark, color: 'text-primary', bg: 'hover:border-primary/30' },
+    { label: 'Current Rank', value: '#42', icon: Trophy, color: 'text-yellow-600', link: '/leaderboard', bg: 'hover:border-yellow-600/30' },
+    { label: 'Prep Score', value: '82%', icon: TrendingUp, color: 'text-green-500', bg: 'hover:border-green-500/30' },
   ];
   return (
     <AppLayout hideSidebar>
@@ -68,11 +66,11 @@ export function DashboardPage() {
               transition={{ delay: i * 0.1 }}
             >
               <Card
-                className={`bg-card hover:shadow-md transition-all cursor-pointer ${stat.link ? 'hover:border-primary/50' : ''}`}
+                className={`bg-card transition-all cursor-pointer border-2 border-transparent ${stat.bg}`}
                 onClick={() => stat.link && navigate(stat.link)}
               >
                 <CardHeader className="pb-2">
-                  <CardDescription className="flex items-center gap-2">
+                  <CardDescription className="flex items-center gap-2 font-bold uppercase tracking-wider text-[10px]">
                     <stat.icon className={`h-4 w-4 ${stat.color}`} /> {stat.label}
                   </CardDescription>
                   <CardTitle className="text-3xl font-black">{stat.value}</CardTitle>
@@ -118,7 +116,7 @@ export function DashboardPage() {
           </div>
           <div className="space-y-6">
             {isAdmin && (
-              <Card className="border-primary bg-primary/5 shadow-sm">
+              <Card className="border-primary bg-primary/5 shadow-sm overflow-hidden">
                 <CardHeader>
                   <CardTitle className="text-lg flex items-center gap-2">
                     <ShieldAlert className="h-5 w-5 text-primary" /> Administrative Tools
@@ -132,19 +130,29 @@ export function DashboardPage() {
                 </CardContent>
               </Card>
             )}
-            <Card>
+            <Card className="border-orange-200 bg-orange-50/20">
               <CardHeader>
-                <CardTitle className="text-lg">Recent Milestone</CardTitle>
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <Zap className="h-5 w-5 text-orange-500 fill-orange-500" /> Recent Milestone
+                </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex items-center gap-3">
-                  <div className="h-10 w-10 bg-orange-100 text-orange-600 rounded-full flex items-center justify-center font-bold relative">
-                    <Zap className="h-5 w-5 fill-current" />
-                    <span className="absolute -top-1 -right-1 bg-primary text-[10px] text-white rounded-full w-4 h-4 flex items-center justify-center">5</span>
+              <CardContent className="space-y-6">
+                <div className="flex items-center gap-4">
+                  <div className="h-14 w-14 bg-orange-500 text-white rounded-2xl flex items-center justify-center font-black text-xl shadow-lg shadow-orange-500/20 rotate-3">
+                    5
                   </div>
-                  <div>
-                    <p className="text-sm font-bold">5-Day Study Streak!</p>
-                    <p className="text-xs text-muted-foreground">Keep it up, you're on fire.</p>
+                  <div className="space-y-1">
+                    <p className="font-bold text-lg leading-none">5-Day Streak!</p>
+                    <p className="text-sm text-muted-foreground">Consistency is the key to BECE/WASSCE success.</p>
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <div className="flex justify-between text-xs font-bold uppercase tracking-wider">
+                    <span>Next Reward: Silver Badge</span>
+                    <span>75%</span>
+                  </div>
+                  <div className="h-2 bg-orange-100 rounded-full overflow-hidden">
+                    <div className="h-full bg-orange-500 w-[75%]" />
                   </div>
                 </div>
               </CardContent>

@@ -17,17 +17,20 @@ import {
   ShieldCheck,
   RefreshCw,
   Search,
-  AlertTriangle
+  AlertTriangle,
+  Users,
+  Zap,
+  UserPlus,
+  CheckCircle2
 } from 'lucide-react';
 import { Question } from '@/data/mockArchive';
-import { MOCK_ADMIN_USERS } from '@/data/mockUsers';
+import { MOCK_ADMIN_USERS, USER_KPI_STATS } from '@/data/mockUsers';
 type AcademicLevel = 'JHS' | 'SHS' | 'NOVDEC';
 export function AdminPage() {
   const userEmail = useAuthStore(s => s.user?.email);
   const [newQuestions, setNewQuestions] = useState<Question[]>([]);
   const [userSearch, setUserSearch] = useState('');
   const [isRefreshing, setIsRefreshing] = useState(false);
-  // Type-safe form state (Difficulty removed)
   const [formData, setFormData] = useState({
     level: 'SHS' as AcademicLevel,
     subject: '',
@@ -73,6 +76,12 @@ export function AdminPage() {
     toast.success('Question Archived', { description: `${formData.title} has been added to the local repository.` });
     setFormData(prev => ({ ...prev, title: '', content: '' }));
   };
+  const kpiCards = [
+    { label: 'Total Students', value: USER_KPI_STATS.totalUsers, icon: Users, color: 'text-blue-600', bg: 'bg-blue-50' },
+    { label: 'Active Today', value: USER_KPI_STATS.activeToday, icon: Zap, color: 'text-orange-600', bg: 'bg-orange-50' },
+    { label: 'New Today', value: USER_KPI_STATS.newToday, icon: UserPlus, color: 'text-green-600', bg: 'bg-green-50' },
+    { label: 'Completion Rate', value: USER_KPI_STATS.completionRate, icon: CheckCircle2, color: 'text-primary', bg: 'bg-primary/5' },
+  ];
   return (
     <AppLayout hideSidebar>
       <div className="space-y-8">
@@ -189,6 +198,23 @@ export function AdminPage() {
             </div>
           </TabsContent>
           <TabsContent value="users" className="space-y-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+              {kpiCards.map((kpi) => (
+                <Card key={kpi.label} className="border-none shadow-sm hover:shadow-md transition-shadow">
+                  <CardContent className="pt-6">
+                    <div className="flex items-center justify-between">
+                      <div className="space-y-1">
+                        <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider">{kpi.label}</p>
+                        <p className="text-2xl font-black">{kpi.value}</p>
+                      </div>
+                      <div className={`p-2 rounded-lg ${kpi.bg}`}>
+                        <kpi.icon className={`h-5 w-5 ${kpi.color}`} />
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
             <Card>
               <CardHeader className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="space-y-1">
