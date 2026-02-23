@@ -32,13 +32,15 @@ export function BrowsePage() {
       const qTitle = q.title.toLowerCase();
       const qSubject = q.subject.toLowerCase();
       const qYear = q.year.toString();
-      // Handle common acronyms in Ghana
+      // Handle Ghanaian specific terms/acronyms
       const isRME = trimmedQuery === 'rme' && qSubject.includes('religious');
       const isICT = trimmedQuery === 'ict' && qSubject.includes('information');
+      const isBECE = (trimmedQuery === 'bece') && q.level === 'JHS';
+      const isWASSCE = (trimmedQuery === 'wassce') && q.level === 'SHS';
       const matchQuery = qTitle.includes(trimmedQuery) ||
                          qSubject.includes(trimmedQuery) ||
                          qYear.includes(trimmedQuery) ||
-                         isRME || isICT;
+                         isRME || isICT || isBECE || isWASSCE;
       return matchLevel && matchSubject && matchQuery;
     });
     return results.sort((a, b) =>
@@ -49,7 +51,6 @@ export function BrowsePage() {
   const getPaperTypeTag = (title: string) => {
     if (title.includes('P1') || title.includes('Paper 1')) return 'P1';
     if (title.includes('P2') || title.includes('Paper 2')) return 'P2';
-    if (title.includes('P3') || title.includes('Paper 3')) return 'P3';
     return null;
   };
   return (
@@ -60,7 +61,7 @@ export function BrowsePage() {
             <div className="flex items-center gap-2">
               <Badge variant="outline" className="rounded-sm px-1.5 uppercase font-bold text-[10px] tracking-widest bg-primary/5 flex items-center gap-1.5 py-0.5">
                 {currentLevel === 'SHS' ? <Library className="h-4 w-4" /> : currentLevel === 'NOVDEC' ? <Users className="h-4 w-4" /> : <GraduationCap className="h-4 w-4" />}
-                {currentLevel} Portal
+                {currentLevel === 'JHS' ? 'BECE' : currentLevel === 'SHS' ? 'WASSCE' : 'Private'} Portal
               </Badge>
               <Badge variant="secondary" className="rounded-sm px-1.5 text-[10px] font-medium bg-muted text-muted-foreground">
                 {filteredQuestions.length} Records Found
@@ -74,7 +75,7 @@ export function BrowsePage() {
             <div className="relative w-full md:w-80">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Search by year or subject..."
+                placeholder="Search by year or 'BECE'..."
                 className="pl-10 h-11 bg-muted/30 border-primary/10"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -99,16 +100,17 @@ export function BrowsePage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {filteredQuestions.map((q) => {
               const paperType = getPaperTypeTag(q.title);
+              const isLatest = q.year === 2024;
               return (
                 <Card
                   key={q.id}
-                  className="group cursor-pointer hover:border-primary/40 transition-all hover:shadow-lg hover:-translate-y-1 flex flex-col bg-card/50"
+                  className={`group cursor-pointer transition-all hover:shadow-lg hover:-translate-y-1 flex flex-col bg-card/50 ${isLatest ? 'border-primary/30' : 'hover:border-primary/40'}`}
                   onClick={() => navigate(`/question/${q.id}`)}
                 >
                   <CardHeader className="space-y-3 flex-1 pb-4">
                     <div className="flex justify-between items-start">
-                      <div className="p-2 bg-primary/5 rounded-md group-hover:bg-primary/10 transition-colors">
-                        <FileText className="h-4 w-4 text-primary" />
+                      <div className={`p-2 rounded-md transition-colors ${isLatest ? 'bg-primary/10' : 'bg-primary/5 group-hover:bg-primary/10'}`}>
+                        <FileText className={`h-4 w-4 ${isLatest ? 'text-primary animate-pulse' : 'text-primary'}`} />
                       </div>
                       <div className="flex gap-2">
                         {paperType && (
@@ -116,6 +118,7 @@ export function BrowsePage() {
                             {paperType}
                           </Badge>
                         )}
+                        {isLatest && <Badge className="text-[9px] bg-green-500 hover:bg-green-500">NEW</Badge>}
                       </div>
                     </div>
                     <div>
@@ -143,7 +146,7 @@ export function BrowsePage() {
             <Search className="h-12 w-12 text-muted-foreground/40 mx-auto" />
             <h2 className="text-2xl font-black">Archive Record Not Found</h2>
             <p className="text-muted-foreground max-w-sm mx-auto">
-              We couldn't find any {currentLevel} papers matching your criteria. Try searching for a specific year like '2024'.
+              We couldn't find any {currentLevel} papers matching your criteria. Try searching for 'BECE 2024'.
             </p>
             <Button variant="default" onClick={() => toast.info("Feedback sent!")}><MessageSquarePlus className="mr-2 h-4 w-4" /> Request Missing Paper</Button>
           </div>

@@ -12,11 +12,11 @@ import { LEADERBOARD_DATA } from '@/data/mockLeaderboard';
 export function HomePage() {
   const navigate = useNavigate();
   const latestReleases = useMemo(() => {
-    // Prioritize high-fidelity 2024 Mathematics and English papers
-    const math24 = PAST_QUESTIONS.filter(q => q.year === 2024 && q.subject.includes('Math')).slice(0, 4);
-    const eng24 = PAST_QUESTIONS.filter(q => q.year === 2024 && q.subject.includes('English')).slice(0, 3);
-    const others24 = PAST_QUESTIONS.filter(q => q.year === 2024 && !q.subject.includes('Math') && !q.subject.includes('English')).slice(0, 2);
-    return [...math24, ...eng24, ...others24];
+    // Feature high-fidelity 2024 JHS and SHS papers
+    const jhs24 = PAST_QUESTIONS.filter(q => q.level === 'JHS' && q.year === 2024 && (q.subject.includes('Math') || q.subject.includes('English'))).slice(0, 4);
+    const shs24 = PAST_QUESTIONS.filter(q => q.level === 'SHS' && q.year === 2024 && (q.subject.includes('Math') || q.subject.includes('English'))).slice(0, 4);
+    const others24 = PAST_QUESTIONS.filter(q => q.year === 2024 && !jhs24.includes(q) && !shs24.includes(q)).slice(0, 1);
+    return [...jhs24, ...shs24, ...others24].sort((a, b) => b.year - a.year);
   }, []);
   const topStudents = useMemo(() => {
     return LEADERBOARD_DATA.slice(0, 5);
@@ -24,7 +24,6 @@ export function HomePage() {
   const getPaperTypeTag = (title: string) => {
     if (title.includes('P1') || title.includes('Paper 1')) return 'P1';
     if (title.includes('P2') || title.includes('Paper 2')) return 'P2';
-    if (title.includes('P3') || title.includes('Paper 3')) return 'P3';
     return null;
   };
   return (
@@ -134,7 +133,7 @@ export function HomePage() {
         <section className="bg-muted/30 rounded-2xl p-8 border">
           <div className="flex justify-between items-center mb-8">
             <h2 className="text-3xl font-bold flex items-center gap-3">
-              <Clock className="h-8 w-8 text-primary" /> 2024 Latest Releases
+              <Clock className="h-8 w-8 text-primary" /> 2024 High-Fidelity Releases
             </h2>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
