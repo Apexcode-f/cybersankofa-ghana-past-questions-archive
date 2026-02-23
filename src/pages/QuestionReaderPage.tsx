@@ -6,7 +6,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { PAST_QUESTIONS } from '@/data/mockArchive';
+import { PAST_QUESTIONS, Question } from '@/data/mockArchive';
 import { useAuthStore } from '@/store/use-auth-store';
 import { LoginDialog } from '@/components/auth/LoginDialog';
 import { toast } from 'sonner';
@@ -30,7 +30,9 @@ const levelLabelMap: Record<string, string> = {
 export function QuestionReaderPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const user = useAuthStore((s) => s.user);
+  // Refactor: Use primitive selectors
+  const isAuthenticated = useAuthStore((s) => !!s.user);
+  const userEmail = useAuthStore((s) => s.user?.email);
   const savedQuestions = useAuthStore(useShallow((s) => s.savedQuestions));
   const toggleSave = useAuthStore((s) => s.toggleSaveQuestion);
   const question = PAST_QUESTIONS.find(q => q.id === id);
@@ -46,7 +48,7 @@ export function QuestionReaderPage() {
     });
   };
   const handleDownload = () => {
-    if (!user) {
+    if (!isAuthenticated) {
       toast.error('Authentication Required', {
         description: 'Please log in to download official PDF archives.',
       });
@@ -59,7 +61,7 @@ export function QuestionReaderPage() {
     });
   };
   const handleSaveToggle = () => {
-    if (!user) {
+    if (!isAuthenticated) {
       toast.error('Session Required', {
         description: 'Sign in to bookmark this paper in your dashboard.',
       });
@@ -107,7 +109,7 @@ export function QuestionReaderPage() {
               <Printer className="mr-2 h-4 w-4" /> Print
             </Button>
             <Button variant="default" size="sm" onClick={handleDownload}>
-              {user ? <Download className="mr-2 h-4 w-4" /> : <Lock className="mr-2 h-4 w-4" />}
+              {isAuthenticated ? <Download className="mr-2 h-4 w-4" /> : <Lock className="mr-2 h-4 w-4" />}
               Download PDF
             </Button>
           </div>
@@ -140,10 +142,10 @@ export function QuestionReaderPage() {
             </div>
             <Separator className="bg-foreground/10 print:bg-black/10" />
             <div className="max-w-none text-foreground/90 bg-slate-50/50 dark:bg-slate-900/20 p-6 md:p-10 rounded-xl border border-dashed relative overflow-hidden print:bg-transparent print:border-none print:p-0">
-              {!user && (
+              {!isAuthenticated && (
                 <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-background to-transparent z-10 pointer-events-none print:hidden" />
               )}
-              <div className="whitespace-pre-line text-lg md:text-xl leading-relaxed font-sans space-y-8 text-justify print:text-black print:text-base">
+              <div className="whitespace-pre-line text-lg md:text-xl leading-relaxed font-sans space-y-6 text-justify print:text-black print:text-base">
                 {question.content.split('\n\n').map((paragraph, idx) => (
                   <p key={idx} className="mb-6 last:mb-0">
                     {paragraph}
@@ -165,7 +167,7 @@ export function QuestionReaderPage() {
             </div>
           </CardContent>
         </Card>
-        {!user ? (
+        {!isAuthenticated ? (
           <Card className="bg-primary/5 border-primary/20 overflow-hidden print:hidden">
             <div className="flex flex-col md:flex-row items-center gap-6 p-6">
               <div className="p-4 bg-primary/10 rounded-full shrink-0">

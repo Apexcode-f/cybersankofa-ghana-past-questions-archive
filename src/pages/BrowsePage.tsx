@@ -24,21 +24,24 @@ export function BrowsePage() {
   }, [level]);
   const activeSubject = searchParams.get('subject');
   const filteredQuestions = useMemo(() => {
+    const trimmedQuery = searchQuery.trim().toLowerCase();
     const results = PAST_QUESTIONS.filter(q => {
       const matchLevel = q.level === currentLevel;
       const matchSubject = !activeSubject || q.subject === activeSubject;
-      const qLower = q.title.toLowerCase();
-      const sLower = searchQuery.toLowerCase();
-      // Handle acronyms
-      const isRME = sLower === 'rme' && q.subject.includes('Religious & Moral Education');
-      const isICT = sLower === 'ict' && (q.subject.includes('ICT') || q.subject.includes('Information'));
-      const matchQuery = qLower.includes(sLower) ||
-                         q.subject.toLowerCase().includes(sLower) ||
-                         q.year.toString().includes(sLower) ||
+      if (!trimmedQuery) return matchLevel && matchSubject;
+      const qTitle = q.title.toLowerCase();
+      const qSubject = q.subject.toLowerCase();
+      const qYear = q.year.toString();
+      // Handle common acronyms in Ghana
+      const isRME = trimmedQuery === 'rme' && qSubject.includes('religious');
+      const isICT = trimmedQuery === 'ict' && qSubject.includes('information');
+      const matchQuery = qTitle.includes(trimmedQuery) || 
+                         qSubject.includes(trimmedQuery) || 
+                         qYear.includes(trimmedQuery) ||
                          isRME || isICT;
       return matchLevel && matchSubject && matchQuery;
     });
-    return results.sort((a, b) =>
+    return results.sort((a, b) => 
       sortOrder === 'desc' ? b.year - a.year : a.year - b.year
     );
   }, [currentLevel, activeSubject, searchQuery, sortOrder]);
@@ -48,16 +51,6 @@ export function BrowsePage() {
     if (title.includes('P2') || title.includes('Paper 2')) return 'P2';
     if (title.includes('P3') || title.includes('Paper 3')) return 'P3';
     return null;
-  };
-  const getPortalTitle = () => {
-    if (currentLevel === 'NOVDEC') return 'Private Candidate (NOV/DEC)';
-    if (currentLevel === 'SHS') return 'Senior High School';
-    return 'Junior High School';
-  };
-  const getSearchPlaceholder = () => {
-    if (currentLevel === 'JHS') return "Search '2024 BECE' or 'RME'...";
-    if (currentLevel === 'SHS') return "Search 'WASSCE Math' or 'P2'...";
-    return "Search NOV/DEC archives...";
   };
   return (
     <AppLayout>
@@ -74,14 +67,14 @@ export function BrowsePage() {
               </Badge>
             </div>
             <h1 className="text-3xl font-black tracking-tight">
-              {activeSubject ? activeSubject : getPortalTitle()}
+              {activeSubject ? activeSubject : (currentLevel === 'NOVDEC' ? 'Private Candidate (NOV/DEC)' : currentLevel === 'SHS' ? 'Senior High School' : 'Junior High School')}
             </h1>
           </div>
           <div className="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
             <div className="relative w-full md:w-80">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder={getSearchPlaceholder()}
+                placeholder="Search by year or subject..."
                 className="pl-10 h-11 bg-muted/30 border-primary/10"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -92,9 +85,9 @@ export function BrowsePage() {
                 </Button>
               )}
             </div>
-            <Button
-              variant="outline"
-              size="icon"
+            <Button 
+              variant="outline" 
+              size="icon" 
               className="h-11 w-11 shrink-0"
               onClick={() => setSortOrder(prev => prev === 'desc' ? 'asc' : 'desc')}
             >
@@ -107,8 +100,8 @@ export function BrowsePage() {
             {filteredQuestions.map((q) => {
               const paperType = getPaperTypeTag(q.title);
               return (
-                <Card
-                  key={q.id}
+                <Card 
+                  key={q.id} 
                   className="group cursor-pointer hover:border-primary/40 transition-all hover:shadow-lg hover:-translate-y-1 flex flex-col bg-card/50"
                   onClick={() => navigate(`/question/${q.id}`)}
                 >
@@ -123,7 +116,7 @@ export function BrowsePage() {
                             {paperType}
                           </Badge>
                         )}
-                        <Badge
+                        <Badge 
                           variant={q.difficulty === 'Hard' ? 'destructive' : q.difficulty === 'Medium' ? 'default' : 'secondary'}
                           className="text-[9px] font-black uppercase"
                         >
@@ -152,8 +145,8 @@ export function BrowsePage() {
             })}
           </div>
         ) : (
-          <div className="py-24 text-center space-y-6 border-2 border-dashed rounded-3xl bg-muted/10 border-muted-foreground/10">
-            <Search className="h-12 w-12 text-muted-foreground/30 mx-auto" />
+          <div className="py-24 text-center space-y-6 border-2 border-dashed rounded-3xl bg-muted/10 border-muted-foreground/20">
+            <Search className="h-12 w-12 text-muted-foreground/40 mx-auto" />
             <h2 className="text-2xl font-black">Archive Record Not Found</h2>
             <p className="text-muted-foreground max-w-sm mx-auto">
               We couldn't find any {currentLevel} papers matching your criteria. Try searching for a specific year like '2024'.

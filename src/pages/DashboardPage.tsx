@@ -20,14 +20,15 @@ import {
 } from 'lucide-react';
 export function DashboardPage() {
   const navigate = useNavigate();
-  const user = useAuthStore((s) => s.user);
-  const userEmail = user?.email;
-  const userName = user?.name;
+  // Refactor: Use primitive selectors for store values
+  const userEmail = useAuthStore((s) => s.user?.email);
+  const userName = useAuthStore((s) => s.user?.name);
   const savedQuestionIds = useAuthStore(useShallow((s) => s.savedQuestions));
   const savedQuestions = useMemo(() => {
     return PAST_QUESTIONS.filter((q) => savedQuestionIds?.includes(q.id));
   }, [savedQuestionIds]);
   const isAdmin = userEmail === 'admin@example.com';
+  // Update redirection logic to use primitive userEmail
   if (!userEmail) {
     return <Navigate to="/" replace />;
   }
@@ -66,7 +67,7 @@ export function DashboardPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.1 }}
             >
-              <Card 
+              <Card
                 className={`bg-card hover:shadow-md transition-all cursor-pointer ${stat.link ? 'hover:border-primary/50' : ''}`}
                 onClick={() => stat.link && navigate(stat.link)}
               >
@@ -88,9 +89,9 @@ export function DashboardPage() {
             {savedQuestions.length > 0 ? (
               <div className="grid grid-cols-1 gap-4">
                 {savedQuestions.map((q) => (
-                  <Card 
-                    key={q.id} 
-                    className="group hover:border-primary/50 transition-all cursor-pointer overflow-hidden" 
+                  <Card
+                    key={q.id}
+                    className="group hover:border-primary/50 transition-all cursor-pointer overflow-hidden"
                     onClick={() => navigate(`/question/${q.id}`)}
                   >
                     <div className="p-4 flex items-center justify-between gap-4">
