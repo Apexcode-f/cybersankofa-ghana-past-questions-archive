@@ -9,9 +9,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { BookOpen, ChevronRight, Clock, Users, FileText, Trophy, Zap, Library } from 'lucide-react';
 import { useArchiveStore } from '@/store/use-archive-store';
 import { LEADERBOARD_DATA } from '@/data/mockLeaderboard';
-import { USSD_SERVICES, EXTERNAL_PORTALS } from '@/data/ussdData';
 import { motion } from 'framer-motion';
-import { cn } from '@/lib/utils';
 export function HomePage() {
   const navigate = useNavigate();
   const questions = useArchiveStore(s => s.questions);
@@ -129,7 +127,7 @@ export function HomePage() {
             </Table>
           </Card>
         </section>
-        <section className="bg-muted/30 rounded-2xl p-8 border mb-16">
+        <section className="bg-muted/30 rounded-2xl p-8 border">
           <div className="flex justify-between items-center mb-8">
             <h2 className="text-3xl font-bold flex items-center gap-3">
               <Clock className="h-8 w-8 text-primary" /> Recent Record Releases
@@ -158,48 +156,6 @@ export function HomePage() {
                 </div>
               );
             })}
-          </div>
-        </section>
-        <section id="mobile-services" className="py-12 md:py-16 border-t scroll-mt-20">
-          <div className="space-y-2 mb-10 text-center md:text-left">
-            <h2 className="text-3xl font-bold tracking-tight flex items-center justify-center md:justify-start gap-3">
-              <Zap className="h-8 w-8 text-primary fill-primary/20" /> Mobile Exam Services
-            </h2>
-            <p className="text-muted-foreground max-w-2xl">
-              Quickly check your BECE/WASSCE results or purchase exam vouchers.
-            </p>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-            {USSD_SERVICES.map((service, idx) => (
-              <motion.div key={service.id} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} transition={{ delay: idx * 0.1 }} viewport={{ once: true }}>
-                <Card className="h-full hover:shadow-lg transition-all overflow-hidden">
-                  <div className={cn("h-1.5 w-full", service.color.split(' ')[0])} />
-                  <CardHeader>
-                    <div className={cn("w-fit px-3 py-1 rounded-full text-[10px] font-black uppercase mb-3 border", service.color)}>{service.carrier}</div>
-                    <CardTitle className="text-xl">{service.serviceName}</CardTitle>
-                    <CardDescription>{service.description}</CardDescription>
-                  </CardHeader>
-                  <CardFooter>
-                    <div className="w-full bg-muted/50 rounded-lg p-3 flex items-center justify-between border border-dashed">
-                      <span className="text-xs font-bold text-muted-foreground">USSD</span>
-                      <code className="text-lg font-black tracking-widest text-primary font-mono">{service.code}</code>
-                    </div>
-                  </CardFooter>
-                </Card>
-              </motion.div>
-            ))}
-          </div>
-          <div className="bg-primary/5 rounded-2xl p-6 md:p-10 border border-primary/10">
-            <h3 className="text-lg font-bold mb-6">External Education Portals</h3>
-            <div className="flex flex-wrap gap-4">
-              {EXTERNAL_PORTALS.map((portal) => (
-                <Button key={portal.id} variant="outline" className="bg-background hover:bg-primary hover:text-primary-foreground group" asChild>
-                  <a href={portal.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2">
-                    {portal.name} <ChevronRight className="h-4 w-4 group-hover:translate-x-1" />
-                  </a>
-                </Button>
-              ))}
-            </div>
           </div>
         </section>
       </div>

@@ -58,7 +58,7 @@ const Header = ({ hideSidebar, pathname }: HeaderProps) => {
             </SidebarTrigger>
           )}
           <Link to="/" className="flex items-center gap-2 font-black text-xl tracking-tighter text-primary shrink-0">
-            <GraduationCap className="h-6 w-6" />
+            < GraduationCap className="h-6 w-6" />
             <span className="hidden sm:inline-block">CyberSankofa</span>
           </Link>
           <nav className="hidden lg:flex items-center gap-6 text-sm font-semibold">
@@ -153,27 +153,18 @@ const Footer = () => {
   return (
     <footer className="border-t py-12 bg-muted/30 print:hidden mt-auto">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-          <div className="space-y-4 md:col-span-2">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="space-y-4 md:col-span-1">
             <div className="flex items-center gap-2 font-bold text-lg text-primary">
               <GraduationCap className="h-5 w-5" />
               <span>CyberSankofa Digital Archive</span>
             </div>
             <p className="text-sm text-muted-foreground leading-relaxed max-w-sm">
-              Ghana's premier digital archive for JHS and SHS past questions. Dedicated to ensuring every student has the tools to succeed.
+              Ghana's premier digital archive for JHS and SHS past questions. Dedicated to ensuring every student has the tools to succeed through comprehensive academic resources.
             </p>
           </div>
           <div className="space-y-4">
-            <h4 className="font-semibold text-sm uppercase tracking-wider text-foreground">Student Utilities</h4>
-            <ul className="space-y-2 text-sm text-muted-foreground">
-              <li><Link to="/#mobile-services" className="hover:text-primary transition-colors">USSD Result Codes</Link></li>
-              <li><a href="https://kuulpay.com" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">Buy Exam Vouchers</a></li>
-              <li><a href="https://ghana.waecdirect.org" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">WAEC Direct Portal</a></li>
-              <li><a href="https://kuulchat.com" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">Student Community</a></li>
-            </ul>
-          </div>
-          <div className="space-y-4">
-            <h4 className="font-semibold text-sm uppercase tracking-wider text-foreground">Resources</h4>
+            <h4 className="font-semibold text-sm uppercase tracking-wider text-foreground">Library Resources</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li><Link to="/browse/JHS" className="hover:text-primary transition-colors">JHS Archives</Link></li>
               <li><Link to="/browse/SHS" className="hover:text-primary transition-colors">SHS Archives</Link></li>
@@ -182,10 +173,12 @@ const Footer = () => {
             </ul>
           </div>
           <div className="space-y-4">
-            <h4 className="font-semibold text-sm uppercase tracking-wider text-foreground">Legal</h4>
+            <h4 className="font-semibold text-sm uppercase tracking-wider text-foreground">Archive Support</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
+              <li><Link to="/dashboard" className="hover:text-primary transition-colors">Student Dashboard</Link></li>
               <li><a href="#" className="hover:text-primary transition-colors">Terms of Use</a></li>
               <li><a href="#" className="hover:text-primary transition-colors">Privacy Policy</a></li>
+              <li><a href="#" className="hover:text-primary transition-colors">Contact Archive Admin</a></li>
             </ul>
           </div>
         </div>
