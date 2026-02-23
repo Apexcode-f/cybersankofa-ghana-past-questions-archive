@@ -3,7 +3,7 @@ import { Navigate, Link, useNavigate } from 'react-router-dom';
 import { useShallow } from 'zustand/react/shallow';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { useAuthStore } from '@/store/use-auth-store';
-import { PAST_QUESTIONS } from '@/data/mockArchive';
+import { useArchiveStore } from '@/store/use-archive-store';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { motion } from 'framer-motion';
@@ -23,9 +23,10 @@ export function DashboardPage() {
   const userEmail = useAuthStore((s) => s.user?.email);
   const userName = useAuthStore((s) => s.user?.name);
   const savedQuestionIds = useAuthStore(useShallow((s) => s.savedQuestions));
+  const questions = useArchiveStore(useShallow((s) => s.questions));
   const savedQuestions = useMemo(() => {
-    return PAST_QUESTIONS.filter((q) => savedQuestionIds?.includes(q.id));
-  }, [savedQuestionIds]);
+    return questions.filter((q) => savedQuestionIds?.includes(q.id));
+  }, [savedQuestionIds, questions]);
   const isAdmin = userEmail === 'admin@example.com';
   if (!userEmail) {
     return <Navigate to="/" replace />;

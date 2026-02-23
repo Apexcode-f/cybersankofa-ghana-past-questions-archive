@@ -1,5 +1,6 @@
 import React, { useRef, useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { useShallow } from 'zustand/react/shallow';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -34,9 +35,9 @@ export function QuestionReaderPage() {
   const readerRef = useRef<HTMLDivElement>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const user = useAuthStore(s => s.user);
-  const savedQuestions = useAuthStore(s => s.savedQuestions);
+  const savedQuestions = useAuthStore(useShallow(s => s.savedQuestions));
   const toggleSave = useAuthStore(s => s.toggleSaveQuestion);
-  const questions = useArchiveStore(s => s.questions);
+  const questions = useArchiveStore(useShallow(s => s.questions));
   const userEmail = user?.email;
   const isAuthenticated = !!userEmail;
   const question = useMemo(() => questions.find(q => q.id === id), [questions, id]);

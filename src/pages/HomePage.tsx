@@ -8,11 +8,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { BookOpen, ChevronRight, Clock, Users, FileText, Trophy, Zap, Library } from 'lucide-react';
 import { useArchiveStore } from '@/store/use-archive-store';
+import { useShallow } from 'zustand/react/shallow';
 import { LEADERBOARD_DATA } from '@/data/mockLeaderboard';
 import { motion } from 'framer-motion';
 export function HomePage() {
   const navigate = useNavigate();
-  const questions = useArchiveStore(s => s.questions);
+  const questions = useArchiveStore(useShallow(s => s.questions));
   const latestReleases = useMemo(() => {
     const papers = questions.filter(q => q.year === 2024).slice(0, 9);
     return papers.length > 0 ? papers : questions.slice(0, 9);

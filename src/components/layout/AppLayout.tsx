@@ -1,5 +1,6 @@
 import React, { useMemo } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useShallow } from 'zustand/react/shallow';
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
 import { GraduationCap, Search, ShieldCheck, LogOut, LayoutDashboard, Trophy, Settings, Menu, Library, Users, ShieldAlert } from "lucide-react";
@@ -26,7 +27,7 @@ interface HeaderProps {
 const Header = ({ hideSidebar, pathname }: HeaderProps) => {
   const user = useAuthStore(s => s.user);
   const logout = useAuthStore(s => s.logout);
-  const questions = useArchiveStore(s => s.questions);
+  const questions = useArchiveStore(useShallow(s => s.questions));
   const navigate = useNavigate();
   const userEmail = user?.email;
   const userName = user?.name;
