@@ -7,17 +7,18 @@ import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { BookOpen, ChevronRight, Clock, Users, FileText, Trophy, Zap, Library } from 'lucide-react';
-import { PAST_QUESTIONS } from '@/data/mockArchive';
+import { useArchiveStore } from '@/store/use-archive-store';
 import { LEADERBOARD_DATA } from '@/data/mockLeaderboard';
 import { USSD_SERVICES, EXTERNAL_PORTALS } from '@/data/ussdData';
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 export function HomePage() {
   const navigate = useNavigate();
+  const questions = useArchiveStore(s => s.questions);
   const latestReleases = useMemo(() => {
-    const papers = PAST_QUESTIONS.filter(q => q.year === 2024).slice(0, 9);
-    return papers.length > 0 ? papers : PAST_QUESTIONS.slice(0, 9);
-  }, []);
+    const papers = questions.filter(q => q.year === 2024).slice(0, 9);
+    return papers.length > 0 ? papers : questions.slice(0, 9);
+  }, [questions]);
   const topStudents = useMemo(() => {
     return LEADERBOARD_DATA.slice(0, 5);
   }, []);
@@ -30,7 +31,7 @@ export function HomePage() {
     <AppLayout hideSidebar>
       <section className="text-center py-16 md:py-24 space-y-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <Badge variant="secondary" className="px-3 py-1 text-sm font-bold border-primary/30 bg-primary/10 text-primary animate-pulse">
-          Official 2024 BECE & WASSCE Archives Integrated
+          Digital Archive Systems Sync Successful
         </Badge>
         <h1 className="text-4xl md:text-7xl font-extrabold tracking-tight text-foreground max-w-5xl mx-auto">
           Academic Excellence Starts with <span className="text-primary">CyberSankofa</span>
@@ -50,11 +51,11 @@ export function HomePage() {
             <CardHeader>
               <BookOpen className="h-10 w-10 text-primary mb-2" />
               <CardTitle>JHS Portal</CardTitle>
-              <CardDescription>BECE preparatory archives (2015-2024).</CardDescription>
+              <CardDescription>BECE preparatory archives.</CardDescription>
             </CardHeader>
             <CardFooter>
               <Button variant="ghost" className="w-full group" asChild>
-                <Link to="/browse/JHS">Enter JHS <ChevronRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" /></Link>
+                <Link to="/browse/JHS">Enter JHS <ChevronRight className="ml-2 h-4 w-4 group-hover:translate-x-1" /></Link>
               </Button>
             </CardFooter>
           </Card>
@@ -62,11 +63,11 @@ export function HomePage() {
             <CardHeader>
               <Library className="h-10 w-10 text-primary mb-2" />
               <CardTitle>SHS Portal</CardTitle>
-              <CardDescription>WASSCE standard repository (2015-2024).</CardDescription>
+              <CardDescription>WASSCE standard repository.</CardDescription>
             </CardHeader>
             <CardFooter>
               <Button variant="ghost" className="w-full group" asChild>
-                <Link to="/browse/SHS">Enter SHS <ChevronRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" /></Link>
+                <Link to="/browse/SHS">Enter SHS <ChevronRight className="ml-2 h-4 w-4 group-hover:translate-x-1" /></Link>
               </Button>
             </CardFooter>
           </Card>
@@ -78,7 +79,7 @@ export function HomePage() {
             </CardHeader>
             <CardFooter>
               <Button variant="ghost" className="w-full group" asChild>
-                <Link to="/browse/NOVDEC">Enter Private <ChevronRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" /></Link>
+                <Link to="/browse/NOVDEC">Enter Private <ChevronRight className="ml-2 h-4 w-4 group-hover:translate-x-1" /></Link>
               </Button>
             </CardFooter>
           </Card>
@@ -100,7 +101,6 @@ export function HomePage() {
                   <TableHead className="w-[80px]">Rank</TableHead>
                   <TableHead>Student</TableHead>
                   <TableHead className="hidden md:table-cell">Papers Solved</TableHead>
-                  <TableHead className="hidden md:table-cell">Avg Score</TableHead>
                   <TableHead className="text-right">Streak</TableHead>
                 </TableRow>
               </TableHeader>
@@ -118,9 +118,8 @@ export function HomePage() {
                       </div>
                     </TableCell>
                     <TableCell className="hidden md:table-cell">{student.papersSolved}</TableCell>
-                    <TableCell className="hidden md:table-cell">{student.avgScore}%</TableCell>
                     <TableCell className="text-right">
-                      <Badge variant="secondary" className="bg-orange-100 text-orange-700 hover:bg-orange-100 flex items-center gap-1 ml-auto w-fit">
+                      <Badge variant="secondary" className="bg-orange-100 text-orange-700 ml-auto w-fit">
                         <Zap className="h-3 w-3 fill-current" /> {student.streak}d
                       </Badge>
                     </TableCell>
@@ -133,76 +132,56 @@ export function HomePage() {
         <section className="bg-muted/30 rounded-2xl p-8 border mb-16">
           <div className="flex justify-between items-center mb-8">
             <h2 className="text-3xl font-bold flex items-center gap-3">
-              <Clock className="h-8 w-8 text-primary" /> 2024 High-Fidelity Releases
+              <Clock className="h-8 w-8 text-primary" /> Recent Record Releases
             </h2>
           </div>
-          {latestReleases.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {latestReleases.map((q) => {
-                const pType = getPaperTypeTag(q.title);
-                return (
-                  <div
-                    key={q.id}
-                    className="flex items-center gap-4 p-4 bg-background rounded-xl border hover:border-primary/50 hover:shadow-md transition-all cursor-pointer group"
-                    onClick={() => navigate(`/question/${q.id}`)}
-                  >
-                    <div className="p-2 bg-muted rounded-md group-hover:bg-primary/10 transition-colors">
-                      <FileText className="h-5 w-5 text-primary" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="font-semibold text-sm truncate">{q.title}</p>
-                      <div className="flex items-center gap-2 mt-1">
-                        {pType && (
-                          <Badge variant="secondary" className="text-[8px] h-3 px-1 font-bold">
-                            {pType}
-                          </Badge>
-                        )}
-                        <Badge variant="outline" className="text-[8px] h-3 px-1 uppercase">{q.level}</Badge>
-                        <span className="text-[10px] text-muted-foreground">{q.year}</span>
-                      </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {latestReleases.map((q) => {
+              const pType = getPaperTypeTag(q.title);
+              return (
+                <div
+                  key={q.id}
+                  className="flex items-center gap-4 p-4 bg-background rounded-xl border hover:border-primary/50 hover:shadow-md transition-all cursor-pointer group"
+                  onClick={() => navigate(`/question/${q.id}`)}
+                >
+                  <div className="p-2 bg-muted rounded-md group-hover:bg-primary/10 transition-colors">
+                    <FileText className="h-5 w-5 text-primary" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold text-sm truncate">{q.title}</p>
+                    <div className="flex items-center gap-2 mt-1">
+                      {pType && <Badge variant="secondary" className="text-[8px] h-3 px-1">{pType}</Badge>}
+                      <Badge variant="outline" className="text-[8px] h-3 px-1 uppercase">{q.level}</Badge>
+                      <span className="text-[10px] text-muted-foreground">{q.year}</span>
                     </div>
                   </div>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="text-center py-10 text-muted-foreground">
-              No recent releases available. Check back soon.
-            </div>
-          )}
+                </div>
+              );
+            })}
+          </div>
         </section>
         <section id="mobile-services" className="py-12 md:py-16 border-t scroll-mt-20">
-          <div className="flex flex-col md:flex-row justify-between items-end mb-10 gap-4">
-            <div className="space-y-2">
-              <h2 className="text-3xl font-bold tracking-tight flex items-center gap-3">
-                <Zap className="h-8 w-8 text-primary fill-primary/20" /> Mobile Exam Services
-              </h2>
-              <p className="text-muted-foreground max-w-2xl">
-                Quickly check your BECE/WASSCE results or purchase exam vouchers using official USSD codes and trusted partner portals.
-              </p>
-            </div>
+          <div className="space-y-2 mb-10 text-center md:text-left">
+            <h2 className="text-3xl font-bold tracking-tight flex items-center justify-center md:justify-start gap-3">
+              <Zap className="h-8 w-8 text-primary fill-primary/20" /> Mobile Exam Services
+            </h2>
+            <p className="text-muted-foreground max-w-2xl">
+              Quickly check your BECE/WASSCE results or purchase exam vouchers.
+            </p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
             {USSD_SERVICES.map((service, idx) => (
-              <motion.div
-                key={service.id}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ delay: idx * 0.1 }}
-                viewport={{ once: true }}
-              >
-                <Card className="h-full hover:shadow-lg transition-all border-muted overflow-hidden">
+              <motion.div key={service.id} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} transition={{ delay: idx * 0.1 }} viewport={{ once: true }}>
+                <Card className="h-full hover:shadow-lg transition-all overflow-hidden">
                   <div className={cn("h-1.5 w-full", service.color.split(' ')[0])} />
                   <CardHeader>
-                    <div className={cn("w-fit px-3 py-1 rounded-full text-[10px] font-black uppercase mb-3 border", service.color)}>
-                      {service.carrier} Network
-                    </div>
+                    <div className={cn("w-fit px-3 py-1 rounded-full text-[10px] font-black uppercase mb-3 border", service.color)}>{service.carrier}</div>
                     <CardTitle className="text-xl">{service.serviceName}</CardTitle>
-                    <CardDescription className="min-h-[40px]">{service.description}</CardDescription>
+                    <CardDescription>{service.description}</CardDescription>
                   </CardHeader>
                   <CardFooter>
                     <div className="w-full bg-muted/50 rounded-lg p-3 flex items-center justify-between border border-dashed">
-                      <span className="text-xs font-bold text-muted-foreground uppercase">USSD Code</span>
+                      <span className="text-xs font-bold text-muted-foreground">USSD</span>
                       <code className="text-lg font-black tracking-widest text-primary font-mono">{service.code}</code>
                     </div>
                   </CardFooter>
@@ -211,17 +190,12 @@ export function HomePage() {
             ))}
           </div>
           <div className="bg-primary/5 rounded-2xl p-6 md:p-10 border border-primary/10">
-            <h3 className="text-lg font-bold mb-6 flex items-center gap-2">External Education Portals</h3>
+            <h3 className="text-lg font-bold mb-6">External Education Portals</h3>
             <div className="flex flex-wrap gap-4">
               {EXTERNAL_PORTALS.map((portal) => (
-                <Button 
-                  key={portal.id} 
-                  variant="outline" 
-                  className="bg-background hover:bg-primary hover:text-primary-foreground group hover:-translate-y-1 transition-all" 
-                  asChild
-                >
+                <Button key={portal.id} variant="outline" className="bg-background hover:bg-primary hover:text-primary-foreground group" asChild>
                   <a href={portal.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2">
-                    {portal.name} <ChevronRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
+                    {portal.name} <ChevronRight className="h-4 w-4 group-hover:translate-x-1" />
                   </a>
                 </Button>
               ))}

@@ -1,7 +1,6 @@
 import React, { useMemo } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import {
-  BookOpen,
   Calculator,
   Beaker,
   Languages,
@@ -16,13 +15,11 @@ import {
   Library,
   Briefcase,
   Wallet,
-  Quote,
   Atom,
   FlaskConical,
   Dna,
   Users,
   GraduationCap,
-  Scale,
   Palette,
   UtensilsCrossed,
   Cross,
@@ -39,7 +36,9 @@ import {
   SidebarGroupLabel,
 } from "@/components/ui/sidebar";
 import { Badge } from "@/components/ui/badge";
-import { SUBJECTS, PAST_QUESTIONS } from "@/data/mockArchive";
+import { SUBJECTS } from "@/data/mockArchive";
+import { useArchiveStore } from "@/store/use-archive-store";
+import { useShallow } from "zustand/react/shallow";
 const subjectIconMap: Record<string, React.ReactNode> = {
   "Mathematics": <Calculator className="size-4" />,
   "Core Mathematics": <Calculator className="size-4" />,
@@ -59,25 +58,23 @@ const subjectIconMap: Record<string, React.ReactNode> = {
   "Business Management": <Briefcase className="size-4" />,
   "Financial Accounting": <Wallet className="size-4" />,
   "ICT": <Cpu className="size-4" />,
-  "ICT Elective": <Cpu className="size-4" />,
   "Home Economics": <UtensilsCrossed className="size-4" />,
   "Visual Arts": <Palette className="size-4" />,
 };
 export function AppSidebar(): JSX.Element {
   const { level } = useParams();
   const [searchParams] = useSearchParams();
+  const questions = useArchiveStore(useShallow(s => s.questions));
   const currentLevel = useMemo(() => {
     if (level === "SHS") return "SHS";
     if (level === "NOVDEC") return "NOVDEC";
     return "JHS";
   }, [level]);
-  const levelCounts = useMemo(() => {
-    return {
-      JHS: PAST_QUESTIONS.filter(q => q.level === 'JHS').length,
-      SHS: PAST_QUESTIONS.filter(q => q.level === 'SHS').length,
-      NOVDEC: PAST_QUESTIONS.filter(q => q.level === 'NOVDEC').length,
-    };
-  }, []);
+  const levelCounts = useMemo(() => ({
+    JHS: questions.filter(q => q.level === 'JHS').length,
+    SHS: questions.filter(q => q.level === 'SHS').length,
+    NOVDEC: questions.filter(q => q.level === 'NOVDEC').length,
+  }), [questions]);
   const subjects = useMemo(() => {
     const list = SUBJECTS[currentLevel as keyof typeof SUBJECTS] || SUBJECTS.JHS;
     return [...list].sort((a, b) => a.localeCompare(b));
@@ -89,55 +86,32 @@ export function AppSidebar(): JSX.Element {
         <div className="flex flex-col gap-4">
           <div className="px-2">
             <h2 className="text-lg font-bold tracking-tight">Archive Library</h2>
-            <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-tighter">
-              Academic Portal Selection
-            </p>
+            <p className="text-[10px] text-muted-foreground uppercase font-bold">Academic Selection</p>
           </div>
           <div className="grid grid-cols-1 gap-1.5 p-1.5 bg-muted rounded-lg border">
-            <Link
-              to="/browse/JHS"
-              className={`flex items-center justify-between gap-2 px-3 py-1.5 text-xs font-semibold rounded-md transition-all ${currentLevel === 'JHS' ? 'bg-background shadow-sm text-primary border border-primary/20' : 'text-muted-foreground hover:bg-background/50'}`}
-            >
-              <div className="flex items-center gap-2">
-                <GraduationCap className="size-3.5" /> JHS (BECE)
-              </div>
-              <Badge variant="outline" className="text-[9px] px-1 h-4 border-none bg-muted-foreground/10">{levelCounts.JHS}</Badge>
+            <Link to="/browse/JHS" className={`flex items-center justify-between gap-2 px-3 py-1.5 text-xs font-semibold rounded-md ${currentLevel === 'JHS' ? 'bg-background shadow-sm text-primary' : 'text-muted-foreground'}`}>
+              <div className="flex items-center gap-2"><GraduationCap className="size-3.5" /> JHS (BECE)</div>
+              <Badge variant="outline" className="text-[9px] px-1 h-4 border-none">{levelCounts.JHS}</Badge>
             </Link>
-            <Link
-              to="/browse/SHS"
-              className={`flex items-center justify-between gap-2 px-3 py-1.5 text-xs font-semibold rounded-md transition-all ${currentLevel === 'SHS' ? 'bg-background shadow-sm text-primary border border-primary/20' : 'text-muted-foreground hover:bg-background/50'}`}
-            >
-              <div className="flex items-center gap-2">
-                <Library className="size-3.5" /> SHS (WASSCE)
-              </div>
-              <Badge variant="outline" className="text-[9px] px-1 h-4 border-none bg-muted-foreground/10">{levelCounts.SHS}</Badge>
+            <Link to="/browse/SHS" className={`flex items-center justify-between gap-2 px-3 py-1.5 text-xs font-semibold rounded-md ${currentLevel === 'SHS' ? 'bg-background shadow-sm text-primary' : 'text-muted-foreground'}`}>
+              <div className="flex items-center gap-2"><Library className="size-3.5" /> SHS (WASSCE)</div>
+              <Badge variant="outline" className="text-[9px] px-1 h-4 border-none">{levelCounts.SHS}</Badge>
             </Link>
-            <Link
-              to="/browse/NOVDEC"
-              className={`flex items-center justify-between gap-2 px-3 py-1.5 text-xs font-semibold rounded-md transition-all ${currentLevel === 'NOVDEC' ? 'bg-background shadow-sm text-primary border border-primary/20' : 'text-muted-foreground hover:bg-background/50'}`}
-            >
-              <div className="flex items-center gap-2">
-                <Users className="size-3.5" /> NOV/DEC
-              </div>
-              <Badge variant="outline" className="text-[9px] px-1 h-4 border-none bg-muted-foreground/10">{levelCounts.NOVDEC}</Badge>
+            <Link to="/browse/NOVDEC" className={`flex items-center justify-between gap-2 px-3 py-1.5 text-xs font-semibold rounded-md ${currentLevel === 'NOVDEC' ? 'bg-background shadow-sm text-primary' : 'text-muted-foreground'}`}>
+              <div className="flex items-center gap-2"><Users className="size-3.5" /> NOV/DEC</div>
+              <Badge variant="outline" className="text-[9px] px-1 h-4 border-none">{levelCounts.NOVDEC}</Badge>
             </Link>
           </div>
         </div>
       </SidebarHeader>
-      <SidebarContent className="overflow-y-auto">
+      <SidebarContent>
         <SidebarGroup>
           <SidebarGroupLabel>Library View</SidebarGroupLabel>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton
-                asChild
-                tooltip="Show All"
-                isActive={!activeSubject}
-                className={!activeSubject ? "bg-primary/10 text-primary font-bold" : ""}
-              >
+              <SidebarMenuButton asChild isActive={!activeSubject} className={!activeSubject ? "bg-primary/10 text-primary font-bold" : ""}>
                 <Link to={`/browse/${currentLevel}`}>
-                  <LayoutGrid className="size-4" />
-                  <span>All Records</span>
+                  <LayoutGrid className="size-4" /> <span>All Records</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -150,11 +124,7 @@ export function AppSidebar(): JSX.Element {
               const isActive = activeSubject === sub;
               return (
                 <SidebarMenuItem key={sub}>
-                  <SidebarMenuButton
-                    asChild
-                    isActive={isActive}
-                    className={isActive ? "bg-accent text-accent-foreground font-medium" : ""}
-                  >
+                  <SidebarMenuButton asChild isActive={isActive} className={isActive ? "bg-accent text-accent-foreground font-medium" : ""}>
                     <Link to={`/browse/${currentLevel}?subject=${encodeURIComponent(sub)}`}>
                       {subjectIconMap[sub] || <FileText className="size-4" />}
                       <span>{sub}</span>

@@ -5,7 +5,8 @@ import { Input } from '@/components/ui/input';
 import { Card, CardFooter, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { PAST_QUESTIONS } from '@/data/mockArchive';
+import { useArchiveStore } from '@/store/use-archive-store';
+import { useShallow } from 'zustand/react/shallow';
 import {
   Search, FileText, Calendar, ArrowRight, BookOpen, X,
   Users, GraduationCap, Library, MessageSquarePlus, SortDesc, SortAsc
@@ -18,6 +19,7 @@ export function BrowsePage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [sortOrder, setSortOrder] = useState<'desc' | 'asc'>('desc');
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const questions = useArchiveStore(useShallow(s => s.questions));
   const currentLevel = useMemo(() => {
     if (level === 'SHS') return 'SHS';
     if (level === 'NOVDEC') return 'NOVDEC';
@@ -26,30 +28,22 @@ export function BrowsePage() {
   const activeSubject = searchParams.get('subject');
   const filteredQuestions = useMemo(() => {
     const trimmedQuery = searchQuery.trim().toLowerCase();
-    const results = PAST_QUESTIONS.filter(q => {
+    const results = questions.filter(q => {
       const matchLevel = q.level === currentLevel;
       const matchSubject = !activeSubject || q.subject === activeSubject;
       if (!trimmedQuery) return matchLevel && matchSubject;
       const qTitle = q.title.toLowerCase();
       const qSubject = q.subject.toLowerCase();
       const qYear = q.year.toString();
-      const isRME = (trimmedQuery === 'rme') && (qSubject.includes('religious') || qSubject.includes('rme'));
-      const isICT = (trimmedQuery === 'ict') && (qSubject.includes('information') || qSubject.includes('ict'));
-      const isBECE = (trimmedQuery === 'bece') && (q.level === 'JHS' || q.title.toLowerCase().includes('bece'));
-      const isWASSCE = (trimmedQuery === 'wassce') && (q.level === 'SHS' || q.title.toLowerCase().includes('wassce'));
-      const isP1 = (trimmedQuery === 'p1') && q.title.toLowerCase().includes('p1');
-      const isP2 = (trimmedQuery === 'p2') && q.title.toLowerCase().includes('p2');
-
-      const matchQuery = qTitle.includes(trimmedQuery) ||
-                         qSubject.includes(trimmedQuery) ||
-                         qYear.includes(trimmedQuery) ||
-                         isRME || isICT || isBECE || isWASSCE || isP1 || isP2;
+      const matchQuery = qTitle.includes(trimmedQuery) || 
+                         qSubject.includes(trimmedQuery) || 
+                         qYear.includes(trimmedQuery);
       return matchLevel && matchSubject && matchQuery;
     });
-    return [...results].sort((a, b) =>
+    return [...results].sort((a, b) => 
       sortOrder === 'desc' ? b.year - a.year : a.year - b.year
     );
-  }, [currentLevel, activeSubject, searchQuery, sortOrder]);
+  }, [currentLevel, activeSubject, searchQuery, sortOrder, questions]);
   const handleClearSearch = () => {
     setSearchQuery('');
     searchInputRef.current?.focus();
@@ -82,7 +76,7 @@ export function BrowsePage() {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 ref={searchInputRef}
-                placeholder="Search year, subject, or 'BECE'..."
+                placeholder="Search archive..."
                 className="pl-10 h-11 bg-muted/30 border-primary/10"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -98,7 +92,6 @@ export function BrowsePage() {
               size="icon"
               className="h-11 w-11 shrink-0"
               onClick={() => setSortOrder(prev => prev === 'desc' ? 'asc' : 'desc')}
-              title={sortOrder === 'desc' ? "Newest first" : "Oldest first"}
             >
               {sortOrder === 'desc' ? <SortDesc className="h-5 w-5" /> : <SortAsc className="h-5 w-5" />}
             </Button>
@@ -112,27 +105,21 @@ export function BrowsePage() {
               return (
                 <Card
                   key={q.id}
-                  className={`group cursor-pointer transition-all hover:shadow-lg hover:-translate-y-1 flex flex-col bg-card/50 ${isLatest ? 'border-primary/40 shadow-sm' : 'hover:border-primary/40'}`}
+                  className={`group cursor-pointer transition-all hover:shadow-lg hover:-translate-y-1 flex flex-col bg-card/50 ${isLatest ? 'border-primary/40' : 'hover:border-primary/40'}`}
                   onClick={() => navigate(`/question/${q.id}`)}
                 >
                   <CardHeader className="space-y-3 flex-1 pb-4">
                     <div className="flex justify-between items-start">
-                      <div className={`p-2 rounded-md transition-colors ${isLatest ? 'bg-primary/10' : 'bg-slate-100 group-hover:bg-primary/10'}`}>
+                      <div className={`p-2 rounded-md ${isLatest ? 'bg-primary/10' : 'bg-slate-100 group-hover:bg-primary/10'}`}>
                         <FileText className={`h-4 w-4 ${isLatest ? 'text-primary animate-pulse' : 'text-slate-600 group-hover:text-primary'}`} />
                       </div>
                       <div className="flex gap-2">
-                        {paperType && (
-                          <Badge variant="outline" className="text-[10px] font-bold bg-slate-50 text-slate-700 border-slate-200">
-                            {paperType}
-                          </Badge>
-                        )}
-                        {isLatest && <Badge className="text-[9px] bg-green-600 hover:bg-green-600">NEW</Badge>}
+                        {paperType && <Badge variant="outline" className="text-[10px]">{paperType}</Badge>}
+                        {isLatest && <Badge className="text-[9px] bg-green-600">NEW</Badge>}
                       </div>
                     </div>
                     <div>
-                      <h3 className="text-md font-bold leading-snug group-hover:text-primary line-clamp-2">
-                        {q.title}
-                      </h3>
+                      <h3 className="text-md font-bold leading-snug group-hover:text-primary line-clamp-2">{q.title}</h3>
                       <div className="flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground mt-2 font-medium">
                         <span className="flex items-center gap-1"><BookOpen className="h-3 w-3" />{q.subject}</span>
                         <span className="flex items-center gap-1"><Calendar className="h-3 w-3" />{q.year}</span>
@@ -140,9 +127,8 @@ export function BrowsePage() {
                     </div>
                   </CardHeader>
                   <CardFooter className="pt-0 pb-4">
-                    <Button variant="outline" className="w-full h-9 text-xs font-bold group-hover:bg-primary group-hover:text-primary-foreground group-active:scale-95 transition-transform">
-                      Read Paper
-                      <ArrowRight className="ml-2 h-3.5 w-3.5 group-hover:translate-x-1" />
+                    <Button variant="outline" className="w-full h-9 text-xs font-bold group-hover:bg-primary group-hover:text-primary-foreground">
+                      Read Paper <ArrowRight className="ml-2 h-3.5 w-3.5 group-hover:translate-x-1" />
                     </Button>
                   </CardFooter>
                 </Card>
@@ -154,18 +140,11 @@ export function BrowsePage() {
             <Search className="h-12 w-12 text-muted-foreground/40 mx-auto" />
             <div className="space-y-2">
               <h2 className="text-2xl font-black">Archive Record Not Found</h2>
-              <p className="text-muted-foreground max-w-sm mx-auto">
-                We couldn't find any {currentLevel} papers matching your criteria. Try searching for a specific year or exploring other academic levels.
-              </p>
+              <p className="text-muted-foreground max-w-sm mx-auto">We couldn't find any papers matching your search in the {currentLevel} portal.</p>
             </div>
-            <div className="flex flex-wrap items-center justify-center gap-4">
-              <Button variant="outline" onClick={() => navigate(currentLevel === 'JHS' ? '/browse/SHS' : '/browse/JHS')}>
-                Switch to {currentLevel === 'JHS' ? 'SHS' : 'JHS'}
-              </Button>
-              <Button variant="default" onClick={() => toast.info("Feedback sent!")}>
-                <MessageSquarePlus className="mr-2 h-4 w-4" /> Request Missing Paper
-              </Button>
-            </div>
+            <Button variant="default" onClick={() => toast.info("Feedback sent!")}>
+              <MessageSquarePlus className="mr-2 h-4 w-4" /> Request Missing Paper
+            </Button>
           </div>
         )}
       </div>
