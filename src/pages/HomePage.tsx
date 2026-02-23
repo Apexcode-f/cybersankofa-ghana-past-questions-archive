@@ -10,6 +10,7 @@ import { BookOpen, ChevronRight, Clock, Users, FileText, Trophy, Zap, Library } 
 import { useArchiveStore } from '@/store/use-archive-store';
 import { useShallow } from 'zustand/react/shallow';
 import { LEADERBOARD_DATA } from '@/data/mockLeaderboard';
+import { SEO } from '@/components/SEO';
 import { motion } from 'framer-motion';
 export function HomePage() {
   const navigate = useNavigate();
@@ -28,6 +29,11 @@ export function HomePage() {
   };
   return (
     <AppLayout hideSidebar>
+      <SEO 
+        title="Free BECE & WASSCE Past Questions Archive"
+        description="Access the ultimate digital repository for Ghanaian students. High-fidelity past questions with marking schemes for JHS, SHS, and Private Candidates."
+        keywords="BECE 2024, WASSCE Ghana, NOV/DEC past questions, Ghana education portal, WAEC archives"
+      />
       <section className="text-center py-16 md:py-24 space-y-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <Badge variant="secondary" className="px-3 py-1 text-sm font-bold border-primary/30 bg-primary/10 text-primary animate-pulse">
           Digital Archive Systems Sync Successful

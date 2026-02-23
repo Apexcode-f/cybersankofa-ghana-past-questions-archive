@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Card, CardFooter, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { SEO } from '@/components/SEO';
 import { useArchiveStore } from '@/store/use-archive-store';
 import {
   Search, FileText, Calendar, ArrowRight, BookOpen, X,
@@ -57,6 +58,11 @@ export function BrowsePage() {
   };
   return (
     <AppLayout>
+      <SEO 
+        title={activeSubject ? `${activeSubject} ${currentLevel} Archives` : `${currentLevel} Academic Portal`}
+        description={`Browse the latest ${currentLevel} (2023-2024) past questions and official marking schemes for ${activeSubject || 'all subjects'} in the Ghanaian curriculum.`}
+        keywords={`${currentLevel}, ${activeSubject || 'Past Questions'}, Ghana Education, BECE, WASSCE`}
+      />
       <div className="space-y-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="space-y-3">

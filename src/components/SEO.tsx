@@ -9,20 +9,19 @@ interface SEOProps {
 }
 export function SEO({
   title,
-  description = "Franko Passco is Ghana's premier academic repository. Access the ultimate digital collection of JHS and SHS past questions (passco) with official marking schemes.",
-  keywords = "Franko Passco, passco, BECE, WASSCE, Ghana Past Questions, JHS, SHS, NOV/DEC, exam prep Ghana",
-  ogImage = "https://franko-passco.edu.gh/og-banner.jpg",
+  description = "Access the ultimate digital repository for Ghanaian JHS and SHS past questions with marking schemes.",
+  keywords = "BECE, WASSCE, Ghana Past Questions, JHS, SHS, NOV/DEC, CyberSankofa",
+  ogImage = "https://cybersankofa.edu.gh/og-image.jpg",
   ogType = "website",
   noindex = false,
 }: SEOProps) {
   useEffect(() => {
-    if (typeof document === 'undefined' || typeof window === 'undefined') return;
-    const baseTitle = 'Franko Passco';
-    const isHome = title.toLowerCase() === 'home' || title === 'Franko Passco';
-    const fullTitle = isHome ? `${baseTitle} | Ghana's Academic Archive` : `${title} | ${baseTitle}`;
-    document.title = fullTitle;
-    const finalDescription = description.length > 160 ? description.substring(0, 157) + "..." : description;
-    const updateMetaTag = (attr: string, name: string, content: string) => {
+    // Update Document Title
+    const baseTitle = 'CyberSankofa';
+    document.title = title.includes(baseTitle) ? title : `${title} | ${baseTitle}`;
+    // Helper to update or create meta tags
+    const updateMetaTag = (name: string, content: string, isProperty = false) => {
+      const attr = isProperty ? 'property' : 'name';
       let element = document.querySelector(`meta[${attr}="${name}"]`);
       if (!element) {
         element = document.createElement('meta');
@@ -31,44 +30,45 @@ export function SEO({
       }
       element.setAttribute('content', content);
     };
-    const updateLinkTag = (rel: string, href: string) => {
-      let element = document.querySelector(`link[rel="${rel}"]`);
-      if (!element) {
-        element = document.createElement('link');
-        element.setAttribute('rel', rel);
-        document.head.appendChild(element);
-      }
-      element.setAttribute('href', href);
-    };
-    const isDark = document.documentElement.classList.contains('dark');
-    updateMetaTag('name', 'theme-color', isDark ? '#020617' : '#3b82f6');
-    updateMetaTag('name', 'description', finalDescription);
-    updateMetaTag('name', 'keywords', keywords);
-    updateMetaTag('name', 'robots', noindex ? 'noindex, nofollow' : 'index, follow');
-    updateMetaTag('property', 'og:title', fullTitle);
-    updateMetaTag('property', 'og:description', finalDescription);
-    updateMetaTag('property', 'og:image', ogImage);
-    updateMetaTag('property', 'og:type', ogType);
-    updateMetaTag('property', 'og:url', window.location.href);
-    updateMetaTag('name', 'twitter:title', fullTitle);
-    updateMetaTag('name', 'twitter:description', finalDescription);
-    updateMetaTag('name', 'twitter:image', ogImage);
-    updateLinkTag('canonical', window.location.href.split('?')[0]);
-    const scriptId = 'json-ld-schema-core';
-    let scriptTag = document.getElementById(scriptId) as HTMLScriptElement;
+    // Standard Meta Tags
+    updateMetaTag('description', description);
+    updateMetaTag('keywords', keywords);
+    // Robots
+    if (noindex) {
+      updateMetaTag('robots', 'noindex, nofollow');
+    } else {
+      updateMetaTag('robots', 'index, follow');
+    }
+    // Open Graph
+    updateMetaTag('og:title', title, true);
+    updateMetaTag('og:description', description, true);
+    updateMetaTag('og:image', ogImage, true);
+    updateMetaTag('og:type', ogType, true);
+    updateMetaTag('og:url', window.location.href, true);
+    // Twitter
+    updateMetaTag('twitter:card', 'summary_large_image');
+    updateMetaTag('twitter:title', title);
+    updateMetaTag('twitter:description', description);
+    updateMetaTag('twitter:image', ogImage);
+    // Structured Data (JSON-LD)
+    let scriptTag = document.getElementById('json-ld-schema') as HTMLScriptElement;
     if (!scriptTag) {
       scriptTag = document.createElement('script');
-      scriptTag.id = scriptId;
+      scriptTag.id = 'json-ld-schema';
       scriptTag.type = 'application/ld+json';
       document.head.appendChild(scriptTag);
     }
     const structuredData = {
       "@context": "https://schema.org",
       "@type": "EducationalOrganization",
-      "name": "Franko Passco Archive",
-      "url": "https://franko-passco.edu.gh",
-      "logo": "https://franko-passco.edu.gh/logo.png",
-      "description": "Ghana's premier digital repository for BECE and WASSCE examination papers.",
+      "name": "CyberSankofa Archive",
+      "url": "https://cybersankofa.edu.gh",
+      "logo": "https://cybersankofa.edu.gh/logo.png",
+      "description": "The premier digital archive for Ghanaian JHS (BECE) and SHS (WASSCE) past questions.",
+      "sameAs": [
+        "https://facebook.com/cybersankofa",
+        "https://twitter.com/cybersankofa"
+      ],
       "address": {
         "@type": "PostalAddress",
         "addressLocality": "Accra",
@@ -76,10 +76,6 @@ export function SEO({
       }
     };
     scriptTag.text = JSON.stringify(structuredData);
-    return () => {
-      const tag = document.getElementById(scriptId);
-      if (tag) tag.remove();
-    };
   }, [title, description, keywords, ogImage, ogType, noindex]);
   return null;
 }

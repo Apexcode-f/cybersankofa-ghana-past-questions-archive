@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { SEO } from '@/components/SEO';
 import { useArchiveStore } from '@/store/use-archive-store';
 import { useAuthStore } from '@/store/use-auth-store';
 import { LoginDialog } from '@/components/auth/LoginDialog';
@@ -98,6 +99,11 @@ export function QuestionReaderPage() {
   }
   return (
     <AppLayout hideSidebar>
+      <SEO 
+        title={`${question.year} ${question.subject} ${question.title.includes('P1') ? 'P1' : 'P2'}`}
+        description={`Read and solve the official ${question.year} ${question.level} ${question.subject} examination questions. Access official marking schemes and expert solutions on CyberSankofa.`}
+        ogType="article"
+      />
       <div className="max-w-4xl mx-auto space-y-6 print:m-0">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 print:hidden">
           <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className="w-fit">

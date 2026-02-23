@@ -6,6 +6,7 @@ import { useAuthStore } from '@/store/use-auth-store';
 import { useArchiveStore } from '@/store/use-archive-store';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { SEO } from '@/components/SEO';
 import { motion } from 'framer-motion';
 import {
   BookOpen,
@@ -39,6 +40,11 @@ export function DashboardPage() {
   ];
   return (
     <AppLayout hideSidebar>
+      <SEO 
+        title="Student Dashboard" 
+        description="Manage your saved records, track your academic progress, and access your personal archive on CyberSankofa."
+        noindex={true}
+      />
       <div className="space-y-8">
         <section className="bg-primary/5 rounded-3xl p-8 md:p-12 border border-primary/10 flex flex-col md:flex-row justify-between items-center gap-8">
           <div className="space-y-4 text-center md:text-left">

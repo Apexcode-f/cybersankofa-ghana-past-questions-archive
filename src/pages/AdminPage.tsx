@@ -14,6 +14,7 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { SEO } from '@/components/SEO';
 import { toast } from 'sonner';
 import {
   PlusCircle,
@@ -119,6 +120,11 @@ export function AdminPage() {
   };
   return (
     <AppLayout hideSidebar>
+      <SEO 
+        title="Archive Management | Admin Portal" 
+        description="Internal administration portal for managing CyberSankofa academic records."
+        noindex={true}
+      />
       <div className="space-y-8">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div className="space-y-1">

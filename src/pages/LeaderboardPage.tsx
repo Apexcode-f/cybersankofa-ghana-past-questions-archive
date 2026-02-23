@@ -6,6 +6,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Trophy, Search, Zap, UserX } from 'lucide-react';
+import { SEO } from '@/components/SEO';
 import { LEADERBOARD_DATA } from '@/data/mockLeaderboard';
 import { motion, AnimatePresence } from 'framer-motion';
 export function LeaderboardPage() {
@@ -17,6 +18,10 @@ export function LeaderboardPage() {
   const rest = filteredData.filter(s => s.rank > 3);
   return (
     <AppLayout hideSidebar>
+      <SEO 
+        title="National Academic Rankings | Hall of Fame"
+        description="Celebrate the top performing students in Ghana. See who is leading the national rankings for exam preparation and archive mastery."
+      />
       <div className="space-y-12">
         <div className="text-center space-y-4">
           <Badge className="bg-yellow-500/10 text-yellow-600 hover:bg-yellow-500/10 border-yellow-500/20 px-4 py-1">
