@@ -15,9 +15,11 @@ import { cn } from '@/lib/utils';
 export function HomePage() {
   const navigate = useNavigate();
   const latestReleases = useMemo(() => {
-    // Feature high-fidelity 2024 JHS and SHS papers
-    const jhs24 = PAST_QUESTIONS.filter(q => q.level === 'JHS' && q.year === 2024 && (q.subject.includes('Math') || q.subject.includes('English'))).slice(0, 4);
-    const shs24 = PAST_QUESTIONS.filter(q => q.level === 'SHS' && q.year === 2024 && (q.subject.includes('Math') || q.subject.includes('English'))).slice(0, 4);
+    // Feature official 2024 high-fidelity papers
+    const jhs24 = PAST_QUESTIONS.filter(q => q.level === 'JHS' && q.year === 2024 && 
+      (q.subject.includes('Math') || q.subject.includes('English') || q.subject.includes('Science'))).slice(0, 4);
+    const shs24 = PAST_QUESTIONS.filter(q => q.level === 'SHS' && q.year === 2024 && 
+      (q.subject.includes('Math') || q.subject.includes('English'))).slice(0, 4);
     const others24 = PAST_QUESTIONS.filter(q => q.year === 2024 && !jhs24.includes(q) && !shs24.includes(q)).slice(0, 1);
     return [...jhs24, ...shs24, ...others24].sort((a, b) => b.year - a.year);
   }, []);
@@ -33,7 +35,7 @@ export function HomePage() {
     <AppLayout hideSidebar>
       <section className="text-center py-16 md:py-24 space-y-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <Badge variant="secondary" className="px-3 py-1 text-sm font-bold border-primary/30 bg-primary/10 text-primary animate-pulse">
-          Verified 2024 BECE & WASSCE Content Integrated
+          Official 2024 BECE & WASSCE Archives Integrated
         </Badge>
         <h1 className="text-4xl md:text-7xl font-extrabold tracking-tight text-foreground max-w-5xl mx-auto">
           Academic Excellence Starts with <span className="text-primary">CyberSankofa</span>

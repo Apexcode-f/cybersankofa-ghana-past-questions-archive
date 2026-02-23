@@ -33,14 +33,17 @@ export function BrowsePage() {
       const qTitle = q.title.toLowerCase();
       const qSubject = q.subject.toLowerCase();
       const qYear = q.year.toString();
-      const isRME = (trimmedQuery === 'rme') && qSubject.includes('religious');
-      const isICT = (trimmedQuery === 'ict') && qSubject.includes('information');
-      const isBECE = (trimmedQuery === 'bece') && q.level === 'JHS';
-      const isWASSCE = (trimmedQuery === 'wassce') && q.level === 'SHS';
+      const isRME = (trimmedQuery === 'rme') && (qSubject.includes('religious') || qSubject.includes('rme'));
+      const isICT = (trimmedQuery === 'ict') && (qSubject.includes('information') || qSubject.includes('ict'));
+      const isBECE = (trimmedQuery === 'bece') && (q.level === 'JHS' || q.title.toLowerCase().includes('bece'));
+      const isWASSCE = (trimmedQuery === 'wassce') && (q.level === 'SHS' || q.title.toLowerCase().includes('wassce'));
+      const isP1 = (trimmedQuery === 'p1') && q.title.toLowerCase().includes('p1');
+      const isP2 = (trimmedQuery === 'p2') && q.title.toLowerCase().includes('p2');
+
       const matchQuery = qTitle.includes(trimmedQuery) ||
                          qSubject.includes(trimmedQuery) ||
                          qYear.includes(trimmedQuery) ||
-                         isRME || isICT || isBECE || isWASSCE;
+                         isRME || isICT || isBECE || isWASSCE || isP1 || isP2;
       return matchLevel && matchSubject && matchQuery;
     });
     return [...results].sort((a, b) =>
@@ -109,17 +112,17 @@ export function BrowsePage() {
               return (
                 <Card
                   key={q.id}
-                  className={`group cursor-pointer transition-all hover:shadow-lg hover:-translate-y-1 flex flex-col bg-card/50 ${isLatest ? 'border-primary/30' : 'hover:border-primary/40'}`}
+                  className={`group cursor-pointer transition-all hover:shadow-lg hover:-translate-y-1 flex flex-col bg-card/50 ${isLatest ? 'border-primary/40 shadow-sm' : 'hover:border-primary/40'}`}
                   onClick={() => navigate(`/question/${q.id}`)}
                 >
                   <CardHeader className="space-y-3 flex-1 pb-4">
                     <div className="flex justify-between items-start">
-                      <div className={`p-2 rounded-md transition-colors ${isLatest ? 'bg-primary/10' : 'bg-primary/5 group-hover:bg-primary/10'}`}>
-                        <FileText className={`h-4 w-4 ${isLatest ? 'text-primary animate-pulse' : 'text-primary'}`} />
+                      <div className={`p-2 rounded-md transition-colors ${isLatest ? 'bg-primary/10' : 'bg-slate-100 group-hover:bg-primary/10'}`}>
+                        <FileText className={`h-4 w-4 ${isLatest ? 'text-primary animate-pulse' : 'text-slate-600 group-hover:text-primary'}`} />
                       </div>
                       <div className="flex gap-2">
                         {paperType && (
-                          <Badge variant="outline" className="text-[10px] font-bold bg-primary/10 text-primary border-primary/20">
+                          <Badge variant="outline" className="text-[10px] font-bold bg-slate-50 text-slate-700 border-slate-200">
                             {paperType}
                           </Badge>
                         )}
