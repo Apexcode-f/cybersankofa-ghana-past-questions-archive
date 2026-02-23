@@ -11,6 +11,7 @@ import { PAST_QUESTIONS } from '@/data/mockArchive';
 import { LEADERBOARD_DATA } from '@/data/mockLeaderboard';
 import { USSD_SERVICES, EXTERNAL_PORTALS } from '@/data/ussdData';
 import { motion } from 'framer-motion';
+import { cn } from '@/lib/utils';
 export function HomePage() {
   const navigate = useNavigate();
   const latestReleases = useMemo(() => {
@@ -167,7 +168,6 @@ export function HomePage() {
             })}
           </div>
         </section>
-
         <section id="mobile-services" className="py-12 md:py-16 border-t">
           <div className="flex flex-col md:flex-row justify-between items-end mb-10 gap-4">
             <div className="space-y-2">
@@ -179,7 +179,6 @@ export function HomePage() {
               </p>
             </div>
           </div>
-
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
             {USSD_SERVICES.map((service, idx) => (
               <motion.div
@@ -207,7 +206,6 @@ export function HomePage() {
               </motion.div>
             ))}
           </div>
-
           <div className="bg-primary/5 rounded-2xl p-6 md:p-10 border border-primary/10">
             <h3 className="text-lg font-bold mb-6 flex items-center gap-2">External Education Portals</h3>
             <div className="flex flex-wrap gap-4">

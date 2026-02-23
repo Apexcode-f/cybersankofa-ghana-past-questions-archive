@@ -24,11 +24,10 @@ interface HeaderProps {
   pathname: string;
 }
 const Header = ({ hideSidebar, pathname }: HeaderProps) => {
-  const user = useAuthStore((s) => s.user);
+  const userEmail = useAuthStore((s) => s.user?.email);
+  const userName = useAuthStore((s) => s.user?.name);
   const logout = useAuthStore((s) => s.logout);
   const navigate = useNavigate();
-  const userEmail = user?.email;
-  const userName = user?.name;
   const currentLevel = useMemo(() => {
     if (pathname.includes('/browse/SHS')) return 'SHS';
     if (pathname.includes('/browse/NOVDEC')) return 'NOVDEC';
@@ -137,7 +136,7 @@ const Header = ({ hideSidebar, pathname }: HeaderProps) => {
           ) : (
             <LoginDialog>
               <Button className="flex items-center gap-2 h-9 px-3 sm:px-4" variant="secondary">
-                <ShieldCheck className="h-4 w-4" /> 
+                <ShieldCheck className="h-4 w-4" />
                 <span className="hidden xs:inline">Student Login</span>
                 <span className="xs:hidden">Login</span>
               </Button>

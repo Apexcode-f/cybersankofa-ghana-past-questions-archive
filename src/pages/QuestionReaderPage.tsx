@@ -1,6 +1,5 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { useShallow } from 'zustand/react/shallow';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -34,13 +33,11 @@ export function QuestionReaderPage() {
   const navigate = useNavigate();
   const readerRef = useRef<HTMLDivElement>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const user = useAuthStore((s) => s.user);
-  const isAuthenticated = !!user;
-  const savedQuestions = useAuthStore(useShallow((s) => s.savedQuestions));
+  const userEmail = useAuthStore((s) => s.user?.email);
+  const isAuthenticated = !!userEmail;
+  const isSaved = useAuthStore((s) => s.savedQuestions.includes(id || ""));
   const toggleSave = useAuthStore((s) => s.toggleSaveQuestion);
   const question = PAST_QUESTIONS.find(q => q.id === id);
-  const isSaved = question ? savedQuestions.includes(question.id) : false;
   useEffect(() => {
     const handleFullscreenChange = () => {
       setIsFullscreen(!!document.fullscreenElement);
