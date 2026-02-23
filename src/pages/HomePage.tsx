@@ -9,6 +9,8 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { BookOpen, ChevronRight, Clock, Users, FileText, Trophy, Zap, Library } from 'lucide-react';
 import { PAST_QUESTIONS } from '@/data/mockArchive';
 import { LEADERBOARD_DATA } from '@/data/mockLeaderboard';
+import { USSD_SERVICES, EXTERNAL_PORTALS } from '@/data/ussdData';
+import { motion } from 'framer-motion';
 export function HomePage() {
   const navigate = useNavigate();
   const latestReleases = useMemo(() => {
@@ -163,6 +165,60 @@ export function HomePage() {
                 </div>
               );
             })}
+          </div>
+        </section>
+
+        <section id="mobile-services" className="py-12 md:py-16 border-t">
+          <div className="flex flex-col md:flex-row justify-between items-end mb-10 gap-4">
+            <div className="space-y-2">
+              <h2 className="text-3xl font-bold tracking-tight flex items-center gap-3">
+                <Zap className="h-8 w-8 text-primary fill-primary/20" /> Mobile Result Services
+              </h2>
+              <p className="text-muted-foreground max-w-2xl">
+                Quickly check your BECE/WASSCE results or purchase exam vouchers using official USSD codes and trusted partner portals.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+            {USSD_SERVICES.map((service, idx) => (
+              <motion.div
+                key={service.id}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ delay: idx * 0.1 }}
+                viewport={{ once: true }}
+              >
+                <Card className="h-full hover:shadow-lg transition-all border-muted">
+                  <CardHeader>
+                    <div className={cn("w-fit px-3 py-1 rounded-full text-[10px] font-black uppercase mb-3 border", service.color)}>
+                      {service.carrier} Network
+                    </div>
+                    <CardTitle className="text-xl">{service.serviceName}</CardTitle>
+                    <CardDescription className="min-h-[40px]">{service.description}</CardDescription>
+                  </CardHeader>
+                  <CardFooter>
+                    <div className="w-full bg-muted/50 rounded-lg p-3 flex items-center justify-between border border-dashed">
+                      <span className="text-xs font-bold text-muted-foreground uppercase">USSD Code</span>
+                      <code className="text-lg font-black tracking-widest text-primary font-mono">{service.code}</code>
+                    </div>
+                  </CardFooter>
+                </Card>
+              </motion.div>
+            ))}
+          </div>
+
+          <div className="bg-primary/5 rounded-2xl p-6 md:p-10 border border-primary/10">
+            <h3 className="text-lg font-bold mb-6 flex items-center gap-2">External Education Portals</h3>
+            <div className="flex flex-wrap gap-4">
+              {EXTERNAL_PORTALS.map((portal) => (
+                <Button key={portal.id} variant="outline" className="bg-background hover:bg-primary hover:text-primary-foreground group" asChild>
+                  <a href={portal.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2">
+                    {portal.name} <ChevronRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
+                  </a>
+                </Button>
+              ))}
+            </div>
           </div>
         </section>
       </div>

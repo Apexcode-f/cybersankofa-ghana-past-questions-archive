@@ -27,7 +27,7 @@ export const USSD_SERVICES: USSDService[] = [
     carrier: 'Telecel',
     serviceName: 'Exam Voucher Portal',
     code: '*889#',
-    description: 'Official Telecel portal for WAEC vouchers and academic services.',
+    description: 'Official Telecel (formerly Vodafone) portal for WAEC vouchers and academic services.',
     color: 'bg-[#E60000] text-white border-[#CC0000]',
   },
   {
@@ -41,31 +41,24 @@ export const USSD_SERVICES: USSDService[] = [
 ];
 export const EXTERNAL_PORTALS: ExternalPortal[] = [
   {
-    id: 'ges-official',
-    name: 'Ghana Education Service',
-    url: 'https://ges.gov.gh',
-    description: 'Official portal for educational updates, curriculum resources, and teacher postings.',
-    type: 'learning',
-  },
-  {
-    id: 'mybece',
-    name: 'MyBECE Portal',
-    url: 'https://mybece.com',
-    description: 'Free comprehensive resource for BECE candidates including placement tips.',
+    id: 'kuulchat',
+    name: 'Kuulchat',
+    url: 'https://kuulchat.com',
+    description: 'Social learning platform for Ghanaian students with past questions and discussions.',
     type: 'learning',
   },
   {
     id: 'kuulpay',
     name: 'Kuulpay',
     url: 'https://kuulpay.com',
-    description: 'Secure instant purchase of BECE, WASSCE, and School Placement vouchers.',
+    description: 'Instant purchase of BECE, WASSCE, and School Placement vouchers.',
     type: 'payment',
   },
   {
     id: 'waec-direct',
-    name: 'WAEC Direct Ghana',
+    name: 'WAEC Direct',
     url: 'https://ghana.waecdirect.org',
-    description: 'The official national examination body result checking portal.',
+    description: 'The official WAEC Ghana result checking portal.',
     type: 'results',
   },
 ];

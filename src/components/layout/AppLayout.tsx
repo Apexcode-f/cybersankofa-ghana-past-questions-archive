@@ -163,6 +163,15 @@ const Footer = () => {
             </p>
           </div>
           <div className="space-y-4">
+            <h4 className="font-semibold text-sm uppercase tracking-wider text-foreground">Student Utilities</h4>
+            <ul className="space-y-2 text-sm text-muted-foreground">
+              <li><Link to="/#mobile-services" className="hover:text-primary transition-colors">USSD Result Codes</Link></li>
+              <li><a href="https://kuulpay.com" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">Buy Exam Vouchers</a></li>
+              <li><a href="https://ghana.waecdirect.org" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">WAEC Direct Portal</a></li>
+              <li><a href="https://kuulchat.com" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">Student Community</a></li>
+            </ul>
+          </div>
+          <div className="space-y-4">
             <h4 className="font-semibold text-sm uppercase tracking-wider text-foreground">Resources</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li><Link to="/browse/JHS" className="hover:text-primary transition-colors">JHS Archives</Link></li>
