@@ -36,30 +36,27 @@ export function BrowsePage() {
       const qTitle = q.title.toLowerCase();
       const qSubject = q.subject.toLowerCase();
       const qYear = q.year.toString();
-      const matchQuery = qTitle.includes(trimmedQuery) ||
-                         qSubject.includes(trimmedQuery) ||
-                         qYear.includes(trimmedQuery);
-      return matchLevel && matchSubject && matchQuery;
+      return matchLevel && matchSubject && (
+        qTitle.includes(trimmedQuery) ||
+        qSubject.includes(trimmedQuery) ||
+        qYear.includes(trimmedQuery)
+      );
     });
-    return [...results].sort((a, b) =>
+    return [...results].sort((a, b) => 
       sortOrder === 'desc' ? b.year - a.year : a.year - b.year
     );
   }, [currentLevel, activeSubject, searchQuery, sortOrder, questions]);
-  const handleClearSearch = () => {
-    setSearchQuery('');
-    searchInputRef.current?.focus();
-  };
   const getPaperTypeTag = (title: string) => {
-    if (title.includes('P1') || title.includes('Paper 1')) return 'P1';
-    if (title.includes('P2') || title.includes('Paper 2')) return 'P2';
+    if (title.includes('P1')) return { label: 'P1', color: 'bg-blue-100 text-blue-700' };
+    if (title.includes('P2')) return { label: 'P2', color: 'bg-green-100 text-green-700' };
+    if (title.includes('P3')) return { label: 'P3', color: 'bg-indigo-100 text-indigo-700' };
     return null;
   };
   return (
     <AppLayout>
-      <SEO
+      <SEO 
         title={activeSubject ? `${activeSubject} ${currentLevel} Archives` : `${currentLevel} Academic Portal`}
-        description={`Browse the latest ${currentLevel} (2023-2024) past questions and official marking schemes for ${activeSubject || 'all subjects'} in the Ghanaian curriculum.`}
-        keywords={`${currentLevel}, ${activeSubject || 'Past Questions'}, Ghana Education, BECE, WASSCE`}
+        description={`Explore the full 2015-2024 academic archive for ${currentLevel}.`}
       />
       <div className="space-y-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
@@ -69,12 +66,12 @@ export function BrowsePage() {
                 {currentLevel === 'SHS' ? <Library className="h-4 w-4" /> : currentLevel === 'NOVDEC' ? <Users className="h-4 w-4" /> : <GraduationCap className="h-4 w-4" />}
                 {currentLevel === 'JHS' ? 'BECE' : currentLevel === 'SHS' ? 'WASSCE' : 'Private'} Portal
               </Badge>
-              <Badge variant="secondary" className="rounded-sm px-1.5 text-[10px] font-medium bg-muted text-muted-foreground">
-                {filteredQuestions.length} Records Found
+              <Badge variant="secondary" className="rounded-sm px-1.5 text-[10px] font-medium">
+                {filteredQuestions.length} Records
               </Badge>
             </div>
-            <h1 className="text-3xl font-black tracking-tight">
-              {activeSubject ? activeSubject : (currentLevel === 'NOVDEC' ? 'Private Candidate (NOV/DEC)' : currentLevel === 'SHS' ? 'Senior High School' : 'Junior High School')}
+            <h1 className="text-3xl font-black tracking-tight truncate max-w-2xl">
+              {activeSubject || (currentLevel === 'NOVDEC' ? 'Private Candidate' : currentLevel === 'SHS' ? 'Senior High School' : 'Junior High School')}
             </h1>
           </div>
           <div className="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
@@ -82,21 +79,21 @@ export function BrowsePage() {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 ref={searchInputRef}
-                placeholder="Search archive..."
-                className="pl-10 h-11 bg-muted/30 border-primary/10"
+                placeholder="Search subjects or years..."
+                className="pl-10 h-11 bg-muted/30"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
               {searchQuery && (
-                <Button variant="ghost" size="icon" className="absolute right-1 top-1/2 -translate-y-1/2" onClick={handleClearSearch}>
-                  <X className="h-4 w-4 text-muted-foreground" />
+                <Button variant="ghost" size="icon" className="absolute right-1 top-1/2 -translate-y-1/2" onClick={() => setSearchQuery('')}>
+                  <X className="h-4 w-4" />
                 </Button>
               )}
             </div>
-            <Button
-              variant="outline"
-              size="icon"
-              className="h-11 w-11 shrink-0"
+            <Button 
+              variant="outline" 
+              size="icon" 
+              className="h-11 w-11 shrink-0" 
               onClick={() => setSortOrder(prev => prev === 'desc' ? 'asc' : 'desc')}
             >
               {sortOrder === 'desc' ? <SortDesc className="h-5 w-5" /> : <SortAsc className="h-5 w-5" />}
@@ -106,35 +103,35 @@ export function BrowsePage() {
         {filteredQuestions.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {filteredQuestions.map((q) => {
-              const paperType = getPaperTypeTag(q.title);
-              const isLatest = q.year === 2024;
+              const pType = getPaperTypeTag(q.title);
+              const isLatest = q.year >= 2023;
               return (
-                <Card
-                  key={q.id}
-                  className={`group cursor-pointer transition-all hover:shadow-lg hover:-translate-y-1 flex flex-col bg-card/50 ${isLatest ? 'border-primary/40' : 'hover:border-primary/40'}`}
+                <Card 
+                  key={q.id} 
+                  className="group cursor-pointer transition-all hover:shadow-lg hover:-translate-y-1 bg-card/50 flex flex-col"
                   onClick={() => navigate(`/question/${q.id}`)}
                 >
                   <CardHeader className="space-y-3 flex-1 pb-4">
                     <div className="flex justify-between items-start">
-                      <div className={`p-2 rounded-md ${isLatest ? 'bg-primary/10' : 'bg-slate-100 group-hover:bg-primary/10'}`}>
-                        <FileText className={`h-4 w-4 ${isLatest ? 'text-primary animate-pulse' : 'text-slate-600 group-hover:text-primary'}`} />
+                      <div className={`p-2 rounded-md ${isLatest ? 'bg-primary/10' : 'bg-muted'}`}>
+                        <FileText className={`h-4 w-4 ${isLatest ? 'text-primary' : 'text-muted-foreground'}`} />
                       </div>
                       <div className="flex gap-2">
-                        {paperType && <Badge variant="outline" className="text-[10px]">{paperType}</Badge>}
-                        {isLatest && <Badge className="text-[9px] bg-green-600">NEW</Badge>}
+                        {pType && <Badge variant="secondary" className={`${pType.color} border-none text-[10px]`}>{pType.label}</Badge>}
+                        {isLatest && <Badge className="text-[9px] bg-amber-600">LATEST</Badge>}
                       </div>
                     </div>
                     <div>
-                      <h3 className="text-md font-bold leading-snug group-hover:text-primary line-clamp-2">{q.title}</h3>
-                      <div className="flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground mt-2 font-medium">
-                        <span className="flex items-center gap-1"><BookOpen className="h-3 w-3" />{q.subject}</span>
-                        <span className="flex items-center gap-1"><Calendar className="h-3 w-3" />{q.year}</span>
+                      <h3 className="text-md font-bold leading-tight line-clamp-2 group-hover:text-primary transition-colors">{q.title}</h3>
+                      <div className="flex flex-wrap items-center gap-2 text-[10px] text-muted-foreground mt-2">
+                        <Badge variant="outline" className="font-normal border-muted-foreground/20">{q.subject}</Badge>
+                        <span className="flex items-center gap-1 font-bold"><Calendar className="h-3 w-3" />{q.year}</span>
                       </div>
                     </div>
                   </CardHeader>
                   <CardFooter className="pt-0 pb-4">
                     <Button variant="outline" className="w-full h-9 text-xs font-bold group-hover:bg-primary group-hover:text-primary-foreground">
-                      Read Paper <ArrowRight className="ml-2 h-3.5 w-3.5 group-hover:translate-x-1" />
+                      Access Paper <ArrowRight className="ml-2 h-3.5 w-3.5" />
                     </Button>
                   </CardFooter>
                 </Card>
@@ -142,14 +139,12 @@ export function BrowsePage() {
             })}
           </div>
         ) : (
-          <div className="py-24 text-center space-y-6 border-2 border-dashed rounded-3xl bg-muted/10 border-muted-foreground/20">
-            <Search className="h-12 w-12 text-muted-foreground/40 mx-auto" />
-            <div className="space-y-2">
-              <h2 className="text-2xl font-black">Archive Record Not Found</h2>
-              <p className="text-muted-foreground max-w-sm mx-auto">We couldn't find any papers matching your search in the {currentLevel} portal.</p>
-            </div>
-            <Button variant="default" onClick={() => toast.info("Feedback sent!")}>
-              <MessageSquarePlus className="mr-2 h-4 w-4" /> Request Missing Paper
+          <div className="py-24 text-center space-y-4 border-2 border-dashed rounded-3xl bg-muted/10">
+            <Search className="h-12 w-12 text-muted-foreground/30 mx-auto" />
+            <h2 className="text-xl font-bold">No Records Found</h2>
+            <p className="text-muted-foreground">Try adjusting your search or category filter.</p>
+            <Button variant="default" onClick={() => toast.info("Request noted!")}>
+              <MessageSquarePlus className="mr-2 h-4 w-4" /> Request Missing Subject
             </Button>
           </div>
         )}

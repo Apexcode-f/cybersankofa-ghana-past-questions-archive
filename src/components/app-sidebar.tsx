@@ -23,7 +23,10 @@ import {
   Palette,
   UtensilsCrossed,
   Cross,
-  FileText
+  FileText,
+  MessageCircle,
+  PenTool,
+  BookMarked
 } from "lucide-react";
 import {
   Sidebar,
@@ -53,12 +56,16 @@ const subjectIconMap: Record<string, React.ReactNode> = {
   "History": <History className="size-4" />,
   "Government": <Landmark className="size-4" />,
   "Religious & Moral Education": <ScrollText className="size-4" />,
+  "Literature-in-English": <BookMarked className="size-4" />,
   "Christian Religious Studies": <Cross className="size-4" />,
   "Economics": <TrendingUp className="size-4" />,
   "Business Management": <Briefcase className="size-4" />,
+  "Principles of Costing": <Calculator className="size-4" />,
   "Financial Accounting": <Wallet className="size-4" />,
   "ICT": <Cpu className="size-4" />,
-  "Home Economics": <UtensilsCrossed className="size-4" />,
+  "Elective ICT": <Cpu className="size-4" />,
+  "French": <MessageCircle className="size-4" />,
+  "Twi": <PenTool className="size-4" />,
   "Visual Arts": <Palette className="size-4" />,
 };
 export function AppSidebar(): JSX.Element {
@@ -127,7 +134,7 @@ export function AppSidebar(): JSX.Element {
                   <SidebarMenuButton asChild isActive={isActive} className={isActive ? "bg-accent text-accent-foreground font-medium" : ""}>
                     <Link to={`/browse/${currentLevel}?subject=${encodeURIComponent(sub)}`}>
                       {subjectIconMap[sub] || <FileText className="size-4" />}
-                      <span>{sub}</span>
+                      <span className="truncate">{sub}</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
