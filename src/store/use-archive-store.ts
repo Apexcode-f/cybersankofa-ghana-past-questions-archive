@@ -6,6 +6,7 @@ interface ArchiveState {
   addQuestion: (question: Question) => void;
   updateQuestion: (id: string, updates: Partial<Question>) => void;
   deleteQuestion: (id: string) => void;
+  resetArchive: () => void;
 }
 export const useArchiveStore = create<ArchiveState>()(
   persist(
@@ -24,6 +25,10 @@ export const useArchiveStore = create<ArchiveState>()(
       deleteQuestion: (id) =>
         set((state) => ({
           questions: state.questions.filter((q) => q.id !== id),
+        })),
+      resetArchive: () =>
+        set(() => ({
+          questions: PAST_QUESTIONS,
         })),
     }),
     {

@@ -14,7 +14,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { SEO } from '@/components/SEO';
 import { toast } from 'sonner';
 import {
@@ -26,9 +26,11 @@ import {
   CheckCircle2,
   Pencil,
   Trash2,
-  Key
+  Key,
+  RefreshCw,
+  AlertTriangle
 } from 'lucide-react';
-import { Question } from '@/data/mockArchive';
+import { Question, SUBJECTS } from '@/data/mockArchive';
 import { MOCK_ADMIN_USERS, USER_KPI_STATS } from '@/data/mockUsers';
 type AcademicLevel = 'JHS' | 'SHS' | 'NOVDEC';
 export function AdminPage() {
@@ -38,6 +40,7 @@ export function AdminPage() {
   const addQuestion = useArchiveStore(s => s.addQuestion);
   const updateQuestion = useArchiveStore(s => s.updateQuestion);
   const deleteQuestion = useArchiveStore(s => s.deleteQuestion);
+  const resetArchive = useArchiveStore(s => s.resetArchive);
   const [archiveSearch, setArchiveSearch] = useState('');
   const [userSearch, setUserSearch] = useState('');
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
@@ -52,6 +55,9 @@ export function AdminPage() {
     content: '',
     answers: ''
   });
+  const availableSubjects = useMemo(() => {
+    return SUBJECTS[formData.level] || [];
+  }, [formData.level]);
   const filteredArchive = useMemo(() => {
     return questions.filter(q =>
       q.title.toLowerCase().includes(archiveSearch.toLowerCase()) ||
@@ -87,6 +93,9 @@ export function AdminPage() {
     toast.success('Question Archived');
     setFormData({ level: 'SHS', subject: '', year: new Date().getFullYear(), title: '', content: '', answers: '' });
   };
+  const handleLevelChange = (v: AcademicLevel) => {
+    setFormData(p => ({ ...p, level: v, subject: '' }));
+  };
   const handleEditClick = (q: Question) => {
     setEditFormData(q);
     setIsEditDialogOpen(true);
@@ -107,6 +116,10 @@ export function AdminPage() {
       toast.success('Question Deleted');
     }
   };
+  const handleRestoreDefaults = () => {
+    resetArchive();
+    toast.success('Archive Restored', { description: 'All records have been reset to high-fidelity defaults.' });
+  };
   return (
     <AppLayout hideSidebar>
       <SEO
@@ -122,7 +135,30 @@ export function AdminPage() {
             </h1>
             <p className="text-muted-foreground">Manage global academic archives and marking schemes.</p>
           </div>
-          <Badge variant="outline" className="px-4 py-1 text-sm bg-primary/5">System Status: Operational</Badge>
+          <div className="flex items-center gap-3">
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button variant="outline" size="sm" className="text-amber-600 border-amber-200 bg-amber-50/50 hover:bg-amber-50">
+                  <RefreshCw className="h-4 w-4 mr-2" /> Restore Defaults
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle className="flex items-center gap-2">
+                    <AlertTriangle className="h-5 w-5 text-amber-500" /> Confirm Restoration
+                  </AlertDialogTitle>
+                  <AlertDialogDescription>
+                    This will wipe all custom changes and restore the 2015-2024 high-fidelity dataset. This action cannot be undone.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction onClick={handleRestoreDefaults} className="bg-amber-600 hover:bg-amber-700">Restore Now</AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+            <Badge variant="outline" className="px-4 py-1 text-sm bg-primary/5">System Status: Operational</Badge>
+          </div>
         </div>
         <Tabs defaultValue="directory" className="w-full">
           <TabsList className="grid w-full md:w-[600px] grid-cols-3 mb-8">
@@ -193,7 +229,7 @@ export function AdminPage() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-2">
                       <Label>Academic Level</Label>
-                      <Select value={formData.level} onValueChange={(v: AcademicLevel) => setFormData(p => ({...p, level: v}))}>
+                      <Select value={formData.level} onValueChange={handleLevelChange}>
                         <SelectTrigger><SelectValue /></SelectTrigger>
                         <SelectContent>
                           <SelectItem value="JHS">Junior High (BECE)</SelectItem>
@@ -202,13 +238,23 @@ export function AdminPage() {
                         </SelectContent>
                       </Select>
                     </div>
-                    <div className="space-y-2"><Label>Subject</Label><Input value={formData.subject} onChange={(e) => setFormData(p => ({...p, subject: e.target.value}))} /></div>
+                    <div className="space-y-2">
+                      <Label>Subject</Label>
+                      <Select value={formData.subject} onValueChange={(v) => setFormData(p => ({...p, subject: v}))}>
+                        <SelectTrigger><SelectValue placeholder="Select a subject" /></SelectTrigger>
+                        <SelectContent>
+                          {availableSubjects.map((sub) => (
+                            <SelectItem key={sub} value={sub}>{sub}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
                     <div className="space-y-2"><Label>Year</Label><Input type="number" value={formData.year} onChange={(e) => setFormData(p => ({...p, year: parseInt(e.target.value)}))} /></div>
-                    <div className="space-y-2"><Label>Title</Label><Input value={formData.title} onChange={(e) => setFormData(p => ({...p, title: e.target.value}))} /></div>
+                    <div className="space-y-2"><Label>Title</Label><Input placeholder="e.g. 2024 WASSCE Biology P1" value={formData.title} onChange={(e) => setFormData(p => ({...p, title: e.target.value}))} /></div>
                   </div>
                   <div className="space-y-2">
                     <Label>Examination Text</Label>
-                    <Textarea className="min-h-[200px]" value={formData.content} onChange={(e) => setFormData(p => ({...p, content: e.target.value}))} />
+                    <Textarea className="min-h-[200px]" placeholder="Enter questions here..." value={formData.content} onChange={(e) => setFormData(p => ({...p, content: e.target.value}))} />
                   </div>
                   <div className="space-y-2">
                     <Label className="flex items-center gap-2"><Key className="h-4 w-4" /> Marking Scheme / Answers</Label>
@@ -296,7 +342,17 @@ export function AdminPage() {
             {editFormData && (
               <div className="space-y-4 py-4">
                 <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2"><Label>Subject</Label><Input value={editFormData.subject} onChange={(e) => setEditFormData({...editFormData, subject: e.target.value})} /></div>
+                  <div className="space-y-2">
+                    <Label>Subject</Label>
+                    <Select value={editFormData.subject} onValueChange={(v) => setEditFormData({...editFormData, subject: v})}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        {(SUBJECTS[editFormData.level] || []).map((sub) => (
+                          <SelectItem key={sub} value={sub}>{sub}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
                   <div className="space-y-2"><Label>Year</Label><Input type="number" value={editFormData.year} onChange={(e) => setEditFormData({...editFormData, year: parseInt(e.target.value)})} /></div>
                 </div>
                 <div className="space-y-2"><Label>Title</Label><Input value={editFormData.title} onChange={(e) => setEditFormData({...editFormData, title: e.target.value})} /></div>

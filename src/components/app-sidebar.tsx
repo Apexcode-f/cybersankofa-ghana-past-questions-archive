@@ -21,8 +21,6 @@ import {
   Users,
   GraduationCap,
   Palette,
-  UtensilsCrossed,
-  Cross,
   FileText,
   MessageCircle,
   PenTool,
@@ -57,7 +55,7 @@ const subjectIconMap: Record<string, React.ReactNode> = {
   "Government": <Landmark className="size-4" />,
   "Religious & Moral Education": <ScrollText className="size-4" />,
   "Literature-in-English": <BookMarked className="size-4" />,
-  "Christian Religious Studies": <Cross className="size-4" />,
+  "Christian Religious Studies": <ScrollText className="size-4" />,
   "Economics": <TrendingUp className="size-4" />,
   "Business Management": <Briefcase className="size-4" />,
   "Principles of Costing": <Calculator className="size-4" />,
@@ -67,6 +65,8 @@ const subjectIconMap: Record<string, React.ReactNode> = {
   "French": <MessageCircle className="size-4" />,
   "Twi": <PenTool className="size-4" />,
   "Visual Arts": <Palette className="size-4" />,
+  "Creative Arts & Design": <Palette className="size-4" />,
+  "Career Technology": <Briefcase className="size-4" />,
 };
 export function AppSidebar(): JSX.Element {
   const { level } = useParams();
@@ -96,16 +96,16 @@ export function AppSidebar(): JSX.Element {
             <p className="text-[10px] text-muted-foreground uppercase font-bold">Academic Selection</p>
           </div>
           <div className="grid grid-cols-1 gap-1.5 p-1.5 bg-muted rounded-lg border">
-            <Link to="/browse/JHS" className={`flex items-center justify-between gap-2 px-3 py-1.5 text-xs font-semibold rounded-md ${currentLevel === 'JHS' ? 'bg-background shadow-sm text-primary' : 'text-muted-foreground'}`}>
+            <Link to="/browse/JHS" className={`flex items-center justify-between gap-2 px-3 py-1.5 text-xs font-semibold rounded-md ${currentLevel === 'JHS' ? 'bg-background shadow-sm text-primary border border-primary/10' : 'text-muted-foreground'}`}>
               <div className="flex items-center gap-2"><GraduationCap className="size-3.5" /> JHS (BECE)</div>
               <Badge variant="outline" className="text-[9px] px-1 h-4 border-none">{levelCounts.JHS}</Badge>
             </Link>
-            <Link to="/browse/SHS" className={`flex items-center justify-between gap-2 px-3 py-1.5 text-xs font-semibold rounded-md ${currentLevel === 'SHS' ? 'bg-background shadow-sm text-primary' : 'text-muted-foreground'}`}>
+            <Link to="/browse/SHS" className={`flex items-center justify-between gap-2 px-3 py-1.5 text-xs font-semibold rounded-md ${currentLevel === 'SHS' ? 'bg-background shadow-sm text-primary border border-primary/10' : 'text-muted-foreground'}`}>
               <div className="flex items-center gap-2"><Library className="size-3.5" /> SHS (WASSCE)</div>
               <Badge variant="outline" className="text-[9px] px-1 h-4 border-none">{levelCounts.SHS}</Badge>
             </Link>
-            <Link to="/browse/NOVDEC" className={`flex items-center justify-between gap-2 px-3 py-1.5 text-xs font-semibold rounded-md ${currentLevel === 'NOVDEC' ? 'bg-background shadow-sm text-primary' : 'text-muted-foreground'}`}>
-              <div className="flex items-center gap-2"><Users className="size-3.5" /> NOV/DEC</div>
+            <Link to="/browse/NOVDEC" className={`flex items-center justify-between gap-2 px-3 py-1.5 text-xs font-semibold rounded-md ${currentLevel === 'NOVDEC' ? 'bg-background shadow-sm text-primary border border-primary/10' : 'text-muted-foreground'}`}>
+              <div className="flex items-center gap-2"><Users className="size-3.5" /> Private (NOV/DEC)</div>
               <Badge variant="outline" className="text-[9px] px-1 h-4 border-none">{levelCounts.NOVDEC}</Badge>
             </Link>
           </div>

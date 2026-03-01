@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { useParams, useSearchParams, useNavigate } from 'react-router-dom';
 import { useShallow } from 'zustand/react/shallow';
 import { AppLayout } from '@/components/layout/AppLayout';
@@ -10,12 +10,13 @@ import { SEO } from '@/components/SEO';
 import { useArchiveStore } from '@/store/use-archive-store';
 import {
   Search, FileText, Calendar, ArrowRight, BookOpen, X,
-  Users, GraduationCap, Library, MessageSquarePlus, SortDesc, SortAsc
+  Users, GraduationCap, Library, MessageSquarePlus, SortDesc, SortAsc,
+  FilterX
 } from 'lucide-react';
 import { toast } from 'sonner';
 export function BrowsePage() {
   const { level } = useParams();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const searchInputRef = useRef<HTMLInputElement>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -27,6 +28,10 @@ export function BrowsePage() {
     return 'JHS';
   }, [level]);
   const activeSubject = searchParams.get('subject');
+  useEffect(() => {
+    // Auto-focus search on load
+    searchInputRef.current?.focus();
+  }, [level]);
   const filteredQuestions = useMemo(() => {
     const trimmedQuery = searchQuery.trim().toLowerCase();
     const results = questions.filter(q => {
@@ -42,7 +47,7 @@ export function BrowsePage() {
         qYear.includes(trimmedQuery)
       );
     });
-    return [...results].sort((a, b) => 
+    return [...results].sort((a, b) =>
       sortOrder === 'desc' ? b.year - a.year : a.year - b.year
     );
   }, [currentLevel, activeSubject, searchQuery, sortOrder, questions]);
@@ -52,10 +57,15 @@ export function BrowsePage() {
     if (title.includes('P3')) return { label: 'P3', color: 'bg-indigo-100 text-indigo-700' };
     return null;
   };
+  const handleClearFilters = () => {
+    setSearchQuery('');
+    setSearchParams({});
+  };
+  const levelFullName = currentLevel === 'NOVDEC' ? 'Private Candidate' : currentLevel === 'SHS' ? 'Senior High School' : 'Junior High School';
   return (
     <AppLayout>
-      <SEO 
-        title={activeSubject ? `${activeSubject} ${currentLevel} Archives` : `${currentLevel} Academic Portal`}
+      <SEO
+        title={activeSubject ? `${activeSubject} ${currentLevel} Archives` : `All ${currentLevel} Records`}
         description={`Explore the full 2015-2024 academic archive for ${currentLevel}.`}
       />
       <div className="space-y-8">
@@ -71,10 +81,15 @@ export function BrowsePage() {
               </Badge>
             </div>
             <h1 className="text-3xl font-black tracking-tight truncate max-w-2xl">
-              {activeSubject || (currentLevel === 'NOVDEC' ? 'Private Candidate' : currentLevel === 'SHS' ? 'Senior High School' : 'Junior High School')}
+              {activeSubject || `All ${levelFullName} Records`}
             </h1>
           </div>
           <div className="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
+            {(searchQuery || activeSubject) && (
+              <Button variant="ghost" size="sm" onClick={handleClearFilters} className="text-muted-foreground hover:text-primary whitespace-nowrap">
+                <FilterX className="mr-2 h-4 w-4" /> Clear All
+              </Button>
+            )}
             <div className="relative w-full md:w-80">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
@@ -85,15 +100,15 @@ export function BrowsePage() {
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
               {searchQuery && (
-                <Button variant="ghost" size="icon" className="absolute right-1 top-1/2 -translate-y-1/2" onClick={() => setSearchQuery('')}>
+                <Button variant="ghost" size="icon" className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7" onClick={() => setSearchQuery('')}>
                   <X className="h-4 w-4" />
                 </Button>
               )}
             </div>
-            <Button 
-              variant="outline" 
-              size="icon" 
-              className="h-11 w-11 shrink-0" 
+            <Button
+              variant="outline"
+              size="icon"
+              className="h-11 w-11 shrink-0"
               onClick={() => setSortOrder(prev => prev === 'desc' ? 'asc' : 'desc')}
             >
               {sortOrder === 'desc' ? <SortDesc className="h-5 w-5" /> : <SortAsc className="h-5 w-5" />}
@@ -106,8 +121,8 @@ export function BrowsePage() {
               const pType = getPaperTypeTag(q.title);
               const isLatest = q.year >= 2023;
               return (
-                <Card 
-                  key={q.id} 
+                <Card
+                  key={q.id}
                   className="group cursor-pointer transition-all hover:shadow-lg hover:-translate-y-1 bg-card/50 flex flex-col"
                   onClick={() => navigate(`/question/${q.id}`)}
                 >
@@ -141,11 +156,20 @@ export function BrowsePage() {
         ) : (
           <div className="py-24 text-center space-y-4 border-2 border-dashed rounded-3xl bg-muted/10">
             <Search className="h-12 w-12 text-muted-foreground/30 mx-auto" />
-            <h2 className="text-xl font-bold">No Records Found</h2>
-            <p className="text-muted-foreground">Try adjusting your search or category filter.</p>
-            <Button variant="default" onClick={() => toast.info("Request noted!")}>
-              <MessageSquarePlus className="mr-2 h-4 w-4" /> Request Missing Subject
-            </Button>
+            <div className="space-y-2">
+              <h2 className="text-xl font-bold">No Records Found</h2>
+              <p className="text-muted-foreground max-w-md mx-auto">
+                {searchQuery ? `We couldn't find any results for "${searchQuery}".` : "No records match the current filters."}
+              </p>
+            </div>
+            <div className="flex items-center justify-center gap-3 pt-4">
+              <Button variant="outline" onClick={handleClearFilters}>
+                Clear All Filters
+              </Button>
+              <Button variant="default" onClick={() => toast.info("Request noted!")}>
+                <MessageSquarePlus className="mr-2 h-4 w-4" /> Request Subject
+              </Button>
+            </div>
           </div>
         )}
       </div>
