@@ -1,5 +1,6 @@
 import React, { useMemo } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
+import { useShallow } from "zustand/react/shallow";
 import {
   Calculator,
   Beaker,
@@ -37,9 +38,7 @@ import {
   SidebarGroupLabel,
 } from "@/components/ui/sidebar";
 import { Badge } from "@/components/ui/badge";
-import { SUBJECTS } from "@/data/mockArchive";
-import { useArchiveStore } from "@/store/use-archive-store";
-import { useShallow } from "zustand/react/shallow";
+import { useArchiveStore, AcademicLevel } from "@/store/use-archive-store";
 const subjectIconMap: Record<string, React.ReactNode> = {
   "Mathematics": <Calculator className="size-4" />,
   "Core Mathematics": <Calculator className="size-4" />,
@@ -72,6 +71,7 @@ export function AppSidebar(): JSX.Element {
   const { level } = useParams();
   const [searchParams] = useSearchParams();
   const questions = useArchiveStore(useShallow(s => s.questions));
+  const subjectsRegistry = useArchiveStore(useShallow(s => s.subjects));
   const currentLevel = useMemo(() => {
     if (level === "SHS") return "SHS";
     if (level === "NOVDEC") return "NOVDEC";
@@ -83,9 +83,9 @@ export function AppSidebar(): JSX.Element {
     NOVDEC: questions.filter(q => q.level === 'NOVDEC').length,
   }), [questions]);
   const subjects = useMemo(() => {
-    const list = SUBJECTS[currentLevel as keyof typeof SUBJECTS] || SUBJECTS.JHS;
+    const list = subjectsRegistry[currentLevel as AcademicLevel] || subjectsRegistry.JHS;
     return [...list].sort((a, b) => a.localeCompare(b));
-  }, [currentLevel]);
+  }, [currentLevel, subjectsRegistry]);
   const activeSubject = searchParams.get('subject');
   return (
     <Sidebar variant="inset" className="border-r">

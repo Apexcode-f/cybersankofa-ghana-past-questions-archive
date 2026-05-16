@@ -1,3 +1,8 @@
+/**
+ * CYBERSANKOFA ARCHIVE CORE DATA
+ * This file contains the initial seed data for the archive store.
+ * During runtime, always source subjects and questions from useArchiveStore.
+ */
 export type Question = {
   id: string;
   level: 'JHS' | 'SHS' | 'NOVDEC';
@@ -7,7 +12,7 @@ export type Question = {
   content: string;
   answers?: string;
 };
-export const SUBJECTS = {
+export const INITIAL_SUBJECTS = {
   JHS: [
     'Mathematics',
     'Integrated Science',
@@ -19,17 +24,14 @@ export const SUBJECTS = {
     'Career Technology'
   ],
   SHS: [
-    // Core
     'Core Mathematics',
     'Integrated Science',
     'English Language',
     'Social Studies',
-    // Science
     'Physics',
     'Chemistry',
     'Biology',
     'Elective Mathematics',
-    // Arts
     'Government',
     'History',
     'Economics',
@@ -38,7 +40,6 @@ export const SUBJECTS = {
     'Christian Religious Studies',
     'French',
     'Twi',
-    // Business
     'Principles of Costing',
     'Business Management',
     'Financial Accounting',
@@ -75,7 +76,7 @@ const generateMockQuestions = (): Question[] => {
   const years = [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024];
   const levels: ('JHS' | 'SHS' | 'NOVDEC')[] = ['JHS', 'SHS', 'NOVDEC'];
   levels.forEach(level => {
-    const subjects = SUBJECTS[level];
+    const subjects = INITIAL_SUBJECTS[level];
     years.forEach(year => {
       subjects.forEach(subject => {
         const isScience = ['Physics', 'Chemistry', 'Biology', 'Integrated Science'].includes(subject);
@@ -109,7 +110,6 @@ const generateMockQuestions = (): Question[] => {
           content: foundHighFidelity ? ('SECTION B' + contentBase.split('SECTION B')[1]).trim() : `SECTION B: THEORY/ESSAY\n\n1. (a) Examine the impact of ${subject} in the Ghanaian economy during ${year}.\n(b) Describe the methodology used in ${subject} research.`,
           answers: generateMockAnswers(level, subject, year, 'P2')
         });
-        // Paper 3 (Practicals/Orals)
         if (hasP3) {
           questions.push({
             id: `${baseId}-p3`,
@@ -117,7 +117,7 @@ const generateMockQuestions = (): Question[] => {
             subject,
             year,
             title: `${year} ${examType} ${subject} P3 (Practicals)`,
-            content: `SECTION C: PRACTICAL EXAMINATION\n\nINSTRUCTIONS: Answer all questions in this section.\n\n1. (a) Identification of apparatus/specimens provided.\n(b) Carry out the experiment as described in the manual for ${subject} ${year}.\n(c) Tabulate your results clearly showing units.`,
+            content: `SECTION C: PRACTICAL EXAMINATION\n\n1. (a) Identification of apparatus.\n(b) Experiment procedures for ${subject} ${year}.`,
             answers: generateMockAnswers(level, subject, year, 'P3')
           });
         }

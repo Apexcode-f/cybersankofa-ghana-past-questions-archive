@@ -1,17 +1,22 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import { PAST_QUESTIONS, Question } from '@/data/mockArchive';
+import { PAST_QUESTIONS, INITIAL_SUBJECTS, Question } from '@/data/mockArchive';
+export type AcademicLevel = 'JHS' | 'SHS' | 'NOVDEC';
 interface ArchiveState {
   questions: Question[];
+  subjects: Record<AcademicLevel, string[]>;
   addQuestion: (question: Question) => void;
   updateQuestion: (id: string, updates: Partial<Question>) => void;
   deleteQuestion: (id: string) => void;
+  addSubject: (level: AcademicLevel, name: string) => void;
+  deleteSubject: (level: AcademicLevel, name: string) => void;
   resetArchive: () => void;
 }
 export const useArchiveStore = create<ArchiveState>()(
   persist(
     (set) => ({
       questions: PAST_QUESTIONS,
+      subjects: INITIAL_SUBJECTS,
       addQuestion: (question) =>
         set((state) => ({
           questions: [question, ...state.questions],
@@ -25,25 +30,41 @@ export const useArchiveStore = create<ArchiveState>()(
       deleteQuestion: (id) =>
         set((state) => ({
           questions: state.questions.filter((q) => q.id !== id),
-          // We don't automatically purge from saved questions here as that's in useAuthStore
+        })),
+      addSubject: (level, name) =>
+        set((state) => {
+          const currentSubjects = state.subjects[level] || [];
+          if (currentSubjects.includes(name)) return state;
+          return {
+            subjects: {
+              ...state.subjects,
+              [level]: [...currentSubjects, name].sort((a, b) => a.localeCompare(b)),
+            },
+          };
+        }),
+      deleteSubject: (level, name) =>
+        set((state) => ({
+          subjects: {
+            ...state.subjects,
+            [level]: (state.subjects[level] || []).filter((s) => s !== name),
+          },
         })),
       resetArchive: () =>
         set(() => ({
           questions: PAST_QUESTIONS,
+          subjects: INITIAL_SUBJECTS,
         })),
     }),
     {
-      name: 'cybersankofa-archive-storage-v3', // V3: 2024 High-Fidelity Expansion
+      name: 'cybersankofa-archive-storage-v4',
       storage: createJSONStorage(() => localStorage),
       onRehydrateStorage: (state) => {
-        // Log synchronization status for debugging production deployments
-        console.log('[ARCHIVE] Rehydrating record library...');
+        console.log('[ARCHIVE] Rehydrating record library and subject registry...');
         return (rehydratedState, error) => {
           if (error) {
-            console.error('[ARCHIVE] Synchronization failed. Reverting to fallback dataset.', error);
-            // Fallback is handled by the initial state if hydration fails
+            console.error('[ARCHIVE] Synchronization failed.', error);
           } else if (rehydratedState) {
-            console.log(`[ARCHIVE] Successfully synchronized ${rehydratedState.questions.length} records.`);
+            console.log(`[ARCHIVE] Synchronized ${rehydratedState.questions.length} records and dynamic subjects.`);
           }
         };
       },
