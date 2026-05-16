@@ -18,8 +18,11 @@ export function SEO({
   useEffect(() => {
     if (typeof document === 'undefined' || typeof window === 'undefined') return;
     const baseTitle = 'CyberSankofa';
-    const fullTitle = title.includes(baseTitle) ? title : `${title} | ${baseTitle}`;
+    const isHome = title.toLowerCase() === 'home' || title === 'CyberSankofa';
+    const fullTitle = isHome ? `CyberSankofa | Free BECE & WASSCE Archive` : `${title} | ${baseTitle}`;
     document.title = fullTitle;
+    // Truncate descriptions for SEO stability
+    const finalDescription = description.length > 160 ? description.substring(0, 157) + "..." : description;
     const updateMetaTag = (attr: string, name: string, content: string) => {
       let element = document.querySelector(`meta[${attr}="${name}"]`);
       if (!element) {
@@ -38,19 +41,22 @@ export function SEO({
       }
       element.setAttribute('href', href);
     };
+    // Sync theme color meta
+    const isDark = document.documentElement.classList.contains('dark');
+    updateMetaTag('name', 'theme-color', isDark ? '#020617' : '#3b82f6');
     // Core Tags
-    updateMetaTag('name', 'description', description);
+    updateMetaTag('name', 'description', finalDescription);
     updateMetaTag('name', 'keywords', keywords);
     updateMetaTag('name', 'robots', noindex ? 'noindex, nofollow' : 'index, follow');
     // OG Tags
     updateMetaTag('property', 'og:title', fullTitle);
-    updateMetaTag('property', 'og:description', description);
+    updateMetaTag('property', 'og:description', finalDescription);
     updateMetaTag('property', 'og:image', ogImage);
     updateMetaTag('property', 'og:type', ogType);
     updateMetaTag('property', 'og:url', window.location.href);
     // Twitter Tags
     updateMetaTag('name', 'twitter:title', fullTitle);
-    updateMetaTag('name', 'twitter:description', description);
+    updateMetaTag('name', 'twitter:description', finalDescription);
     updateMetaTag('name', 'twitter:image', ogImage);
     // Canonical
     updateLinkTag('canonical', window.location.href.split('?')[0]);
@@ -78,8 +84,9 @@ export function SEO({
     };
     scriptTag.text = JSON.stringify(structuredData);
     return () => {
-      // We generally keep tags for the next mount to overwrite, 
-      // but specific cleanup can be added here if needed for unique identifiers
+      // Cleanup page-specific script to prevent metadata pollution
+      const tag = document.getElementById(scriptId);
+      if (tag) tag.remove();
     };
   }, [title, description, keywords, ogImage, ogType, noindex]);
   return null;

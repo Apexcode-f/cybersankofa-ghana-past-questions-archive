@@ -25,7 +25,8 @@ import {
   CheckCircle2,
   Lock,
   Key,
-  Quote
+  Quote,
+  ShieldCheck
 } from 'lucide-react';
 const levelLabelMap: Record<string, string> = {
   'JHS': 'Junior High',
@@ -57,13 +58,15 @@ export function QuestionReaderPage() {
   };
   const handleCopyCitation = () => {
     if (!question) return;
-    const citation = `CyberSankofa Archive (${question.year}). ${question.title}. Ghana Digital Examination Resource Repository. Ref: ${question.id}`;
+    const currentYear = new Date().getFullYear();
+    const citation = `CyberSankofa Archive (${question.year || currentYear}). ${question.title}. Ghana Digital Examination Resource Repository. Verified Academic Reference ID: ${question.id}`;
     navigator.clipboard.writeText(citation);
     toast.success('Citation Copied', { description: 'Academic reference added to clipboard.' });
   };
   const handleFullscreen = () => {
     if (!readerRef.current) return;
     if (!document.fullscreenElement) {
+      setMarkingSchemeOpen(""); // Collapse schemes to maximize view space
       readerRef.current.requestFullscreen().catch(() => toast.error("Fullscreen failed"));
     } else {
       document.exitFullscreen();
@@ -75,8 +78,8 @@ export function QuestionReaderPage() {
       return;
     }
     toast.promise(new Promise(resolve => setTimeout(resolve, 2000)), {
-      loading: 'Generating PDF...',
-      success: 'Paper downloaded successfully!',
+      loading: 'Generating PDF Archive...',
+      success: 'Official Paper downloaded successfully!',
       error: 'Download failed.',
     });
   };
@@ -107,7 +110,7 @@ export function QuestionReaderPage() {
   return (
     <AppLayout hideSidebar>
       <SEO
-        title={`${question.year} ${question.subject} ${question.title.includes('P1') ? 'P1' : 'P2'}`}
+        title={`${question.year} ${question.subject} ${question.title}`}
         description={`Read and solve the official ${question.year} ${question.level} ${question.subject} examination questions.`}
         ogType="article"
       />
@@ -138,8 +141,8 @@ export function QuestionReaderPage() {
             <CardContent className="p-6 md:p-14 lg:p-20 space-y-12 print:p-0">
               <div className="text-center space-y-4">
                 <Badge variant="outline" className="px-4 py-1 print:hidden">{levelLabelMap[question.level] || question.level} Portal</Badge>
-                <h1 className="text-3xl md:text-5xl font-extrabold uppercase tracking-tight">{question.subject}</h1>
-                <p className="text-xl font-semibold text-muted-foreground">Examination Year: {question.year}</p>
+                <h1 className="text-3xl md:text-5xl font-extrabold uppercase tracking-tight print:text-black">{question.subject}</h1>
+                <p className="text-xl font-semibold text-muted-foreground print:text-black">Examination Year: {question.year}</p>
                 <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
                   <span className="font-mono">REF: {question.id}</span>
                   <Separator orientation="vertical" className="h-4" />
@@ -148,12 +151,12 @@ export function QuestionReaderPage() {
                   </span>
                 </div>
               </div>
-              <Separator />
-              <div className="whitespace-pre-line text-base md:text-lg leading-relaxed font-sans space-y-10 text-justify">
+              <Separator className="print:bg-black" />
+              <div className="whitespace-pre-line text-base md:text-lg leading-relaxed font-sans space-y-10 text-justify print:text-black print:leading-normal">
                 {question.content.split('\n\n').map((paragraph, idx) => (
                   <div key={idx} className={cn(
-                    paragraph.includes('SECTION') 
-                      ? "font-bold text-xl md:text-2xl mt-12 mb-6 border-b pb-2 text-primary" 
+                    paragraph.includes('SECTION')
+                      ? "font-bold text-xl md:text-2xl mt-12 mb-6 border-b pb-2 text-primary print:text-black print:border-black"
                       : "mb-8 leading-loose"
                   )}>
                     {paragraph.includes('SECTION') ? paragraph.toUpperCase() : paragraph}
@@ -161,12 +164,15 @@ export function QuestionReaderPage() {
                 ))}
               </div>
               {question.answers && (
-                <div className="mt-16 bg-muted/30 rounded-xl p-4 md:p-8 border-2 border-dashed border-primary/20 print:bg-white print:border-none print:p-0">
-                  <Accordion 
-                    type="single" 
-                    collapsible 
-                    className="w-full" 
-                    value={markingSchemeOpen} 
+                <div className="mt-16 bg-muted/30 rounded-xl p-4 md:p-8 border-2 border-dashed border-primary/20 print:bg-white print:border-solid print:border-black print:p-8 print:mt-24">
+                  <div className="hidden print:flex items-center gap-2 font-bold text-2xl mb-6 text-black uppercase border-b-2 border-black pb-2">
+                    <ShieldCheck className="h-6 w-6" /> Official Marking Scheme
+                  </div>
+                  <Accordion
+                    type="single"
+                    collapsible
+                    className="w-full"
+                    value={markingSchemeOpen}
                     onValueChange={setMarkingSchemeOpen}
                   >
                     <AccordionItem value="marking-scheme" className="border-none">
@@ -176,9 +182,8 @@ export function QuestionReaderPage() {
                           <span>View Official Marking Scheme</span>
                         </div>
                       </AccordionTrigger>
-                      <div className="hidden print:block font-bold text-xl mb-4 text-primary border-b-2 border-primary">OFFICIAL MARKING SCHEME</div>
                       <AccordionContent className="pt-6 print:block">
-                        <div className="bg-background rounded-lg p-6 border shadow-sm whitespace-pre-line font-mono text-sm md:text-base leading-loose print:border-none print:shadow-none print:p-0">
+                        <div className="bg-background rounded-lg p-6 border shadow-sm whitespace-pre-line font-mono text-sm md:text-base leading-loose print:border-none print:shadow-none print:p-0 print:text-black">
                           {question.answers}
                         </div>
                         <div className="mt-4 flex items-center gap-2 text-[10px] text-muted-foreground italic print:hidden">
@@ -190,7 +195,13 @@ export function QuestionReaderPage() {
                   </Accordion>
                 </div>
               )}
-              <Separator />
+              <Separator className="print:hidden" />
+              {/* Printed Branding */}
+              <div className="hidden print:flex flex-col items-center gap-2 pt-8 border-t border-black text-xs">
+                <p className="font-bold">VERIFIED REPOSITORY RECORD - CYBERSANKOFA DIGITAL ARCHIVE SYSTEMS</p>
+                <p>Digital Stamp: {question.id.toUpperCase()}-{new Date().getTime()}</p>
+                <p>© {new Date().getFullYear()} Educational Resource Repository of Ghana</p>
+              </div>
               <div className="flex flex-col items-center gap-4 pt-4 text-sm text-muted-foreground print:hidden">
                 <p className="italic">© CyberSankofa Digital Archive Systems</p>
                 <div className="flex items-center gap-8">
@@ -220,10 +231,39 @@ export function QuestionReaderPage() {
       </div>
       <style>{`
         @media print {
-          body { background: white !important; padding: 0 !important; }
-          header, footer, nav, .print\\:hidden, button { display: none !important; }
-          .max-w-4xl { max-width: none !important; margin: 0 !important; }
-          @page { margin: 1.5cm; }
+          body { 
+            background: white !important; 
+            padding: 0 !important; 
+            margin: 0 !important;
+            color: black !important;
+            -webkit-print-color-adjust: exact;
+          }
+          header, footer, nav, .print\\:hidden, button, [role="separator"] { 
+            display: none !important; 
+          }
+          .max-w-4xl { 
+            max-width: none !important; 
+            width: 100% !important;
+            margin: 0 !important; 
+            padding: 0 !important;
+          }
+          .Card { 
+            border: none !important; 
+            box-shadow: none !important; 
+          }
+          @page { 
+            margin: 2cm; 
+            size: A4;
+          }
+          * {
+            color: black !important;
+            text-shadow: none !important;
+            background: transparent !important;
+            box-shadow: none !important;
+          }
+          h1, p, div {
+            color: black !important;
+          }
         }
       `}</style>
     </AppLayout>

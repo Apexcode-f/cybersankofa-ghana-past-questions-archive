@@ -30,13 +30,12 @@ const Header = ({ hideSidebar, pathname }: HeaderProps) => {
   const questions = useArchiveStore(useShallow(s => s.questions));
   const navigate = useNavigate();
   const userEmail = user?.email;
-  const userName = user?.name;
+  const userName = user?.name || userEmail?.split('@')[0] || "Student";
+  const userInitials = userName.trim().slice(0, 2).toUpperCase() || "U";
   const currentLevel = useMemo(() => {
-    // Check path explicitly
     if (pathname.includes('/browse/SHS')) return 'SHS';
     if (pathname.includes('/browse/NOVDEC')) return 'NOVDEC';
     if (pathname.includes('/browse/JHS')) return 'JHS';
-    // Check if inside a question
     const questionMatch = pathname.match(/\/question\/([^/]+)/);
     if (questionMatch) {
       const qId = questionMatch[1];
@@ -53,7 +52,7 @@ const Header = ({ hideSidebar, pathname }: HeaderProps) => {
     { name: "Leaderboard", path: "/leaderboard", icon: Trophy },
   ];
   return (
-    <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur-md supports-[backdrop-filter]:bg-background/60 print:hidden mb-1">
+    <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur-md transition-all duration-300 supports-[backdrop-filter]:bg-background/60 print:hidden mb-1">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex h-16 items-center justify-between">
         <div className="flex items-center gap-2 md:gap-8">
           {!hideSidebar && (
@@ -61,7 +60,7 @@ const Header = ({ hideSidebar, pathname }: HeaderProps) => {
               <Menu className="h-5 w-5" />
             </SidebarTrigger>
           )}
-          <Link to="/" className="flex items-center gap-2 font-black text-xl tracking-tighter text-primary shrink-0">
+          <Link to="/" className="flex items-center gap-2 font-black text-xl tracking-tighter text-primary shrink-0 transition-transform active:scale-95">
             <GraduationCap className="h-6 w-6" />
             <span className="hidden sm:inline-block font-sans">CyberSankofa</span>
           </Link>
@@ -88,7 +87,7 @@ const Header = ({ hideSidebar, pathname }: HeaderProps) => {
         </div>
         <div className="flex items-center gap-2 sm:gap-4">
           <ThemeToggle />
-          <Button variant="ghost" size="icon" asChild title={`Search ${currentLevel} Archives`}>
+          <Button variant="ghost" size="icon" asChild title={`Search ${currentLevel} Archives`} className="transition-colors">
             <Link to={`/browse/${currentLevel}`}>
               <Search className="h-5 w-5" />
             </Link>
@@ -97,12 +96,12 @@ const Header = ({ hideSidebar, pathname }: HeaderProps) => {
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="relative h-9 w-9 rounded-full group">
-                  <Avatar className="h-9 w-9 border-2 border-primary/20 group-hover:border-primary transition-colors">
+                  <Avatar className="h-9 w-9 border-2 border-primary/20 group-hover:border-primary transition-all duration-200">
                     <AvatarFallback className={cn(
                       "text-xs font-bold uppercase",
                       isAdmin ? "bg-amber-100 text-amber-700" : "bg-primary/5 text-primary"
                     )}>
-                      {isAdmin ? <ShieldAlert className="h-4 w-4" /> : (userName?.[0] || 'U')}
+                      {isAdmin ? <ShieldAlert className="h-4 w-4" /> : userInitials}
                     </AvatarFallback>
                   </Avatar>
                 </Button>
@@ -111,29 +110,29 @@ const Header = ({ hideSidebar, pathname }: HeaderProps) => {
                 <DropdownMenuLabel className="font-normal">
                   <div className="flex flex-col space-y-1">
                     <div className="flex items-center gap-2">
-                      <p className="text-sm font-medium leading-none">{userName}</p>
+                      <p className="text-sm font-medium leading-none truncate">{userName}</p>
                       {isAdmin && <Badge className="text-[9px] h-4 px-1 bg-amber-500 text-white border-none">Admin</Badge>}
                     </div>
                     <p className="text-xs leading-none text-muted-foreground truncate">{userEmail}</p>
                   </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => navigate('/dashboard')}>
+                <DropdownMenuItem onClick={() => navigate('/dashboard')} className="cursor-pointer">
                   <LayoutDashboard className="mr-2 h-4 w-4" />
                   <span>Dashboard</span>
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => navigate('/leaderboard')}>
+                <DropdownMenuItem onClick={() => navigate('/leaderboard')} className="cursor-pointer">
                   <Trophy className="mr-2 h-4 w-4" />
                   <span>Rankings</span>
                 </DropdownMenuItem>
                 {isAdmin && (
-                  <DropdownMenuItem onClick={() => navigate('/admin')}>
+                  <DropdownMenuItem onClick={() => navigate('/admin')} className="cursor-pointer">
                     <Settings className="mr-2 h-4 w-4 text-amber-600" />
                     <span className="text-amber-600 font-medium">Archive Management</span>
                   </DropdownMenuItem>
                 )}
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => logout()} className="text-destructive focus:bg-destructive/10 focus:text-destructive">
+                <DropdownMenuItem onClick={() => logout()} className="text-destructive focus:bg-destructive/10 focus:text-destructive cursor-pointer">
                   <LogOut className="mr-2 h-4 w-4" />
                   <span>Log out</span>
                 </DropdownMenuItem>
@@ -141,7 +140,7 @@ const Header = ({ hideSidebar, pathname }: HeaderProps) => {
             </DropdownMenu>
           ) : (
             <LoginDialog>
-              <Button className="flex items-center gap-2 h-9 px-3 sm:px-4" variant="secondary">
+              <Button className="flex items-center gap-2 h-9 px-3 sm:px-4 transition-all hover:shadow-md" variant="secondary">
                 <ShieldCheck className="h-4 w-4" />
                 <span className="hidden xs:inline">Student Login</span>
                 <span className="xs:hidden">Login</span>
@@ -157,31 +156,31 @@ const Footer = () => {
   return (
     <footer className="border-t py-12 bg-muted/30 print:hidden mt-auto">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div className="space-y-4 md:col-span-1">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-8">
+          <div className="space-y-4 col-span-2 md:col-span-1">
             <div className="flex items-center gap-2 font-bold text-lg text-primary">
               <GraduationCap className="h-5 w-5" />
-              <span>CyberSankofa Digital Archive</span>
+              <span>CyberSankofa</span>
             </div>
             <p className="text-sm text-muted-foreground leading-relaxed max-w-sm">
-              Ghana's premier digital archive for JHS and SHS past questions. Dedicated to ensuring every student has the tools to succeed.
+              Ghana's premier digital archive for JHS and SHS past questions. Empowering every student with the tools for academic excellence.
             </p>
           </div>
           <div className="space-y-4">
-            <h4 className="font-semibold text-sm uppercase tracking-wider text-foreground">Library Resources</h4>
+            <h4 className="font-semibold text-sm uppercase tracking-wider text-foreground">Library</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
-              <li><Link to="/browse/JHS" className="hover:text-primary transition-colors">JHS Archives</Link></li>
-              <li><Link to="/browse/SHS" className="hover:text-primary transition-colors">SHS Archives</Link></li>
-              <li><Link to="/browse/NOVDEC" className="hover:text-primary transition-colors">Private Archives</Link></li>
-              <li><Link to="/leaderboard" className="hover:text-primary transition-colors">National Leaderboard</Link></li>
+              <li><Link to="/browse/JHS" className="hover:text-primary transition-colors min-h-[32px] flex items-center">JHS Archives</Link></li>
+              <li><Link to="/browse/SHS" className="hover:text-primary transition-colors min-h-[32px] flex items-center">SHS Archives</Link></li>
+              <li><Link to="/browse/NOVDEC" className="hover:text-primary transition-colors min-h-[32px] flex items-center">Private Portal</Link></li>
+              <li><Link to="/leaderboard" className="hover:text-primary transition-colors min-h-[32px] flex items-center">Rankings</Link></li>
             </ul>
           </div>
           <div className="space-y-4">
-            <h4 className="font-semibold text-sm uppercase tracking-wider text-foreground">Archive Support</h4>
+            <h4 className="font-semibold text-sm uppercase tracking-wider text-foreground">Support</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
-              <li><Link to="/dashboard" className="hover:text-primary transition-colors">Student Dashboard</Link></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Terms of Use</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Privacy Policy</a></li>
+              <li><Link to="/dashboard" className="hover:text-primary transition-colors min-h-[32px] flex items-center">Workspace</Link></li>
+              <li><a href="#" className="hover:text-primary transition-colors min-h-[32px] flex items-center">Terms of Use</a></li>
+              <li><a href="#" className="hover:text-primary transition-colors min-h-[32px] flex items-center">Privacy Policy</a></li>
             </ul>
           </div>
         </div>
@@ -201,7 +200,7 @@ type AppLayoutProps = {
 export function AppLayout({ children, container = true, className, hideSidebar = false }: AppLayoutProps): JSX.Element {
   const location = useLocation();
   useEffect(() => {
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [location.pathname]);
   const content = (
     <>
@@ -218,7 +217,7 @@ export function AppLayout({ children, container = true, className, hideSidebar =
   );
   if (hideSidebar) {
     return (
-      <div className="min-h-screen flex flex-col bg-background print:bg-white">
+      <div className="min-h-screen flex flex-col bg-background print:bg-white transition-colors duration-300">
         {content}
       </div>
     );
@@ -226,7 +225,7 @@ export function AppLayout({ children, container = true, className, hideSidebar =
   return (
     <SidebarProvider defaultOpen={true}>
       <AppSidebar />
-      <SidebarInset className="bg-background flex flex-col min-h-screen print:bg-white print:block overflow-x-hidden">
+      <SidebarInset className="bg-background flex flex-col min-h-screen print:bg-white print:block overflow-x-hidden transition-colors duration-300">
         {content}
       </SidebarInset>
     </SidebarProvider>

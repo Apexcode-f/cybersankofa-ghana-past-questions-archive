@@ -15,6 +15,7 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { SEO } from '@/components/SEO';
 import { toast } from 'sonner';
 import {
@@ -31,7 +32,8 @@ import {
   AlertTriangle,
   UserX,
   BookOpen,
-  Layers
+  Layers,
+  Inbox
 } from 'lucide-react';
 import { Question } from '@/data/mockArchive';
 import { MOCK_ADMIN_USERS, USER_KPI_STATS } from '@/data/mockUsers';
@@ -97,8 +99,8 @@ export function AdminPage() {
   const handleDeleteSubject = (level: AcademicLevel, name: string) => {
     const associatedPapers = questions.filter(q => q.level === level && q.subject === name);
     if (associatedPapers.length > 0) {
-      toast.error('Cannot Delete Subject', { 
-        description: `There are ${associatedPapers.length} papers associated with this subject. Delete the papers first.` 
+      toast.error('Cannot Delete Subject', {
+        description: `There are ${associatedPapers.length} papers associated with this subject. Delete the papers first.`
       });
       return;
     }
@@ -170,7 +172,8 @@ export function AdminPage() {
                 <AlertDialogHeader>
                   <AlertDialogTitle>Confirm Full Restoration</AlertDialogTitle>
                   <AlertDialogDescription>
-                    This will wipe all custom modifications and restore the default 2015-2024 academic dataset and subject registry.
+                    This will wipe all custom modifications and restore the default dataset. 
+                    <span className="block mt-2 font-bold text-destructive">WARNING: Administrative deletions are permanent and cannot be undone via this action if they were part of the core seed.</span>
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
@@ -213,7 +216,11 @@ export function AdminPage() {
                     {filteredArchive.length > 0 ? (
                       filteredArchive.map((q) => (
                         <TableRow key={q.id}>
-                          <TableCell><Badge variant="outline" className="text-[10px] font-bold">{q.level}</Badge></TableCell>
+                          <TableCell>
+                            <Badge variant="outline" className="text-[10px] font-bold uppercase tracking-widest bg-primary/5 border-primary/20">
+                              {q.level}
+                            </Badge>
+                          </TableCell>
                           <TableCell className="font-medium">{q.year}</TableCell>
                           <TableCell className="text-sm">{q.subject}</TableCell>
                           <TableCell>
@@ -262,11 +269,15 @@ export function AdminPage() {
                     <div className="space-y-2">
                       <Label>Subject</Label>
                       <Select value={formData.subject} onValueChange={(v) => setFormData(p => ({...p, subject: v}))}>
-                        <SelectTrigger><SelectValue placeholder="Select from registry" /></SelectTrigger>
+                        <SelectTrigger><SelectValue placeholder={availableSubjectsForNewPaper.length > 0 ? "Select from registry" : "No subjects available"} /></SelectTrigger>
                         <SelectContent>
-                          {availableSubjectsForNewPaper.map((sub) => (
-                            <SelectItem key={sub} value={sub}>{sub}</SelectItem>
-                          ))}
+                          {availableSubjectsForNewPaper.length > 0 ? (
+                            availableSubjectsForNewPaper.map((sub) => (
+                              <SelectItem key={sub} value={sub}>{sub}</SelectItem>
+                            ))
+                          ) : (
+                            <SelectItem value="none" disabled>Please add subjects in registry</SelectItem>
+                          )}
                         </SelectContent>
                       </Select>
                     </div>
@@ -296,7 +307,7 @@ export function AdminPage() {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2"><Layers className="h-5 w-5 text-primary" /> Subject Registry</CardTitle>
-                <CardDescription>Manage the available subjects across all academic levels.</CardDescription>
+                <CardDescription>Manage the available subjects across all academic levels. Changes persist locally.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-8">
                 <form onSubmit={handleAddSubject} className="flex flex-col sm:flex-row gap-4 p-4 bg-muted/50 rounded-xl border border-dashed border-primary/20">
@@ -320,16 +331,25 @@ export function AdminPage() {
                         <h3 className="font-bold flex items-center gap-2"><BookOpen className="h-4 w-4 text-primary" /> {level}</h3>
                         <Badge variant="secondary">{subjects[level]?.length || 0}</Badge>
                       </div>
-                      <div className="space-y-1.5 max-h-[400px] overflow-y-auto pr-2 custom-scrollbar">
-                        {(subjects[level] || []).map((sub) => (
-                          <div key={sub} className="group flex items-center justify-between p-2 rounded-md hover:bg-muted transition-colors border border-transparent hover:border-border">
-                            <span className="text-sm truncate mr-2">{sub}</span>
-                            <button onClick={() => handleDeleteSubject(level, sub)} className="opacity-0 group-hover:opacity-100 p-1 hover:text-destructive transition-all">
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </button>
-                          </div>
-                        ))}
-                      </div>
+                      <ScrollArea className="h-[400px] pr-4">
+                        <div className="space-y-1.5">
+                          {subjects[level] && subjects[level].length > 0 ? (
+                            subjects[level].map((sub) => (
+                              <div key={sub} className="group flex items-center justify-between p-2 rounded-md hover:bg-muted transition-colors border border-transparent hover:border-border">
+                                <span className="text-sm truncate mr-2">{sub}</span>
+                                <button onClick={() => handleDeleteSubject(level, sub)} className="opacity-0 group-hover:opacity-100 p-1 hover:text-destructive transition-all">
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </button>
+                              </div>
+                            ))
+                          ) : (
+                            <div className="flex flex-col items-center justify-center py-10 text-muted-foreground opacity-50">
+                              <Inbox className="h-8 w-8 mb-2" />
+                              <p className="text-xs">No subjects registered</p>
+                            </div>
+                          )}
+                        </div>
+                      </ScrollArea>
                     </div>
                   ))}
                 </div>
@@ -337,7 +357,6 @@ export function AdminPage() {
             </Card>
           </TabsContent>
           <TabsContent value="users">
-            {/* Keeping existing Security view content */}
             <Card>
               <CardHeader><CardTitle>Student Directory</CardTitle></CardHeader>
               <CardContent>
@@ -352,12 +371,30 @@ export function AdminPage() {
                     <CheckCircle2 className="h-6 w-6 text-green-500" /><span className="text-2xl font-bold">{USER_KPI_STATS.newToday}</span><p className="text-sm text-muted-foreground">New Today</p>
                   </div>
                 </div>
-                <div className="border rounded-md"><Table><TableHeader><TableRow><TableHead>Student</TableHead><TableHead>Email</TableHead><TableHead className="text-right">Action</TableHead></TableRow></TableHeader><TableBody>{filteredUsers.slice(0, 8).map(u => (<TableRow key={u.id}><TableCell>{u.name}</TableCell><TableCell>{u.email}</TableCell><TableCell className="text-right"><Button variant="ghost" size="sm">Audit</Button></TableCell></TableRow>))}</TableBody></Table></div>
+                <div className="border rounded-md">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Student</TableHead>
+                        <TableHead>Email</TableHead>
+                        <TableHead className="text-right">Action</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {filteredUsers.slice(0, 8).map(u => (
+                        <TableRow key={u.id}>
+                          <TableCell>{u.name}</TableCell>
+                          <TableCell>{u.email}</TableCell>
+                          <TableCell className="text-right"><Button variant="ghost" size="sm">Audit</Button></TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
         </Tabs>
-        {/* Edit Modal */}
         <Dialog open={isEditDialogOpen} onOpenChange={(open) => { setIsEditDialogOpen(open); if (!open) setEditFormData(null); }}>
           <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
             <DialogHeader><DialogTitle>Edit Archive Record</DialogTitle></DialogHeader>
@@ -367,11 +404,15 @@ export function AdminPage() {
                   <div className="space-y-2">
                     <Label>Subject</Label>
                     <Select value={editFormData.subject} onValueChange={(v) => setEditFormData({...editFormData, subject: v})}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectTrigger><SelectValue placeholder="Select from registry" /></SelectTrigger>
                       <SelectContent>
-                        {(subjects[editFormData.level] || []).map((sub) => (
-                          <SelectItem key={sub} value={sub}>{sub}</SelectItem>
-                        ))}
+                        {subjects[editFormData.level]?.length > 0 ? (
+                          subjects[editFormData.level].map((sub) => (
+                            <SelectItem key={sub} value={sub}>{sub}</SelectItem>
+                          ))
+                        ) : (
+                          <SelectItem value="none" disabled>Registry empty</SelectItem>
+                        )}
                       </SelectContent>
                     </Select>
                   </div>
@@ -385,11 +426,16 @@ export function AdminPage() {
             <DialogFooter><Button variant="outline" onClick={() => setIsEditDialogOpen(false)}>Discard</Button><Button onClick={handleUpdate}>Synchronize Changes</Button></DialogFooter>
           </DialogContent>
         </Dialog>
-        {/* Delete Confirmation */}
         <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
           <AlertDialogContent>
-            <AlertDialogHeader><AlertDialogTitle>Permanent Deletion</AlertDialogTitle><AlertDialogDescription>This will remove the paper from the global database.</AlertDialogDescription></AlertDialogHeader>
-            <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => { if (deletingQuestionId) deleteQuestion(deletingQuestionId); setIsDeleteDialogOpen(false); toast.success('Record Purged'); }} className="bg-destructive">Purge Record</AlertDialogAction></AlertDialogFooter>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Permanent Deletion</AlertDialogTitle>
+              <AlertDialogDescription>This will remove the paper from the global database. This action is irreversible.</AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction onClick={() => { if (deletingQuestionId) deleteQuestion(deletingQuestionId); setIsDeleteDialogOpen(false); toast.success('Record Purged'); }} className="bg-destructive">Purge Record</AlertDialogAction>
+            </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
       </div>
