@@ -10,7 +10,6 @@ interface ArchiveState {
   deleteQuestion: (id: string) => void;
   addSubject: (level: AcademicLevel, name: string) => void;
   deleteSubject: (level: AcademicLevel, name: string) => void;
-  resetArchive: () => void;
 }
 export const useArchiveStore = create<ArchiveState>()(
   persist(
@@ -49,22 +48,14 @@ export const useArchiveStore = create<ArchiveState>()(
             [level]: (state.subjects[level] || []).filter((s) => s !== name),
           },
         })),
-      resetArchive: () =>
-        set(() => ({
-          questions: PAST_QUESTIONS,
-          subjects: INITIAL_SUBJECTS,
-        })),
     }),
     {
-      name: 'cybersankofa-archive-storage-v4',
+      name: 'cybersankofa-archive-storage-v5',
       storage: createJSONStorage(() => localStorage),
       onRehydrateStorage: (state) => {
-        console.log('[ARCHIVE] Rehydrating record library and subject registry...');
         return (rehydratedState, error) => {
           if (error) {
             console.error('[ARCHIVE] Synchronization failed.', error);
-          } else if (rehydratedState) {
-            console.log(`[ARCHIVE] Synchronized ${rehydratedState.questions.length} records and dynamic subjects.`);
           }
         };
       },

@@ -1,189 +1,68 @@
 import React, { useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AppLayout } from '@/components/layout/AppLayout';
-import { Card, CardHeader, CardTitle, CardDescription, CardFooter, CardContent } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { BookOpen, ChevronRight, Clock, Users, FileText, Trophy, Zap, Library, Sparkles } from 'lucide-react';
+import { BookOpen, ChevronRight, FileText, Trophy, Library } from 'lucide-react';
 import { useArchiveStore } from '@/store/use-archive-store';
-import { useShallow } from 'zustand/react/shallow';
-import { LEADERBOARD_DATA } from '@/data/mockLeaderboard';
 import { SEO } from '@/components/SEO';
 export function HomePage() {
   const navigate = useNavigate();
-  const questions = useArchiveStore(useShallow(s => s.questions));
-  const latestReleases = useMemo(() => {
-    const papers = questions.filter(q => q.year === 2024).slice(0, 9);
-    return papers.length > 0 ? papers : questions.slice(0, 9);
-  }, [questions]);
-  const topStudents = useMemo(() => {
-    return LEADERBOARD_DATA.slice(0, 5);
-  }, []);
-  const getPaperTypeTag = (title: string) => {
-    if (title.includes('P1') || title.includes('Paper 1')) return 'P1';
-    if (title.includes('P2') || title.includes('Paper 2')) return 'P2';
-    return null;
-  };
+  const questions = useArchiveStore(s => s.questions);
+  const latest = useMemo(() => questions.slice(0, 6), [questions]);
   return (
     <AppLayout hideSidebar>
-      <SEO
-        title="Free BECE & WASSCE Past Questions Archive"
-        description="Access the ultimate digital repository for Ghanaian students. High-fidelity past questions with marking schemes for JHS, SHS, and Private Candidates."
-        keywords="BECE 2024, WASSCE Ghana, NOV/DEC past questions, Ghana education portal, WAEC archives"
-      />
-      <section className="text-center py-16 md:py-24 space-y-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <Badge variant="secondary" className="px-3 py-1 text-sm font-bold border-primary/30 bg-primary/10 text-primary animate-pulse">
-          Digital Archive Systems Sync Successful
-        </Badge>
-        <h1 className="text-4xl md:text-7xl font-extrabold tracking-tight text-foreground max-w-5xl mx-auto">
-          Academic Excellence Starts with <span className="text-primary">CyberSankofa</span>
-        </h1>
-        <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-          The ultimate digital repository for Ghanaian JHS, SHS, and Private Candidate past questions.
-        </p>
-        <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
-          <Button size="lg" className="px-8 text-lg" asChild><Link to="/browse/JHS">JHS Library</Link></Button>
-          <Button size="lg" variant="secondary" className="px-8 text-lg" asChild><Link to="/browse/SHS">SHS Library</Link></Button>
-          <Button size="lg" variant="outline" className="px-8 text-lg border-2 hover:bg-muted" asChild><Link to="/browse/NOVDEC">Private Portal</Link></Button>
+      <SEO title="Home" />
+      <section className="text-center py-16 space-y-6">
+        <Badge variant="secondary" className="px-3 py-1 font-bold animate-pulse">Archive Systems Synchronized</Badge>
+        <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight">Academic Excellence with <span className="text-primary">CyberSankofa</span></h1>
+        <p className="text-xl text-muted-foreground max-w-2xl mx-auto">Free access to thousands of BECE and WASSCE past questions with official marking schemes.</p>
+        <div className="flex justify-center gap-4 pt-4">
+          <Button size="lg" asChild><Link to="/browse/JHS">JHS Library</Link></Button>
+          <Button size="lg" variant="outline" asChild><Link to="/browse/SHS">SHS Library</Link></Button>
         </div>
       </section>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-10 lg:py-12">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
-          <Card className="hover:shadow-xl transition-all hover:-translate-y-1.5 border-primary/5">
-            <CardHeader>
-              <BookOpen className="h-10 w-10 text-primary mb-2" />
-              <CardTitle>JHS Portal</CardTitle>
-              <CardDescription>BECE preparatory archives.</CardDescription>
-            </CardHeader>
-            <CardFooter>
-              <Button variant="ghost" className="w-full group" asChild>
-                <Link to="/browse/JHS">Enter JHS <ChevronRight className="ml-2 h-4 w-4 group-hover:translate-x-1" /></Link>
-              </Button>
-            </CardFooter>
-          </Card>
-          <Card className="hover:shadow-xl transition-all hover:-translate-y-1.5 border-primary/20">
-            <CardHeader>
-              <Library className="h-10 w-10 text-primary mb-2" />
-              <CardTitle>SHS Portal</CardTitle>
-              <CardDescription>WASSCE standard repository.</CardDescription>
-            </CardHeader>
-            <CardFooter>
-              <Button variant="ghost" className="w-full group" asChild>
-                <Link to="/browse/SHS">Enter SHS <ChevronRight className="ml-2 h-4 w-4 group-hover:translate-x-1" /></Link>
-              </Button>
-            </CardFooter>
-          </Card>
-          <Card className="hover:shadow-xl transition-all hover:-translate-y-1.5 border-primary/5">
-            <CardHeader>
-              <Users className="h-10 w-10 text-primary mb-2" />
-              <CardTitle>Private Portal</CardTitle>
-              <CardDescription>NOV/DEC candidate specialist portal.</CardDescription>
-            </CardHeader>
-            <CardFooter>
-              <Button variant="ghost" className="w-full group" asChild>
-                <Link to="/browse/NOVDEC">Enter Private <ChevronRight className="ml-2 h-4 w-4 group-hover:translate-x-1" /></Link>
-              </Button>
-            </CardFooter>
-          </Card>
-        </div>
-        <section className="mb-16">
-          <div className="flex justify-between items-end mb-8">
-            <div className="space-y-1">
-              <h2 className="text-3xl font-bold flex items-center gap-2">
-                <Trophy className="h-8 w-8 text-yellow-500" /> Top Achievers
-              </h2>
-              <p className="text-muted-foreground">National student rankings based on papers solved.</p>
-            </div>
-            <Button variant="outline" asChild><Link to="/leaderboard">View Rankings</Link></Button>
-          </div>
-          {topStudents.length > 0 ? (
-            <Card>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="w-[80px]">Rank</TableHead>
-                    <TableHead>Student</TableHead>
-                    <TableHead className="hidden md:table-cell">Papers Solved</TableHead>
-                    <TableHead className="text-right">Streak</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {topStudents.map((student) => (
-                    <TableRow key={student.id} className="cursor-pointer hover:bg-muted/50 transition-colors" onClick={() => navigate('/leaderboard')}>
-                      <TableCell className="font-bold text-lg">#{student.rank}</TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-3">
-                          <Avatar className="h-8 w-8">
-                            <AvatarImage src={student.avatar} />
-                            <AvatarFallback>{student.name[0]}</AvatarFallback>
-                          </Avatar>
-                          <span className="font-medium">{student.name}</span>
-                        </div>
-                      </TableCell>
-                      <TableCell className="hidden md:table-cell">{student.papersSolved}</TableCell>
-                      <TableCell className="text-right">
-                        <Badge variant="secondary" className="bg-orange-100 text-orange-700 ml-auto w-fit">
-                          <Zap className="h-3 w-3 fill-current" /> {student.streak}d
-                        </Badge>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </Card>
-          ) : (
-            <Card className="border-dashed border-2 py-10 bg-muted/20">
-              <CardContent className="flex flex-col items-center text-center gap-4">
-                <div className="p-4 bg-background rounded-full shadow-sm">
-                  <Sparkles className="h-8 w-8 text-primary" />
-                </div>
-                <div className="space-y-1 max-w-md">
-                  <h3 className="text-xl font-bold">Claim Your Spot</h3>
-                  <p className="text-muted-foreground italic text-sm">
-                    "The Hall of Fame is waiting for its first achiever. Start solving papers to claim your spot!"
-                  </p>
-                </div>
-                <Button size="sm" asChild className="mt-2">
-                  <Link to="/browse/JHS">Start Practice Now</Link>
-                </Button>
-              </CardContent>
-            </Card>
-          )}
-        </section>
-        <section className="bg-muted/30 rounded-2xl p-8 border">
-          <div className="flex justify-between items-center mb-8">
-            <h2 className="text-3xl font-bold flex items-center gap-3">
-              <Clock className="h-8 w-8 text-primary" /> Recent Record Releases
-            </h2>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {latestReleases.map((q) => {
-              const pType = getPaperTypeTag(q.title);
-              return (
-                <div
-                  key={q.id}
-                  className="flex items-center gap-4 p-4 bg-background rounded-xl border hover:border-primary/50 hover:shadow-md transition-all cursor-pointer group"
-                  onClick={() => navigate(`/question/${q.id}`)}
-                >
-                  <div className="p-2 bg-muted rounded-md group-hover:bg-primary/10 transition-colors">
-                    <FileText className="h-5 w-5 text-primary" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="font-semibold text-sm truncate">{q.title}</p>
-                    <div className="flex items-center gap-2 mt-1">
-                      {pType && <Badge variant="secondary" className="text-[8px] h-3 px-1">{pType}</Badge>}
-                      <Badge variant="outline" className="text-[8px] h-3 px-1 uppercase">{q.level}</Badge>
-                      <span className="text-[10px] text-muted-foreground">{q.year}</span>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+        <Card>
+          <CardHeader>
+            <BookOpen className="h-10 w-10 text-primary mb-2" />
+            <CardTitle>BECE Portal</CardTitle>
+            <CardDescription>Comprehensive JHS preparation.</CardDescription>
+          </CardHeader>
+          <CardFooter><Button variant="ghost" className="w-full" asChild><Link to="/browse/JHS">Enter JHS <ChevronRight className="ml-2 h-4 w-4" /></Link></Button></CardFooter>
+        </Card>
+        <Card>
+          <CardHeader>
+            <Library className="h-10 w-10 text-primary mb-2" />
+            <CardTitle>WASSCE Portal</CardTitle>
+            <CardDescription>Official SHS exam archives.</CardDescription>
+          </CardHeader>
+          <CardFooter><Button variant="ghost" className="w-full" asChild><Link to="/browse/SHS">Enter SHS <ChevronRight className="ml-2 h-4 w-4" /></Link></Button></CardFooter>
+        </Card>
+        <Card>
+          <CardHeader>
+            <Trophy className="h-10 w-10 text-primary mb-2" />
+            <CardTitle>Hall of Fame</CardTitle>
+            <CardDescription>Top performing students ranking.</CardDescription>
+          </CardHeader>
+          <CardFooter><Button variant="ghost" className="w-full" asChild><Link to="/leaderboard">View Rankings <ChevronRight className="ml-2 h-4 w-4" /></Link></Button></CardFooter>
+        </Card>
       </div>
+      <section className="bg-muted/30 rounded-2xl p-8 border">
+        <h2 className="text-2xl font-bold mb-8 flex items-center gap-2"><FileText className="h-6 w-6 text-primary" /> Recent Record Releases</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {latest.map((q) => (
+            <div key={q.id} className="p-4 bg-background border rounded-xl hover:border-primary transition-all cursor-pointer flex items-center gap-4" onClick={() => navigate(`/question/${q.id}`)}>
+              <FileText className="h-5 w-5 text-primary" />
+              <div className="min-w-0 flex-1">
+                <p className="font-bold text-sm truncate">{q.title}</p>
+                <div className="flex gap-2 mt-1"><Badge variant="outline" className="text-[8px]">{q.level}</Badge><span className="text-[10px]">{q.year}</span></div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
     </AppLayout>
   );
 }
