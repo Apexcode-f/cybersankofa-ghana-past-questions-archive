@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { Navigate, Link, useNavigate } from 'react-router-dom';
+import { useShallow } from 'zustand/react/shallow';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { useAuthStore } from '@/store/use-auth-store';
 import { useArchiveStore } from '@/store/use-archive-store';
@@ -20,11 +21,10 @@ import {
 } from 'lucide-react';
 export function DashboardPage() {
   const navigate = useNavigate();
-  const user = useAuthStore(s => s.user);
-  const userEmail = user?.email;
-  const userName = user?.name;
-  const savedQuestionIds = useAuthStore(s => s.savedQuestions);
-  const questions = useArchiveStore(s => s.questions);
+  const userEmail = useAuthStore(s => s.user?.email);
+  const userName = useAuthStore(s => s.user?.name);
+  const savedQuestionIds = useAuthStore(useShallow(s => s.savedQuestions));
+  const questions = useArchiveStore(useShallow(s => s.questions));
   const savedQuestions = useMemo(() => {
     return questions.filter((q) => savedQuestionIds?.includes(q.id));
   }, [savedQuestionIds, questions]);
@@ -34,7 +34,7 @@ export function DashboardPage() {
   }
   const stats = [
     { label: 'Papers Accessed', value: '24', icon: FileText, color: 'text-blue-500' },
-    { label: 'Saved Records', value: savedQuestions.length, icon: Bookmark, color: 'text-primary' },
+    { label: 'Saved Records', value: savedQuestions.length.toString(), icon: Bookmark, color: 'text-primary' },
     { label: 'Current Rank', value: '#42', icon: Trophy, color: 'text-yellow-600', link: '/leaderboard' },
     { label: 'Prep Score', value: '82%', icon: TrendingUp, color: 'text-green-500' },
   ];

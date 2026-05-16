@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useShallow } from 'zustand/react/shallow';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { Card, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -9,7 +10,7 @@ import { useArchiveStore } from '@/store/use-archive-store';
 import { SEO } from '@/components/SEO';
 export function HomePage() {
   const navigate = useNavigate();
-  const questions = useArchiveStore(s => s.questions);
+  const questions = useArchiveStore(useShallow(s => s.questions));
   const latest = useMemo(() => questions.slice(0, 6), [questions]);
   return (
     <AppLayout hideSidebar>

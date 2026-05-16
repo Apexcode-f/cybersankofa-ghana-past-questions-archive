@@ -1,9 +1,10 @@
 import React, { useState, useMemo } from 'react';
 import { Navigate } from 'react-router-dom';
+import { useShallow } from 'zustand/react/shallow';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { useAuthStore } from '@/store/use-auth-store';
 import { useArchiveStore, AcademicLevel } from '@/store/use-archive-store';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
@@ -13,7 +14,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { SEO } from '@/components/SEO';
 import { toast } from 'sonner';
@@ -21,30 +22,21 @@ import {
   PlusCircle,
   ShieldCheck,
   Search,
-  Users,
-  Zap,
-  CheckCircle2,
   Pencil,
-  Trash2,
-  Key,
-  BookOpen,
-  Layers,
-  Inbox
+  Trash2
 } from 'lucide-react';
 import { Question } from '@/data/mockArchive';
-import { MOCK_ADMIN_USERS, USER_KPI_STATS } from '@/data/mockUsers';
+import { MOCK_ADMIN_USERS } from '@/data/mockUsers';
 export function AdminPage() {
-  const user = useAuthStore(s => s.user);
-  const userEmail = user?.email;
-  const questions = useArchiveStore(s => s.questions);
-  const subjects = useArchiveStore(s => s.subjects);
+  const userEmail = useAuthStore(s => s.user?.email);
+  const questions = useArchiveStore(useShallow(s => s.questions));
+  const subjects = useArchiveStore(useShallow(s => s.subjects));
   const addQuestion = useArchiveStore(s => s.addQuestion);
   const updateQuestion = useArchiveStore(s => s.updateQuestion);
   const deleteQuestion = useArchiveStore(s => s.deleteQuestion);
   const addSubject = useArchiveStore(s => s.addSubject);
   const deleteSubject = useArchiveStore(s => s.deleteSubject);
   const [archiveSearch, setArchiveSearch] = useState('');
-  const [userSearch, setUserSearch] = useState('');
   const [newSubjectName, setNewSubjectName] = useState('');
   const [newSubjectLevel, setNewSubjectLevel] = useState<AcademicLevel>('SHS');
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
@@ -71,13 +63,6 @@ export function AdminPage() {
       q.year.toString().includes(search)
     );
   }, [questions, archiveSearch]);
-  const filteredUsers = useMemo(() => {
-    const search = userSearch.toLowerCase();
-    return MOCK_ADMIN_USERS.filter(u =>
-      u.name.toLowerCase().includes(search) ||
-      u.email.toLowerCase().includes(search)
-    );
-  }, [userSearch]);
   if (userEmail !== 'admin@example.com') {
     return <Navigate to="/" replace />;
   }
@@ -125,10 +110,6 @@ export function AdminPage() {
     addQuestion(newQ);
     toast.success('Question Archived Successfully');
     setFormData(prev => ({ ...prev, subject: '', title: '', content: '', answers: '' }));
-  };
-  const handleEditClick = (q: Question) => {
-    setEditFormData({ ...q });
-    setIsEditDialogOpen(true);
   };
   const handleUpdate = () => {
     if (editFormData) {
@@ -189,7 +170,7 @@ export function AdminPage() {
                         </TableCell>
                         <TableCell className="text-right">
                           <div className="flex justify-end gap-2">
-                            <Button variant="ghost" size="icon" onClick={() => handleEditClick(q)} className="h-8 w-8"><Pencil className="h-4 w-4" /></Button>
+                            <Button variant="ghost" size="icon" onClick={() => { setEditFormData({ ...q }); setIsEditDialogOpen(true); }} className="h-8 w-8"><Pencil className="h-4 w-4" /></Button>
                             <Button variant="ghost" size="icon" onClick={() => { setDeletingQuestionId(q.id); setIsDeleteDialogOpen(true); }} className="h-8 w-8 text-destructive"><Trash2 className="h-4 w-4" /></Button>
                           </div>
                         </TableCell>
@@ -202,9 +183,7 @@ export function AdminPage() {
           </TabsContent>
           <TabsContent value="add">
             <Card className="max-w-4xl mx-auto">
-              <CardHeader>
-                <CardTitle>Publish New Paper</CardTitle>
-              </CardHeader>
+              <CardHeader><CardTitle>Publish New Paper</CardTitle></CardHeader>
               <CardContent>
                 <form onSubmit={handleSubmitPaper} className="space-y-6">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
