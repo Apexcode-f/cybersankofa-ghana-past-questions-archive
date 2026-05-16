@@ -13,8 +13,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription } from "@/components/ui/alert-dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { SEO } from '@/components/SEO';
 import { toast } from 'sonner';
@@ -291,7 +291,10 @@ export function AdminPage() {
         </Tabs>
         <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
           <DialogContent className="max-w-4xl">
-            <DialogHeader><DialogTitle>Edit Record</DialogTitle></DialogHeader>
+            <DialogHeader>
+              <DialogTitle>Edit Record</DialogTitle>
+              <DialogDescription>Make changes to the record here. Click save when you're done.</DialogDescription>
+            </DialogHeader>
             {editFormData && (
               <div className="space-y-4 py-4">
                 <Input value={editFormData.title} onChange={(e) => setEditFormData({...editFormData, title: e.target.value})} />
@@ -304,7 +307,10 @@ export function AdminPage() {
         </Dialog>
         <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
           <AlertDialogContent>
-            <AlertDialogHeader><AlertDialogTitle>Delete Permanently?</AlertDialogTitle></AlertDialogHeader>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Delete Permanently?</AlertDialogTitle>
+              <AlertDialogDescription>This action cannot be undone. This will permanently delete the record.</AlertDialogDescription>
+            </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel>Cancel</AlertDialogCancel>
               <AlertDialogAction onClick={() => { if (deletingQuestionId) deleteQuestion(deletingQuestionId); setIsDeleteDialogOpen(false); toast.success('Purged'); }} className="bg-destructive">Delete</AlertDialogAction>
