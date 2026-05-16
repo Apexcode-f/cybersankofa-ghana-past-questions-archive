@@ -5,7 +5,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
-import { Trophy, Search, Zap, UserX } from 'lucide-react';
+import { Trophy, Search, Zap, UserX, Sparkles } from 'lucide-react';
 import { SEO } from '@/components/SEO';
 import { LEADERBOARD_DATA } from '@/data/mockLeaderboard';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -15,10 +15,11 @@ export function LeaderboardPage() {
     return LEADERBOARD_DATA.filter(s => s.name.toLowerCase().includes(search.toLowerCase()));
   }, [search]);
   const podium = useMemo(() => LEADERBOARD_DATA.slice(0, 3), []);
-  const rest = filteredData.filter(s => s.rank > 3);
+  const rest = useMemo(() => filteredData.filter(s => s.rank > 3), [filteredData]);
+  const hasData = LEADERBOARD_DATA.length > 0;
   return (
     <AppLayout hideSidebar>
-      <SEO 
+      <SEO
         title="National Academic Rankings | Hall of Fame"
         description="Celebrate the top performing students in Ghana. See who is leading the national rankings for exam preparation and archive mastery."
       />
@@ -32,66 +33,74 @@ export function LeaderboardPage() {
             Honoring the students who have mastered the most exam papers this season.
           </p>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-end max-w-5xl mx-auto px-4">
-          {/* 2nd Place */}
-          <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.2 }} className="order-2 md:order-1">
-            <Card className="h-fit bg-muted/20 border-slate-300">
-              <CardContent className="pt-6 text-center space-y-4">
-                <div className="relative inline-block">
-                  <Avatar className="h-24 w-24 border-4 border-slate-300 shadow-xl mx-auto">
-                    <AvatarImage src={podium[1].avatar} />
-                    <AvatarFallback>{podium[1].name[0]}</AvatarFallback>
-                  </Avatar>
-                  <div className="absolute -bottom-2 -right-2 bg-slate-300 text-slate-800 rounded-full h-8 w-8 flex items-center justify-center font-bold border-2 border-background">2</div>
-                </div>
-                <div className="space-y-1">
-                  <h3 className="text-xl font-bold">{podium[1].name}</h3>
-                  <p className="text-sm text-muted-foreground font-medium">{podium[1].papersSolved} Papers</p>
-                </div>
-              </CardContent>
-            </Card>
-          </motion.div>
-          {/* 1st Place */}
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring", stiffness: 100 }} className="order-1 md:order-2">
-            <Card className="h-fit bg-yellow-50/50 border-yellow-500 md:scale-110 shadow-2xl relative z-10">
-              <div className="absolute -top-6 left-1/2 -translate-x-1/2 bg-yellow-500 text-white p-2 rounded-full">
-                <Trophy className="h-6 w-6" />
-              </div>
-              <CardContent className="pt-10 text-center space-y-4">
-                <div className="relative inline-block">
-                  <Avatar className="h-32 w-32 border-4 border-yellow-500 shadow-xl mx-auto">
-                    <AvatarImage src={podium[0].avatar} />
-                    <AvatarFallback>{podium[0].name[0]}</AvatarFallback>
-                  </Avatar>
-                  <div className="absolute -bottom-2 -right-2 bg-yellow-500 text-white rounded-full h-10 w-10 flex items-center justify-center font-bold border-2 border-background text-lg">1</div>
-                </div>
-                <div className="space-y-1">
-                  <h3 className="text-2xl font-bold">{podium[0].name}</h3>
-                  <p className="text-md text-yellow-700 font-bold uppercase tracking-widest">{podium[0].papersSolved} Papers Solved</p>
-                  <Badge className="bg-yellow-500">{podium[0].avgScore}% Accuracy</Badge>
-                </div>
-              </CardContent>
-            </Card>
-          </motion.div>
-          {/* 3rd Place */}
-          <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.3 }} className="order-3 md:order-3">
-            <Card className="h-fit bg-muted/20 border-orange-300">
-              <CardContent className="pt-6 text-center space-y-4">
-                <div className="relative inline-block">
-                  <Avatar className="h-24 w-24 border-4 border-orange-300 shadow-xl mx-auto">
-                    <AvatarImage src={podium[2].avatar} />
-                    <AvatarFallback>{podium[2].name[0]}</AvatarFallback>
-                  </Avatar>
-                  <div className="absolute -bottom-2 -right-2 bg-orange-300 text-orange-800 rounded-full h-8 w-8 flex items-center justify-center font-bold border-2 border-background">3</div>
-                </div>
-                <div className="space-y-1">
-                  <h3 className="text-xl font-bold">{podium[2].name}</h3>
-                  <p className="text-sm text-muted-foreground font-medium">{podium[2].papersSolved} Papers</p>
-                </div>
-              </CardContent>
-            </Card>
-          </motion.div>
-        </div>
+        {hasData && podium.length > 0 && (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-end max-w-5xl mx-auto px-4">
+            {/* 2nd Place */}
+            {podium[1] && (
+              <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.2 }} className="order-2 md:order-1">
+                <Card className="h-fit bg-muted/20 border-slate-300">
+                  <CardContent className="pt-6 text-center space-y-4">
+                    <div className="relative inline-block">
+                      <Avatar className="h-24 w-24 border-4 border-slate-300 shadow-xl mx-auto">
+                        <AvatarImage src={podium[1].avatar} />
+                        <AvatarFallback>{podium[1].name[0]}</AvatarFallback>
+                      </Avatar>
+                      <div className="absolute -bottom-2 -right-2 bg-slate-300 text-slate-800 rounded-full h-8 w-8 flex items-center justify-center font-bold border-2 border-background">2</div>
+                    </div>
+                    <div className="space-y-1">
+                      <h3 className="text-xl font-bold">{podium[1].name}</h3>
+                      <p className="text-sm text-muted-foreground font-medium">{podium[1].papersSolved} Papers</p>
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            )}
+            {/* 1st Place */}
+            {podium[0] && (
+              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring", stiffness: 100 }} className="order-1 md:order-2">
+                <Card className="h-fit bg-yellow-50/50 border-yellow-500 md:scale-110 shadow-2xl relative z-10">
+                  <div className="absolute -top-6 left-1/2 -translate-x-1/2 bg-yellow-500 text-white p-2 rounded-full">
+                    <Trophy className="h-6 w-6" />
+                  </div>
+                  <CardContent className="pt-10 text-center space-y-4">
+                    <div className="relative inline-block">
+                      <Avatar className="h-32 w-32 border-4 border-yellow-500 shadow-xl mx-auto">
+                        <AvatarImage src={podium[0].avatar} />
+                        <AvatarFallback>{podium[0].name[0]}</AvatarFallback>
+                      </Avatar>
+                      <div className="absolute -bottom-2 -right-2 bg-yellow-500 text-white rounded-full h-10 w-10 flex items-center justify-center font-bold border-2 border-background text-lg">1</div>
+                    </div>
+                    <div className="space-y-1">
+                      <h3 className="text-2xl font-bold">{podium[0].name}</h3>
+                      <p className="text-md text-yellow-700 font-bold uppercase tracking-widest">{podium[0].papersSolved} Papers Solved</p>
+                      <Badge className="bg-yellow-500">{podium[0].avgScore}% Accuracy</Badge>
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            )}
+            {/* 3rd Place */}
+            {podium[2] && (
+              <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.3 }} className="order-3 md:order-3">
+                <Card className="h-fit bg-muted/20 border-orange-300">
+                  <CardContent className="pt-6 text-center space-y-4">
+                    <div className="relative inline-block">
+                      <Avatar className="h-24 w-24 border-4 border-orange-300 shadow-xl mx-auto">
+                        <AvatarImage src={podium[2].avatar} />
+                        <AvatarFallback>{podium[2].name[0]}</AvatarFallback>
+                      </Avatar>
+                      <div className="absolute -bottom-2 -right-2 bg-orange-300 text-orange-800 rounded-full h-8 w-8 flex items-center justify-center font-bold border-2 border-background">3</div>
+                    </div>
+                    <div className="space-y-1">
+                      <h3 className="text-xl font-bold">{podium[2].name}</h3>
+                      <p className="text-sm text-muted-foreground font-medium">{podium[2].papersSolved} Papers</p>
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            )}
+          </div>
+        )}
         <div className="space-y-6">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             <h2 className="text-2xl font-bold">Standard Rankings</h2>
@@ -102,6 +111,7 @@ export function LeaderboardPage() {
                 className="pl-9"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
+                disabled={!hasData}
               />
             </div>
           </div>
@@ -118,7 +128,21 @@ export function LeaderboardPage() {
               </TableHeader>
               <TableBody>
                 <AnimatePresence mode="popLayout">
-                  {rest.length > 0 ? (
+                  {!hasData ? (
+                    <TableRow>
+                      <TableCell colSpan={5} className="h-64 text-center">
+                        <div className="flex flex-col items-center gap-4 text-muted-foreground max-w-sm mx-auto">
+                          <div className="p-4 bg-muted rounded-full">
+                            <Sparkles className="h-8 w-8 text-primary" />
+                          </div>
+                          <div className="space-y-1">
+                            <h3 className="text-lg font-bold text-foreground">The Hall of Fame is Waiting</h3>
+                            <p className="text-sm">Be the first student to claim a spot in the national rankings! Start solving papers in the archive to begin your climb.</p>
+                          </div>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ) : rest.length > 0 ? (
                     rest.map((student, i) => (
                       <motion.tr
                         layout

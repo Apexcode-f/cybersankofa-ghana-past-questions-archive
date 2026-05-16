@@ -1,17 +1,16 @@
 import React, { useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AppLayout } from '@/components/layout/AppLayout';
-import { Card, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardDescription, CardFooter, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { BookOpen, ChevronRight, Clock, Users, FileText, Trophy, Zap, Library } from 'lucide-react';
+import { BookOpen, ChevronRight, Clock, Users, FileText, Trophy, Zap, Library, Sparkles } from 'lucide-react';
 import { useArchiveStore } from '@/store/use-archive-store';
 import { useShallow } from 'zustand/react/shallow';
 import { LEADERBOARD_DATA } from '@/data/mockLeaderboard';
 import { SEO } from '@/components/SEO';
-import { motion } from 'framer-motion';
 export function HomePage() {
   const navigate = useNavigate();
   const questions = useArchiveStore(useShallow(s => s.questions));
@@ -29,7 +28,7 @@ export function HomePage() {
   };
   return (
     <AppLayout hideSidebar>
-      <SEO 
+      <SEO
         title="Free BECE & WASSCE Past Questions Archive"
         description="Access the ultimate digital repository for Ghanaian students. High-fidelity past questions with marking schemes for JHS, SHS, and Private Candidates."
         keywords="BECE 2024, WASSCE Ghana, NOV/DEC past questions, Ghana education portal, WAEC archives"
@@ -99,40 +98,59 @@ export function HomePage() {
             </div>
             <Button variant="outline" asChild><Link to="/leaderboard">View Rankings</Link></Button>
           </div>
-          <Card>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="w-[80px]">Rank</TableHead>
-                  <TableHead>Student</TableHead>
-                  <TableHead className="hidden md:table-cell">Papers Solved</TableHead>
-                  <TableHead className="text-right">Streak</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {topStudents.map((student) => (
-                  <TableRow key={student.id} className="cursor-pointer hover:bg-muted/50 transition-colors" onClick={() => navigate('/leaderboard')}>
-                    <TableCell className="font-bold text-lg">#{student.rank}</TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-3">
-                        <Avatar className="h-8 w-8">
-                          <AvatarImage src={student.avatar} />
-                          <AvatarFallback>{student.name[0]}</AvatarFallback>
-                        </Avatar>
-                        <span className="font-medium">{student.name}</span>
-                      </div>
-                    </TableCell>
-                    <TableCell className="hidden md:table-cell">{student.papersSolved}</TableCell>
-                    <TableCell className="text-right">
-                      <Badge variant="secondary" className="bg-orange-100 text-orange-700 ml-auto w-fit">
-                        <Zap className="h-3 w-3 fill-current" /> {student.streak}d
-                      </Badge>
-                    </TableCell>
+          {topStudents.length > 0 ? (
+            <Card>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="w-[80px]">Rank</TableHead>
+                    <TableHead>Student</TableHead>
+                    <TableHead className="hidden md:table-cell">Papers Solved</TableHead>
+                    <TableHead className="text-right">Streak</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </Card>
+                </TableHeader>
+                <TableBody>
+                  {topStudents.map((student) => (
+                    <TableRow key={student.id} className="cursor-pointer hover:bg-muted/50 transition-colors" onClick={() => navigate('/leaderboard')}>
+                      <TableCell className="font-bold text-lg">#{student.rank}</TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-3">
+                          <Avatar className="h-8 w-8">
+                            <AvatarImage src={student.avatar} />
+                            <AvatarFallback>{student.name[0]}</AvatarFallback>
+                          </Avatar>
+                          <span className="font-medium">{student.name}</span>
+                        </div>
+                      </TableCell>
+                      <TableCell className="hidden md:table-cell">{student.papersSolved}</TableCell>
+                      <TableCell className="text-right">
+                        <Badge variant="secondary" className="bg-orange-100 text-orange-700 ml-auto w-fit">
+                          <Zap className="h-3 w-3 fill-current" /> {student.streak}d
+                        </Badge>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </Card>
+          ) : (
+            <Card className="border-dashed border-2 py-10 bg-muted/20">
+              <CardContent className="flex flex-col items-center text-center gap-4">
+                <div className="p-4 bg-background rounded-full shadow-sm">
+                  <Sparkles className="h-8 w-8 text-primary" />
+                </div>
+                <div className="space-y-1 max-w-md">
+                  <h3 className="text-xl font-bold">Claim Your Spot</h3>
+                  <p className="text-muted-foreground italic text-sm">
+                    "The Hall of Fame is waiting for its first achiever. Start solving papers to claim your spot!"
+                  </p>
+                </div>
+                <Button size="sm" asChild className="mt-2">
+                  <Link to="/browse/JHS">Start Practice Now</Link>
+                </Button>
+              </CardContent>
+            </Card>
+          )}
         </section>
         <section className="bg-muted/30 rounded-2xl p-8 border">
           <div className="flex justify-between items-center mb-8">

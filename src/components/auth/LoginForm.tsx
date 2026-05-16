@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAuthStore } from '@/store/use-auth-store';
-import { Loader2, Info } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 const loginSchema = z.object({
   email: z.string().email('Please enter a valid academic email address'),
@@ -21,8 +21,6 @@ const signupSchema = z.object({
   message: "Passwords don't match",
   path: ["confirmPassword"],
 });
-type LoginFormValues = z.infer<typeof loginSchema>;
-type SignupFormValues = z.infer<typeof signupSchema>;
 interface LoginFormProps {
   onSuccess?: () => void;
   mode?: 'login' | 'signup';
@@ -127,18 +125,6 @@ export function LoginForm({ onSuccess, mode = 'login' }: LoginFormProps) {
           isSignup ? 'Create Academic Account' : 'Sign In to Dashboard'
         )}
       </Button>
-      {!isSignup && (
-        <div className="p-3 bg-muted/50 rounded-lg flex items-start gap-2 border border-border">
-          <div className="h-4 w-4 mt-0.5 shrink-0 flex items-center justify-center">
-             <Info className="h-3 w-3 text-primary" />
-          </div>
-          <div className="text-[10px] text-muted-foreground leading-tight">
-            <p className="font-bold text-foreground mb-1 uppercase tracking-wider">Demo Credentials</p>
-            <p>Admin: <span className="font-mono bg-background px-1 border select-all">admin@example.com</span> / password</p>
-            <p>Student: <span className="font-mono bg-background px-1 border select-all">test@student.edu</span> / password</p>
-          </div>
-        </div>
-      )}
     </form>
   );
 }
