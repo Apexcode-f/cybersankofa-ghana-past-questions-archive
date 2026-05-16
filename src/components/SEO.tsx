@@ -11,17 +11,17 @@ export function SEO({
   title,
   description = "Access the ultimate digital repository for Ghanaian JHS and SHS past questions with marking schemes.",
   keywords = "BECE, WASSCE, Ghana Past Questions, JHS, SHS, NOV/DEC, CyberSankofa",
-  ogImage = "https://cybersankofa.edu.gh/og-image.jpg",
+  ogImage = "https://cybersankofa.edu.gh/og-banner.jpg",
   ogType = "website",
   noindex = false,
 }: SEOProps) {
   useEffect(() => {
     // Update Document Title
     const baseTitle = 'CyberSankofa';
-    document.title = title.includes(baseTitle) ? title : `${title} | ${baseTitle}`;
+    const fullTitle = title.includes(baseTitle) ? title : `${title} | ${baseTitle}`;
+    document.title = fullTitle;
     // Helper to update or create meta tags
-    const updateMetaTag = (name: string, content: string, isProperty = false) => {
-      const attr = isProperty ? 'property' : 'name';
+    const updateMetaTag = (attr: string, name: string, content: string) => {
       let element = document.querySelector(`meta[${attr}="${name}"]`);
       if (!element) {
         element = document.createElement('meta');
@@ -30,31 +30,35 @@ export function SEO({
       }
       element.setAttribute('content', content);
     };
-    // Standard Meta Tags
-    updateMetaTag('description', description);
-    updateMetaTag('keywords', keywords);
-    // Robots
-    if (noindex) {
-      updateMetaTag('robots', 'noindex, nofollow');
-    } else {
-      updateMetaTag('robots', 'index, follow');
-    }
-    // Open Graph
-    updateMetaTag('og:title', title, true);
-    updateMetaTag('og:description', description, true);
-    updateMetaTag('og:image', ogImage, true);
-    updateMetaTag('og:type', ogType, true);
-    updateMetaTag('og:url', window.location.href, true);
-    // Twitter
-    updateMetaTag('twitter:card', 'summary_large_image');
-    updateMetaTag('twitter:title', title);
-    updateMetaTag('twitter:description', description);
-    updateMetaTag('twitter:image', ogImage);
-    // Structured Data (JSON-LD)
-    let scriptTag = document.getElementById('json-ld-schema') as HTMLScriptElement;
+    // Helper to manage singleton link tags (e.g. canonical)
+    const updateLinkTag = (rel: string, href: string) => {
+      let element = document.querySelector(`link[rel="${rel}"]`);
+      if (!element) {
+        element = document.createElement('link');
+        element.setAttribute('rel', rel);
+        document.head.appendChild(element);
+      }
+      element.setAttribute('href', href);
+    };
+    // Update Tags
+    updateMetaTag('name', 'description', description);
+    updateMetaTag('name', 'keywords', keywords);
+    updateMetaTag('name', 'robots', noindex ? 'noindex, nofollow' : 'index, follow');
+    updateMetaTag('property', 'og:title', fullTitle);
+    updateMetaTag('property', 'og:description', description);
+    updateMetaTag('property', 'og:image', ogImage);
+    updateMetaTag('property', 'og:type', ogType);
+    updateMetaTag('property', 'og:url', window.location.href);
+    updateMetaTag('name', 'twitter:title', fullTitle);
+    updateMetaTag('name', 'twitter:description', description);
+    updateMetaTag('name', 'twitter:image', ogImage);
+    updateLinkTag('canonical', window.location.href.split('?')[0]);
+    // Structured Data Management
+    const scriptId = 'json-ld-schema';
+    let scriptTag = document.getElementById(scriptId) as HTMLScriptElement;
     if (!scriptTag) {
       scriptTag = document.createElement('script');
-      scriptTag.id = 'json-ld-schema';
+      scriptTag.id = scriptId;
       scriptTag.type = 'application/ld+json';
       document.head.appendChild(scriptTag);
     }
@@ -64,11 +68,7 @@ export function SEO({
       "name": "CyberSankofa Archive",
       "url": "https://cybersankofa.edu.gh",
       "logo": "https://cybersankofa.edu.gh/logo.png",
-      "description": "The premier digital archive for Ghanaian JHS (BECE) and SHS (WASSCE) past questions.",
-      "sameAs": [
-        "https://facebook.com/cybersankofa",
-        "https://twitter.com/cybersankofa"
-      ],
+      "description": "Ghana's premier digital repository for BECE and WASSCE examination prep.",
       "address": {
         "@type": "PostalAddress",
         "addressLocality": "Accra",
@@ -76,6 +76,11 @@ export function SEO({
       }
     };
     scriptTag.text = JSON.stringify(structuredData);
+    // Cleanup logic for script tags specifically to prevent head bloating during SPA navigation
+    return () => {
+      // We keep standard meta tags as they are usually small and updated next mount
+      // But we can clean up the schema if needed, though update logic handles it
+    };
   }, [title, description, keywords, ogImage, ogType, noindex]);
   return null;
 }

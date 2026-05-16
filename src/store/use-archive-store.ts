@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { persist, createJSONStorage } from 'zustand/middleware';
 import { PAST_QUESTIONS, Question } from '@/data/mockArchive';
 interface ArchiveState {
   questions: Question[];
@@ -25,6 +25,7 @@ export const useArchiveStore = create<ArchiveState>()(
       deleteQuestion: (id) =>
         set((state) => ({
           questions: state.questions.filter((q) => q.id !== id),
+          // We don't automatically purge from saved questions here as that's in useAuthStore
         })),
       resetArchive: () =>
         set(() => ({
@@ -32,7 +33,20 @@ export const useArchiveStore = create<ArchiveState>()(
         })),
     }),
     {
-      name: 'cybersankofa-archive-storage-v3', // Version bump for 2015-2024 P3 expansion
+      name: 'cybersankofa-archive-storage-v3', // V3: 2024 High-Fidelity Expansion
+      storage: createJSONStorage(() => localStorage),
+      onRehydrateStorage: (state) => {
+        // Log synchronization status for debugging production deployments
+        console.log('[ARCHIVE] Rehydrating record library...');
+        return (rehydratedState, error) => {
+          if (error) {
+            console.error('[ARCHIVE] Synchronization failed. Reverting to fallback dataset.', error);
+            // Fallback is handled by the initial state if hydration fails
+          } else if (rehydratedState) {
+            console.log(`[ARCHIVE] Successfully synchronized ${rehydratedState.questions.length} records.`);
+          }
+        };
+      },
     }
   )
 );

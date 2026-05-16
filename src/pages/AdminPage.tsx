@@ -47,10 +47,11 @@ export function AdminPage() {
   const [deletingQuestionId, setDeletingQuestionId] = useState<string | null>(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [editFormData, setEditFormData] = useState<Question | null>(null);
+  const currentYear = new Date().getFullYear();
   const [formData, setFormData] = useState({
     level: 'SHS' as AcademicLevel,
     subject: '',
-    year: new Date().getFullYear(),
+    year: currentYear,
     title: '',
     content: '',
     answers: ''
@@ -59,16 +60,18 @@ export function AdminPage() {
     return SUBJECTS[formData.level] || [];
   }, [formData.level]);
   const filteredArchive = useMemo(() => {
+    const search = archiveSearch.toLowerCase();
     return questions.filter(q =>
-      q.title.toLowerCase().includes(archiveSearch.toLowerCase()) ||
-      q.subject.toLowerCase().includes(archiveSearch.toLowerCase()) ||
-      q.year.toString().includes(archiveSearch)
+      q.title.toLowerCase().includes(search) ||
+      q.subject.toLowerCase().includes(search) ||
+      q.year.toString().includes(search)
     );
   }, [questions, archiveSearch]);
   const filteredUsers = useMemo(() => {
+    const search = userSearch.toLowerCase();
     return MOCK_ADMIN_USERS.filter(u =>
-      u.name.toLowerCase().includes(userSearch.toLowerCase()) ||
-      u.email.toLowerCase().includes(userSearch.toLowerCase())
+      u.name.toLowerCase().includes(search) ||
+      u.email.toLowerCase().includes(search)
     );
   }, [userSearch]);
   if (userEmail !== 'admin@example.com') {
@@ -76,12 +79,16 @@ export function AdminPage() {
   }
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (formData.year < 1990 || formData.year > currentYear + 1) {
+      toast.error('Invalid Academic Year', { description: 'Please enter a year between 1990 and the near future.' });
+      return;
+    }
     if (!formData.subject || !formData.title || !formData.content) {
-      toast.error('Missing Fields');
+      toast.error('Missing Required Fields');
       return;
     }
     const newQ: Question = {
-      id: `admin-${Date.now()}`,
+      id: `admin-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
       level: formData.level,
       subject: formData.subject,
       year: Number(formData.year),
@@ -90,22 +97,34 @@ export function AdminPage() {
       answers: formData.answers
     };
     addQuestion(newQ);
-    toast.success('Question Archived');
-    setFormData({ level: 'SHS', subject: '', year: new Date().getFullYear(), title: '', content: '', answers: '' });
+    toast.success('Question Archived Successfully');
+    // Preserve level and year for bulk entry convenience
+    setFormData(prev => ({
+      ...prev,
+      subject: '',
+      title: '',
+      content: '',
+      answers: ''
+    }));
   };
   const handleLevelChange = (v: AcademicLevel) => {
     setFormData(p => ({ ...p, level: v, subject: '' }));
   };
   const handleEditClick = (q: Question) => {
-    setEditFormData(q);
+    // Deep copy to prevent accidental store mutation during local editing
+    setEditFormData(JSON.parse(JSON.stringify(q)));
     setIsEditDialogOpen(true);
   };
   const handleUpdate = () => {
     if (editFormData) {
+      if (editFormData.year < 1990 || editFormData.year > currentYear + 1) {
+        toast.error('Invalid Year');
+        return;
+      }
       updateQuestion(editFormData.id, editFormData);
       setIsEditDialogOpen(false);
       setEditFormData(null);
-      toast.success('Question Updated');
+      toast.success('Record Synchronized');
     }
   };
   const handleDeleteConfirm = () => {
@@ -113,12 +132,14 @@ export function AdminPage() {
       deleteQuestion(deletingQuestionId);
       setIsDeleteDialogOpen(false);
       setDeletingQuestionId(null);
-      toast.success('Question Deleted');
+      toast.success('Record Purged from Archive');
     }
   };
   const handleRestoreDefaults = () => {
     resetArchive();
-    toast.success('Archive Restored', { description: 'All records have been reset to high-fidelity defaults.' });
+    toast.success('Master Archive Restored', { 
+      description: 'System re-initialized with 2015-2024 high-fidelity BECE/WASSCE dataset.' 
+    });
   };
   return (
     <AppLayout hideSidebar>
@@ -130,7 +151,7 @@ export function AdminPage() {
       <div className="space-y-8">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div className="space-y-1">
-            <h1 className="text-3xl font-bold flex items-center gap-2">
+            <h1 className="text-3xl font-bold flex items-center gap-2 text-foreground">
               <ShieldCheck className="h-8 w-8 text-primary" /> Admin Control Panel
             </h1>
             <p className="text-muted-foreground">Manage global academic archives and marking schemes.</p>
@@ -138,41 +159,46 @@ export function AdminPage() {
           <div className="flex items-center gap-3">
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <Button variant="outline" size="sm" className="text-amber-600 border-amber-200 bg-amber-50/50 hover:bg-amber-50">
-                  <RefreshCw className="h-4 w-4 mr-2" /> Restore Defaults
-                </Button>
+                <button className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-amber-600 border border-amber-200 bg-amber-50/50 hover:bg-amber-50 rounded-md transition-colors">
+                  <RefreshCw className="h-4 w-4" /> Restore Defaults
+                </button>
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
                   <AlertDialogTitle className="flex items-center gap-2">
-                    <AlertTriangle className="h-5 w-5 text-amber-500" /> Confirm Restoration
+                    <AlertTriangle className="h-5 w-5 text-amber-500" /> Confirm Full Restoration
                   </AlertDialogTitle>
                   <AlertDialogDescription>
-                    This will wipe all custom changes and restore the 2015-2024 high-fidelity dataset. This action cannot be undone.
+                    This will wipe all custom modifications and recover the official 2015-2024 academic dataset across all levels (JHS, SHS, NOVDEC). This action is irreversible.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
                   <AlertDialogCancel>Cancel</AlertDialogCancel>
-                  <AlertDialogAction onClick={handleRestoreDefaults} className="bg-amber-600 hover:bg-amber-700">Restore Now</AlertDialogAction>
+                  <AlertDialogAction onClick={handleRestoreDefaults} className="bg-amber-600 hover:bg-amber-700">Restore Master Data</AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
             </AlertDialog>
-            <Badge variant="outline" className="px-4 py-1 text-sm bg-primary/5">System Status: Operational</Badge>
+            <Badge variant="outline" className="px-4 py-1 text-sm bg-primary/5 border-primary/20">System Status: Operational</Badge>
           </div>
         </div>
         <Tabs defaultValue="directory" className="w-full">
           <TabsList className="grid w-full md:w-[600px] grid-cols-3 mb-8">
             <TabsTrigger value="directory">Archive Directory</TabsTrigger>
-            <TabsTrigger value="add">Add Paper</TabsTrigger>
-            <TabsTrigger value="users">Users Overview</TabsTrigger>
+            <TabsTrigger value="add">Publish Paper</TabsTrigger>
+            <TabsTrigger value="users">Security & Users</TabsTrigger>
           </TabsList>
-          <TabsContent value="directory" className="space-y-6">
+          <TabsContent value="directory" className="space-y-6 focus:outline-none">
             <Card>
               <CardHeader className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <CardTitle className="text-lg">Full Archive Listing</CardTitle>
                 <div className="relative w-full md:w-80">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input placeholder="Search..." className="pl-9" value={archiveSearch} onChange={(e) => setArchiveSearch(e.target.value)} />
+                  <Input 
+                    placeholder="Filter records..." 
+                    className="pl-9" 
+                    value={archiveSearch} 
+                    onChange={(e) => setArchiveSearch(e.target.value)} 
+                  />
                 </div>
               </CardHeader>
               <div className="border-t overflow-x-auto">
@@ -189,16 +215,16 @@ export function AdminPage() {
                   <TableBody>
                     {filteredArchive.map((q) => (
                       <TableRow key={q.id}>
-                        <TableCell><Badge variant="outline" className="text-[10px]">{q.level}</Badge></TableCell>
+                        <TableCell><Badge variant="outline" className="text-[10px] font-bold">{q.level}</Badge></TableCell>
                         <TableCell className="font-medium">{q.year}</TableCell>
                         <TableCell className="text-sm">{q.subject}</TableCell>
                         <TableCell>
                           {q.answers ? (
-                            <Badge variant="secondary" className="bg-green-100 text-green-700 hover:bg-green-100">
-                              <CheckCircle2 className="h-3 w-3 mr-1" /> Linked
+                            <Badge variant="secondary" className="bg-green-100 text-green-700 hover:bg-green-100 border-none">
+                              <CheckCircle2 className="h-3 w-3 mr-1" /> Active
                             </Badge>
                           ) : (
-                            <Badge variant="outline" className="text-muted-foreground">Missing</Badge>
+                            <Badge variant="outline" className="text-muted-foreground border-dashed">Missing</Badge>
                           )}
                         </TableCell>
                         <TableCell className="text-right">
@@ -206,7 +232,7 @@ export function AdminPage() {
                             <Button variant="ghost" size="icon" onClick={() => handleEditClick(q)} className="h-8 w-8">
                               <Pencil className="h-4 w-4" />
                             </Button>
-                            <Button variant="ghost" size="icon" onClick={() => { setDeletingQuestionId(q.id); setIsDeleteDialogOpen(true); }} className="h-8 w-8 text-destructive">
+                            <Button variant="ghost" size="icon" onClick={() => { setDeletingQuestionId(q.id); setIsDeleteDialogOpen(true); }} className="h-8 w-8 text-destructive hover:bg-destructive/10">
                               <Trash2 className="h-4 w-4" />
                             </Button>
                           </div>
@@ -218,11 +244,11 @@ export function AdminPage() {
               </div>
             </Card>
           </TabsContent>
-          <TabsContent value="add">
+          <TabsContent value="add" className="focus:outline-none">
             <Card className="max-w-4xl mx-auto">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2"><PlusCircle className="h-5 w-5" /> Publish New Paper</CardTitle>
-                <CardDescription>Records added here will be immediately available to all students.</CardDescription>
+                <CardTitle className="flex items-center gap-2"><PlusCircle className="h-5 w-5 text-primary" /> Publish New Paper</CardTitle>
+                <CardDescription>Records published here are immediately indexed for student consumption.</CardDescription>
               </CardHeader>
               <CardContent>
                 <form onSubmit={handleSubmit} className="space-y-6">
@@ -249,95 +275,105 @@ export function AdminPage() {
                         </SelectContent>
                       </Select>
                     </div>
-                    <div className="space-y-2"><Label>Year</Label><Input type="number" value={formData.year} onChange={(e) => setFormData(p => ({...p, year: parseInt(e.target.value)}))} /></div>
-                    <div className="space-y-2"><Label>Title</Label><Input placeholder="e.g. 2024 WASSCE Biology P1" value={formData.title} onChange={(e) => setFormData(p => ({...p, title: e.target.value}))} /></div>
+                    <div className="space-y-2">
+                      <Label>Examination Year</Label>
+                      <Input 
+                        type="number" 
+                        min={1990} 
+                        max={currentYear + 1}
+                        value={formData.year} 
+                        onChange={(e) => setFormData(p => ({...p, year: parseInt(e.target.value)}))} 
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Display Title</Label>
+                      <Input placeholder="e.g. 2024 WASSCE Biology P1" value={formData.title} onChange={(e) => setFormData(p => ({...p, title: e.target.value}))} />
+                    </div>
                   </div>
                   <div className="space-y-2">
-                    <Label>Examination Text</Label>
-                    <Textarea className="min-h-[200px]" placeholder="Enter questions here..." value={formData.content} onChange={(e) => setFormData(p => ({...p, content: e.target.value}))} />
+                    <Label>Question Content (Standard Text/Markdown)</Label>
+                    <Textarea className="min-h-[200px]" placeholder="Paste examination text here..." value={formData.content} onChange={(e) => setFormData(p => ({...p, content: e.target.value}))} />
                   </div>
                   <div className="space-y-2">
-                    <Label className="flex items-center gap-2"><Key className="h-4 w-4" /> Marking Scheme / Answers</Label>
-                    <Textarea className="min-h-[150px] font-mono" placeholder="Q1: A\nQ2: B..." value={formData.answers} onChange={(e) => setFormData(p => ({...p, answers: e.target.value}))} />
+                    <Label className="flex items-center gap-2"><Key className="h-4 w-4" /> Official Marking Scheme</Label>
+                    <Textarea className="min-h-[150px] font-mono text-sm" placeholder="Q1: A\nQ2: B\nExplanation..." value={formData.answers} onChange={(e) => setFormData(p => ({...p, answers: e.target.value}))} />
                   </div>
-                  <Button type="submit" className="w-full h-12">Deploy to Archive</Button>
+                  <Button type="submit" className="w-full h-12 text-lg font-bold">Deploy to Global Archive</Button>
                 </form>
               </CardContent>
             </Card>
           </TabsContent>
-          <TabsContent value="users" className="space-y-6">
+          <TabsContent value="users" className="space-y-6 focus:outline-none">
             <Card>
               <CardHeader className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <CardTitle className="text-lg">Users Overview</CardTitle>
+                <CardTitle className="text-lg">Student Directory</CardTitle>
                 <div className="relative w-full md:w-80">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input placeholder="Search users..." className="pl-9" value={userSearch} onChange={(e) => setUserSearch(e.target.value)} />
+                  <Input placeholder="Search user accounts..." className="pl-9" value={userSearch} onChange={(e) => setUserSearch(e.target.value)} />
                 </div>
               </CardHeader>
               <CardContent>
-                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  <div className="space-y-2 p-6 rounded-lg border bg-card">
+                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                  <div className="space-y-2 p-6 rounded-lg border bg-card/50">
                     <div className="flex items-center gap-2">
                       <Users className="h-6 w-6 text-primary" />
                       <span className="text-2xl font-bold">{MOCK_ADMIN_USERS.length}</span>
                     </div>
-                    <p className="text-sm text-muted-foreground">Total Users</p>
+                    <p className="text-sm text-muted-foreground">Total Enrolled Students</p>
                   </div>
-                  <div className="space-y-2 p-6 rounded-lg border bg-card">
+                  <div className="space-y-2 p-6 rounded-lg border bg-card/50">
                     <div className="flex items-center gap-2">
-                      <Zap className="h-6 w-6 text-primary" />
+                      <Zap className="h-6 w-6 text-amber-500" />
                       <span className="text-2xl font-bold">{USER_KPI_STATS.activeToday}</span>
                     </div>
-                    <p className="text-sm text-muted-foreground">Active Today</p>
+                    <p className="text-sm text-muted-foreground">Concurrent Sessions</p>
                   </div>
-                  <div className="space-y-2 p-6 rounded-lg border bg-card">
+                  <div className="space-y-2 p-6 rounded-lg border bg-card/50">
                     <div className="flex items-center gap-2">
-                      <CheckCircle2 className="h-6 w-6 text-primary" />
+                      <CheckCircle2 className="h-6 w-6 text-green-500" />
                       <span className="text-2xl font-bold">{USER_KPI_STATS.newToday}</span>
                     </div>
-                    <p className="text-sm text-muted-foreground">New Today</p>
+                    <p className="text-sm text-muted-foreground">New Registrations Today</p>
                   </div>
                 </div>
-                <div className="mt-8">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Name</TableHead>
-                        <TableHead>Email</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead className="text-right">Actions</TableHead>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Student Name</TableHead>
+                      <TableHead>Academic Email</TableHead>
+                      <TableHead>Access Level</TableHead>
+                      <TableHead className="text-right">Management</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {filteredUsers.slice(0, 8).map((user) => (
+                      <TableRow key={user.id}>
+                        <TableCell className="font-medium">{user.name}</TableCell>
+                        <TableCell className="text-muted-foreground">{user.email}</TableCell>
+                        <TableCell>
+                          <Badge variant={user.status === 'Active' ? "default" : "secondary"}>
+                            {user.status}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <Button variant="ghost" size="sm" className="h-8">
+                            Audit Access
+                          </Button>
+                        </TableCell>
                       </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {filteredUsers.slice(0, 5).map((user) => (
-                        <TableRow key={user.id}>
-                          <TableCell className="font-medium">{user.name}</TableCell>
-                          <TableCell>{user.email}</TableCell>
-                          <TableCell>
-                            <Badge variant={user.status === 'Active' ? "default" : "secondary"}>
-                              {user.status}
-                            </Badge>
-                          </TableCell>
-                          <TableCell className="text-right">
-                            <Button variant="ghost" size="sm">
-                              <Pencil className="h-4 w-4 mr-1" />
-                              Manage
-                            </Button>
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </div>
+                    ))}
+                  </TableBody>
+                </Table>
               </CardContent>
             </Card>
           </TabsContent>
         </Tabs>
+        {/* Edit Modal */}
         <Dialog open={isEditDialogOpen} onOpenChange={(open) => { setIsEditDialogOpen(open); if (!open) setEditFormData(null); }}>
           <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Edit Archive Record</DialogTitle>
-              <DialogDescription>Update the selected archive record, including examination content and marking scheme.</DialogDescription>
+              <DialogDescription>Update metadata and examination content for this paper.</DialogDescription>
             </DialogHeader>
             {editFormData && (
               <div className="space-y-4 py-4">
@@ -353,25 +389,38 @@ export function AdminPage() {
                       </SelectContent>
                     </Select>
                   </div>
-                  <div className="space-y-2"><Label>Year</Label><Input type="number" value={editFormData.year} onChange={(e) => setEditFormData({...editFormData, year: parseInt(e.target.value)})} /></div>
+                  <div className="space-y-2">
+                    <Label>Year</Label>
+                    <Input 
+                      type="number" 
+                      value={editFormData.year} 
+                      onChange={(e) => setEditFormData({...editFormData, year: parseInt(e.target.value)})} 
+                    />
+                  </div>
                 </div>
                 <div className="space-y-2"><Label>Title</Label><Input value={editFormData.title} onChange={(e) => setEditFormData({...editFormData, title: e.target.value})} /></div>
                 <div className="space-y-2"><Label>Examination Content</Label><Textarea className="min-h-[300px]" value={editFormData.content} onChange={(e) => setEditFormData({...editFormData, content: e.target.value})} /></div>
-                <div className="space-y-2"><Label>Marking Scheme</Label><Textarea className="min-h-[200px] font-mono" value={editFormData.answers || ''} onChange={(e) => setEditFormData({...editFormData, answers: e.target.value})} /></div>
+                <div className="space-y-2"><Label>Marking Scheme</Label><Textarea className="min-h-[200px] font-mono text-xs" value={editFormData.answers || ''} onChange={(e) => setEditFormData({...editFormData, answers: e.target.value})} /></div>
               </div>
             )}
             <DialogFooter>
-              <Button variant="outline" onClick={() => setIsEditDialogOpen(false)}>Cancel</Button>
-              <Button onClick={handleUpdate}>Save Changes</Button>
+              <Button variant="outline" onClick={() => setIsEditDialogOpen(false)}>Discard</Button>
+              <Button onClick={handleUpdate}>Synchronize Changes</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
+        {/* Delete Confirmation */}
         <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
           <AlertDialogContent>
-            <AlertDialogHeader><AlertDialogTitle>Delete Record?</AlertDialogTitle><AlertDialogDescription>This will remove the paper and its marking scheme permanently.</AlertDialogDescription></AlertDialogHeader>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Permanent Deletion</AlertDialogTitle>
+              <AlertDialogDescription>
+                Are you absolutely sure? This will remove the examination paper, its metadata, and all linked marking schemes from the global database.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel onClick={() => setIsDeleteDialogOpen(false)}>Cancel</AlertDialogCancel>
-              <AlertDialogAction onClick={handleDeleteConfirm} className="bg-destructive">Delete</AlertDialogAction>
+              <AlertDialogAction onClick={handleDeleteConfirm} className="bg-destructive hover:bg-destructive/90 text-destructive-foreground">Purge Record</AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
