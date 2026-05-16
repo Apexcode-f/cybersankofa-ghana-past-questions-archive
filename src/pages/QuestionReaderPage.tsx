@@ -24,8 +24,8 @@ import {
   AlertCircle,
   CheckCircle2,
   Lock,
-  Unlock,
-  Key
+  Key,
+  Quote
 } from 'lucide-react';
 const levelLabelMap: Record<string, string> = {
   'JHS': 'Junior High',
@@ -37,6 +37,7 @@ export function QuestionReaderPage() {
   const navigate = useNavigate();
   const readerRef = useRef<HTMLDivElement>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [markingSchemeOpen, setMarkingSchemeOpen] = useState("");
   const user = useAuthStore(useShallow(s => s.user));
   const savedQuestions = useAuthStore(useShallow(s => s.savedQuestions));
   const toggleSave = useAuthStore(s => s.toggleSaveQuestion);
@@ -53,6 +54,12 @@ export function QuestionReaderPage() {
   const handleShare = () => {
     navigator.clipboard.writeText(window.location.href);
     toast.success('Link Copied');
+  };
+  const handleCopyCitation = () => {
+    if (!question) return;
+    const citation = `CyberSankofa Archive (${question.year}). ${question.title}. Ghana Digital Examination Resource Repository. Ref: ${question.id}`;
+    navigator.clipboard.writeText(citation);
+    toast.success('Citation Copied', { description: 'Academic reference added to clipboard.' });
   };
   const handleFullscreen = () => {
     if (!readerRef.current) return;
@@ -99,12 +106,12 @@ export function QuestionReaderPage() {
   }
   return (
     <AppLayout hideSidebar>
-      <SEO 
+      <SEO
         title={`${question.year} ${question.subject} ${question.title.includes('P1') ? 'P1' : 'P2'}`}
-        description={`Read and solve the official ${question.year} ${question.level} ${question.subject} examination questions. Access official marking schemes and expert solutions on CyberSankofa.`}
+        description={`Read and solve the official ${question.year} ${question.level} ${question.subject} examination questions.`}
         ogType="article"
       />
-      <div className="max-w-4xl mx-auto space-y-6 print:m-0">
+      <div className="max-w-4xl mx-auto space-y-6 print:m-0 print:max-w-none">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 print:hidden">
           <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className="w-fit">
             <ArrowLeft className="mr-2 h-4 w-4" /> Back to Archive
@@ -113,6 +120,9 @@ export function QuestionReaderPage() {
             <Button variant={isSaved ? "default" : "outline"} size="sm" onClick={handleSaveToggle}>
               <Bookmark className={cn("mr-2 h-4 w-4", isSaved && "fill-current")} />
               {isSaved ? 'Saved' : 'Save Record'}
+            </Button>
+            <Button variant="outline" size="sm" onClick={handleCopyCitation} title="Copy academic citation">
+              <Quote className="h-4 w-4" />
             </Button>
             <Button variant="outline" size="sm" className="hidden sm:flex" onClick={handlePrint}>
               <Printer className="mr-2 h-4 w-4" /> Print
@@ -124,8 +134,8 @@ export function QuestionReaderPage() {
           </div>
         </div>
         <div ref={readerRef} className={cn("bg-background", isFullscreen && "p-4 md:p-8 overflow-y-auto h-screen")}>
-          <Card className={cn("border-t-4 border-t-primary overflow-hidden print:border-none", isFullscreen && "rounded-none max-w-5xl mx-auto")}>
-            <CardContent className="p-6 md:p-14 lg:p-20 space-y-12">
+          <Card className={cn("border-t-4 border-t-primary overflow-hidden print:border-none print:shadow-none", isFullscreen && "rounded-none max-w-5xl mx-auto")}>
+            <CardContent className="p-6 md:p-14 lg:p-20 space-y-12 print:p-0">
               <div className="text-center space-y-4">
                 <Badge variant="outline" className="px-4 py-1 print:hidden">{levelLabelMap[question.level] || question.level} Portal</Badge>
                 <h1 className="text-3xl md:text-5xl font-extrabold uppercase tracking-tight">{question.subject}</h1>
@@ -139,29 +149,40 @@ export function QuestionReaderPage() {
                 </div>
               </div>
               <Separator />
-              <div className="whitespace-pre-line text-base md:text-lg leading-relaxed font-sans space-y-8 text-justify">
+              <div className="whitespace-pre-line text-base md:text-lg leading-relaxed font-sans space-y-10 text-justify">
                 {question.content.split('\n\n').map((paragraph, idx) => (
-                  <div key={idx} className={cn(paragraph.includes('SECTION') ? "font-bold text-xl md:text-2xl mt-8 mb-4 border-b pb-2 text-primary" : "mb-6")}>
+                  <div key={idx} className={cn(
+                    paragraph.includes('SECTION') 
+                      ? "font-bold text-xl md:text-2xl mt-12 mb-6 border-b pb-2 text-primary" 
+                      : "mb-8 leading-loose"
+                  )}>
                     {paragraph.includes('SECTION') ? paragraph.toUpperCase() : paragraph}
                   </div>
                 ))}
               </div>
               {question.answers && (
-                <div className="mt-12 bg-muted/30 rounded-xl p-4 md:p-6 border-2 border-dashed border-primary/20">
-                  <Accordion type="single" collapsible className="w-full">
+                <div className="mt-16 bg-muted/30 rounded-xl p-4 md:p-8 border-2 border-dashed border-primary/20 print:bg-white print:border-none print:p-0">
+                  <Accordion 
+                    type="single" 
+                    collapsible 
+                    className="w-full" 
+                    value={markingSchemeOpen} 
+                    onValueChange={setMarkingSchemeOpen}
+                  >
                     <AccordionItem value="marking-scheme" className="border-none">
-                      <AccordionTrigger className="hover:no-underline py-2">
-                        <div className="flex items-center gap-3 text-primary font-bold">
+                      <AccordionTrigger className="hover:no-underline py-2 print:hidden">
+                        <div className="flex items-center gap-3 text-primary font-bold text-lg">
                           <Key className="h-5 w-5" />
                           <span>View Official Marking Scheme</span>
                         </div>
                       </AccordionTrigger>
-                      <AccordionContent className="pt-6">
-                        <div className="bg-background rounded-lg p-6 border shadow-sm whitespace-pre-line font-mono text-sm md:text-base leading-loose">
+                      <div className="hidden print:block font-bold text-xl mb-4 text-primary border-b-2 border-primary">OFFICIAL MARKING SCHEME</div>
+                      <AccordionContent className="pt-6 print:block">
+                        <div className="bg-background rounded-lg p-6 border shadow-sm whitespace-pre-line font-mono text-sm md:text-base leading-loose print:border-none print:shadow-none print:p-0">
                           {question.answers}
                         </div>
-                        <div className="mt-4 flex items-center gap-2 text-[10px] text-muted-foreground italic">
-                          <InfoIcon className="h-3 w-3" />
+                        <div className="mt-4 flex items-center gap-2 text-[10px] text-muted-foreground italic print:hidden">
+                          <AlertCircle className="h-3 w-3" />
                           Disclaimer: Schemes are for educational reference only.
                         </div>
                       </AccordionContent>
@@ -202,15 +223,9 @@ export function QuestionReaderPage() {
           body { background: white !important; padding: 0 !important; }
           header, footer, nav, .print\\:hidden, button { display: none !important; }
           .max-w-4xl { max-width: none !important; margin: 0 !important; }
-          @page { margin: 2cm; }
-          .accordion-content { display: block !important; }
+          @page { margin: 1.5cm; }
         }
       `}</style>
     </AppLayout>
-  );
-}
-function InfoIcon(props: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
   );
 }

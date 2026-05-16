@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useShallow } from 'zustand/react/shallow';
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar";
@@ -32,11 +32,14 @@ const Header = ({ hideSidebar, pathname }: HeaderProps) => {
   const userEmail = user?.email;
   const userName = user?.name;
   const currentLevel = useMemo(() => {
+    // Check path explicitly
     if (pathname.includes('/browse/SHS')) return 'SHS';
     if (pathname.includes('/browse/NOVDEC')) return 'NOVDEC';
     if (pathname.includes('/browse/JHS')) return 'JHS';
-    if (pathname.startsWith('/question/')) {
-      const qId = pathname.split('/').pop();
+    // Check if inside a question
+    const questionMatch = pathname.match(/\/question\/([^/]+)/);
+    if (questionMatch) {
+      const qId = questionMatch[1];
       const question = questions.find(q => q.id === qId);
       if (question) return question.level;
     }
@@ -59,12 +62,12 @@ const Header = ({ hideSidebar, pathname }: HeaderProps) => {
             </SidebarTrigger>
           )}
           <Link to="/" className="flex items-center gap-2 font-black text-xl tracking-tighter text-primary shrink-0">
-            < GraduationCap className="h-6 w-6" />
-            <span className="hidden sm:inline-block">CyberSankofa</span>
+            <GraduationCap className="h-6 w-6" />
+            <span className="hidden sm:inline-block font-sans">CyberSankofa</span>
           </Link>
           <nav className="hidden lg:flex items-center gap-6 text-sm font-semibold">
             {navLinks.map((link) => {
-              const isActive = pathname.startsWith(link.path);
+              const isActive = pathname === link.path || pathname.startsWith(link.path + '/');
               return (
                 <Link
                   key={link.path}
@@ -161,7 +164,7 @@ const Footer = () => {
               <span>CyberSankofa Digital Archive</span>
             </div>
             <p className="text-sm text-muted-foreground leading-relaxed max-w-sm">
-              Ghana's premier digital archive for JHS and SHS past questions. Dedicated to ensuring every student has the tools to succeed through comprehensive academic resources.
+              Ghana's premier digital archive for JHS and SHS past questions. Dedicated to ensuring every student has the tools to succeed.
             </p>
           </div>
           <div className="space-y-4">
@@ -179,7 +182,6 @@ const Footer = () => {
               <li><Link to="/dashboard" className="hover:text-primary transition-colors">Student Dashboard</Link></li>
               <li><a href="#" className="hover:text-primary transition-colors">Terms of Use</a></li>
               <li><a href="#" className="hover:text-primary transition-colors">Privacy Policy</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Contact Archive Admin</a></li>
             </ul>
           </div>
         </div>
@@ -198,6 +200,9 @@ type AppLayoutProps = {
 };
 export function AppLayout({ children, container = true, className, hideSidebar = false }: AppLayoutProps): JSX.Element {
   const location = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
   const content = (
     <>
       <Header hideSidebar={hideSidebar} pathname={location.pathname} />
@@ -221,7 +226,7 @@ export function AppLayout({ children, container = true, className, hideSidebar =
   return (
     <SidebarProvider defaultOpen={true}>
       <AppSidebar />
-      <SidebarInset className="bg-background flex flex-col min-h-screen print:bg-white print:block">
+      <SidebarInset className="bg-background flex flex-col min-h-screen print:bg-white print:block overflow-x-hidden">
         {content}
       </SidebarInset>
     </SidebarProvider>

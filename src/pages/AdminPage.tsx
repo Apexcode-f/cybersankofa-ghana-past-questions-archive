@@ -28,7 +28,8 @@ import {
   Trash2,
   Key,
   RefreshCw,
-  AlertTriangle
+  AlertTriangle,
+  UserX
 } from 'lucide-react';
 import { Question, SUBJECTS } from '@/data/mockArchive';
 import { MOCK_ADMIN_USERS, USER_KPI_STATS } from '@/data/mockUsers';
@@ -51,7 +52,7 @@ export function AdminPage() {
   const [formData, setFormData] = useState({
     level: 'SHS' as AcademicLevel,
     subject: '',
-    year: currentYear,
+    year: currentYear.toString(),
     title: '',
     content: '',
     answers: ''
@@ -79,8 +80,9 @@ export function AdminPage() {
   }
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (formData.year < 1990 || formData.year > currentYear + 1) {
-      toast.error('Invalid Academic Year', { description: 'Please enter a year between 1990 and the near future.' });
+    const yearNum = parseInt(formData.year);
+    if (isNaN(yearNum) || yearNum < 1990 || yearNum > currentYear + 1) {
+      toast.error('Invalid Academic Year', { description: 'Please enter a valid year between 1990 and ' + (currentYear + 1) });
       return;
     }
     if (!formData.subject || !formData.title || !formData.content) {
@@ -88,17 +90,16 @@ export function AdminPage() {
       return;
     }
     const newQ: Question = {
-      id: `admin-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+      id: `admin-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
       level: formData.level,
       subject: formData.subject,
-      year: Number(formData.year),
+      year: yearNum,
       title: formData.title,
       content: formData.content,
       answers: formData.answers
     };
     addQuestion(newQ);
     toast.success('Question Archived Successfully');
-    // Preserve level and year for bulk entry convenience
     setFormData(prev => ({
       ...prev,
       subject: '',
@@ -111,13 +112,12 @@ export function AdminPage() {
     setFormData(p => ({ ...p, level: v, subject: '' }));
   };
   const handleEditClick = (q: Question) => {
-    // Deep copy to prevent accidental store mutation during local editing
     setEditFormData(JSON.parse(JSON.stringify(q)));
     setIsEditDialogOpen(true);
   };
   const handleUpdate = () => {
     if (editFormData) {
-      if (editFormData.year < 1990 || editFormData.year > currentYear + 1) {
+      if (isNaN(editFormData.year) || editFormData.year < 1990 || editFormData.year > currentYear + 1) {
         toast.error('Invalid Year');
         return;
       }
@@ -137,8 +137,8 @@ export function AdminPage() {
   };
   const handleRestoreDefaults = () => {
     resetArchive();
-    toast.success('Master Archive Restored', { 
-      description: 'System re-initialized with 2015-2024 high-fidelity BECE/WASSCE dataset.' 
+    toast.success('Master Archive Restored', {
+      description: 'System re-initialized with official high-fidelity dataset.'
     });
   };
   return (
@@ -169,7 +169,7 @@ export function AdminPage() {
                     <AlertTriangle className="h-5 w-5 text-amber-500" /> Confirm Full Restoration
                   </AlertDialogTitle>
                   <AlertDialogDescription>
-                    This will wipe all custom modifications and recover the official 2015-2024 academic dataset across all levels (JHS, SHS, NOVDEC). This action is irreversible.
+                    This will wipe all custom modifications and recover the official 2015-2024 academic dataset across all levels. This action is irreversible.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
@@ -193,11 +193,11 @@ export function AdminPage() {
                 <CardTitle className="text-lg">Full Archive Listing</CardTitle>
                 <div className="relative w-full md:w-80">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input 
-                    placeholder="Filter records..." 
-                    className="pl-9" 
-                    value={archiveSearch} 
-                    onChange={(e) => setArchiveSearch(e.target.value)} 
+                  <Input
+                    placeholder="Filter records..."
+                    className="pl-9"
+                    value={archiveSearch}
+                    onChange={(e) => setArchiveSearch(e.target.value)}
                   />
                 </div>
               </CardHeader>
@@ -213,32 +213,38 @@ export function AdminPage() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {filteredArchive.map((q) => (
-                      <TableRow key={q.id}>
-                        <TableCell><Badge variant="outline" className="text-[10px] font-bold">{q.level}</Badge></TableCell>
-                        <TableCell className="font-medium">{q.year}</TableCell>
-                        <TableCell className="text-sm">{q.subject}</TableCell>
-                        <TableCell>
-                          {q.answers ? (
-                            <Badge variant="secondary" className="bg-green-100 text-green-700 hover:bg-green-100 border-none">
-                              <CheckCircle2 className="h-3 w-3 mr-1" /> Active
-                            </Badge>
-                          ) : (
-                            <Badge variant="outline" className="text-muted-foreground border-dashed">Missing</Badge>
-                          )}
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <div className="flex justify-end gap-2">
-                            <Button variant="ghost" size="icon" onClick={() => handleEditClick(q)} className="h-8 w-8">
-                              <Pencil className="h-4 w-4" />
-                            </Button>
-                            <Button variant="ghost" size="icon" onClick={() => { setDeletingQuestionId(q.id); setIsDeleteDialogOpen(true); }} className="h-8 w-8 text-destructive hover:bg-destructive/10">
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          </div>
-                        </TableCell>
+                    {filteredArchive.length > 0 ? (
+                      filteredArchive.map((q) => (
+                        <TableRow key={q.id}>
+                          <TableCell><Badge variant="outline" className="text-[10px] font-bold">{q.level}</Badge></TableCell>
+                          <TableCell className="font-medium">{q.year}</TableCell>
+                          <TableCell className="text-sm">{q.subject}</TableCell>
+                          <TableCell>
+                            {q.answers ? (
+                              <Badge variant="secondary" className="bg-green-100 text-green-700 hover:bg-green-100 border-none">
+                                <CheckCircle2 className="h-3 w-3 mr-1" /> Active
+                              </Badge>
+                            ) : (
+                              <Badge variant="outline" className="text-muted-foreground border-dashed">Missing</Badge>
+                            )}
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <div className="flex justify-end gap-2">
+                              <Button variant="ghost" size="icon" onClick={() => handleEditClick(q)} className="h-8 w-8">
+                                <Pencil className="h-4 w-4" />
+                              </Button>
+                              <Button variant="ghost" size="icon" onClick={() => { setDeletingQuestionId(q.id); setIsDeleteDialogOpen(true); }} className="h-8 w-8 text-destructive hover:bg-destructive/10">
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      ))
+                    ) : (
+                      <TableRow>
+                        <TableCell colSpan={5} className="h-24 text-center text-muted-foreground">No records match your search criteria.</TableCell>
                       </TableRow>
-                    ))}
+                    )}
                   </TableBody>
                 </Table>
               </div>
@@ -277,12 +283,12 @@ export function AdminPage() {
                     </div>
                     <div className="space-y-2">
                       <Label>Examination Year</Label>
-                      <Input 
-                        type="number" 
-                        min={1990} 
-                        max={currentYear + 1}
-                        value={formData.year} 
-                        onChange={(e) => setFormData(p => ({...p, year: parseInt(e.target.value)}))} 
+                      <Input
+                        type="text"
+                        inputMode="numeric"
+                        value={formData.year}
+                        onChange={(e) => setFormData(p => ({...p, year: e.target.value.replace(/\D/g, '')}))}
+                        placeholder="YYYY"
                       />
                     </div>
                     <div className="space-y-2">
@@ -296,7 +302,7 @@ export function AdminPage() {
                   </div>
                   <div className="space-y-2">
                     <Label className="flex items-center gap-2"><Key className="h-4 w-4" /> Official Marking Scheme</Label>
-                    <Textarea className="min-h-[150px] font-mono text-sm" placeholder="Q1: A\nQ2: B\nExplanation..." value={formData.answers} onChange={(e) => setFormData(p => ({...p, answers: e.target.value}))} />
+                    <Textarea className="min-h-[150px] font-mono text-sm" placeholder="Q1: A\nQ2: B..." value={formData.answers} onChange={(e) => setFormData(p => ({...p, answers: e.target.value}))} />
                   </div>
                   <Button type="submit" className="w-full h-12 text-lg font-bold">Deploy to Global Archive</Button>
                 </form>
@@ -336,34 +342,45 @@ export function AdminPage() {
                     <p className="text-sm text-muted-foreground">New Registrations Today</p>
                   </div>
                 </div>
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Student Name</TableHead>
-                      <TableHead>Academic Email</TableHead>
-                      <TableHead>Access Level</TableHead>
-                      <TableHead className="text-right">Management</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {filteredUsers.slice(0, 8).map((user) => (
-                      <TableRow key={user.id}>
-                        <TableCell className="font-medium">{user.name}</TableCell>
-                        <TableCell className="text-muted-foreground">{user.email}</TableCell>
-                        <TableCell>
-                          <Badge variant={user.status === 'Active' ? "default" : "secondary"}>
-                            {user.status}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <Button variant="ghost" size="sm" className="h-8">
-                            Audit Access
-                          </Button>
-                        </TableCell>
+                <div className="border rounded-md overflow-hidden">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Student Name</TableHead>
+                        <TableHead>Academic Email</TableHead>
+                        <TableHead>Access Level</TableHead>
+                        <TableHead className="text-right">Management</TableHead>
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                    </TableHeader>
+                    <TableBody>
+                      {filteredUsers.length > 0 ? (
+                        filteredUsers.slice(0, 8).map((user) => (
+                          <TableRow key={user.id}>
+                            <TableCell className="font-medium">{user.name}</TableCell>
+                            <TableCell className="text-muted-foreground">{user.email}</TableCell>
+                            <TableCell>
+                              <Badge variant={user.status === 'Active' ? "default" : "secondary"}>
+                                {user.status}
+                              </Badge>
+                            </TableCell>
+                            <TableCell className="text-right">
+                              <Button variant="ghost" size="sm" className="h-8">Audit Access</Button>
+                            </TableCell>
+                          </TableRow>
+                        ))
+                      ) : (
+                        <TableRow>
+                          <TableCell colSpan={4} className="h-32 text-center">
+                            <div className="flex flex-col items-center justify-center text-muted-foreground gap-2">
+                              <UserX className="h-8 w-8 opacity-20" />
+                              <p>No students found matching your query.</p>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      )}
+                    </TableBody>
+                  </Table>
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
@@ -391,10 +408,11 @@ export function AdminPage() {
                   </div>
                   <div className="space-y-2">
                     <Label>Year</Label>
-                    <Input 
-                      type="number" 
-                      value={editFormData.year} 
-                      onChange={(e) => setEditFormData({...editFormData, year: parseInt(e.target.value)})} 
+                    <Input
+                      type="text"
+                      inputMode="numeric"
+                      value={isNaN(editFormData.year) ? '' : editFormData.year.toString()}
+                      onChange={(e) => setEditFormData({...editFormData, year: parseInt(e.target.value.replace(/\D/g, '')) || 0})}
                     />
                   </div>
                 </div>
@@ -415,7 +433,7 @@ export function AdminPage() {
             <AlertDialogHeader>
               <AlertDialogTitle>Permanent Deletion</AlertDialogTitle>
               <AlertDialogDescription>
-                Are you absolutely sure? This will remove the examination paper, its metadata, and all linked marking schemes from the global database.
+                Are you absolutely sure? This will remove the examination paper and its marking schemes from the global database.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>

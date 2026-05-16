@@ -16,11 +16,10 @@ export function SEO({
   noindex = false,
 }: SEOProps) {
   useEffect(() => {
-    // Update Document Title
+    if (typeof document === 'undefined' || typeof window === 'undefined') return;
     const baseTitle = 'CyberSankofa';
     const fullTitle = title.includes(baseTitle) ? title : `${title} | ${baseTitle}`;
     document.title = fullTitle;
-    // Helper to update or create meta tags
     const updateMetaTag = (attr: string, name: string, content: string) => {
       let element = document.querySelector(`meta[${attr}="${name}"]`);
       if (!element) {
@@ -30,7 +29,6 @@ export function SEO({
       }
       element.setAttribute('content', content);
     };
-    // Helper to manage singleton link tags (e.g. canonical)
     const updateLinkTag = (rel: string, href: string) => {
       let element = document.querySelector(`link[rel="${rel}"]`);
       if (!element) {
@@ -40,21 +38,24 @@ export function SEO({
       }
       element.setAttribute('href', href);
     };
-    // Update Tags
+    // Core Tags
     updateMetaTag('name', 'description', description);
     updateMetaTag('name', 'keywords', keywords);
     updateMetaTag('name', 'robots', noindex ? 'noindex, nofollow' : 'index, follow');
+    // OG Tags
     updateMetaTag('property', 'og:title', fullTitle);
     updateMetaTag('property', 'og:description', description);
     updateMetaTag('property', 'og:image', ogImage);
     updateMetaTag('property', 'og:type', ogType);
     updateMetaTag('property', 'og:url', window.location.href);
+    // Twitter Tags
     updateMetaTag('name', 'twitter:title', fullTitle);
     updateMetaTag('name', 'twitter:description', description);
     updateMetaTag('name', 'twitter:image', ogImage);
+    // Canonical
     updateLinkTag('canonical', window.location.href.split('?')[0]);
-    // Structured Data Management
-    const scriptId = 'json-ld-schema';
+    // JSON-LD Schema
+    const scriptId = 'json-ld-schema-core';
     let scriptTag = document.getElementById(scriptId) as HTMLScriptElement;
     if (!scriptTag) {
       scriptTag = document.createElement('script');
@@ -68,7 +69,7 @@ export function SEO({
       "name": "CyberSankofa Archive",
       "url": "https://cybersankofa.edu.gh",
       "logo": "https://cybersankofa.edu.gh/logo.png",
-      "description": "Ghana's premier digital repository for BECE and WASSCE examination prep.",
+      "description": "Ghana's premier digital repository for BECE and WASSCE prep.",
       "address": {
         "@type": "PostalAddress",
         "addressLocality": "Accra",
@@ -76,10 +77,9 @@ export function SEO({
       }
     };
     scriptTag.text = JSON.stringify(structuredData);
-    // Cleanup logic for script tags specifically to prevent head bloating during SPA navigation
     return () => {
-      // We keep standard meta tags as they are usually small and updated next mount
-      // But we can clean up the schema if needed, though update logic handles it
+      // We generally keep tags for the next mount to overwrite, 
+      // but specific cleanup can be added here if needed for unique identifiers
     };
   }, [title, description, keywords, ogImage, ogType, noindex]);
   return null;
