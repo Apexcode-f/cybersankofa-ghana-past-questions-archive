@@ -4,7 +4,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { useAuthStore } from '@/store/use-auth-store';
 import { useArchiveStore, AcademicLevel } from '@/store/use-archive-store';
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
@@ -23,7 +23,10 @@ import {
   ShieldCheck,
   Search,
   Pencil,
-  Trash2
+  Trash2,
+  Users,
+  Calendar,
+  Activity
 } from 'lucide-react';
 import { Question } from '@/data/mockArchive';
 import { MOCK_ADMIN_USERS } from '@/data/mockUsers';
@@ -57,9 +60,9 @@ export function AdminPage() {
   }, [subjects, formData.level]);
   const filteredArchive = useMemo(() => {
     const search = archiveSearch.toLowerCase();
-    return questions.filter(q => 
-      q.title.toLowerCase().includes(search) || 
-      q.subject.toLowerCase().includes(search) || 
+    return questions.filter(q =>
+      q.title.toLowerCase().includes(search) ||
+      q.subject.toLowerCase().includes(search) ||
       q.year.toString().includes(search)
     );
   }, [questions, archiveSearch]);
@@ -136,8 +139,8 @@ export function AdminPage() {
           <TabsList className="grid w-full md:w-[800px] grid-cols-4 mb-8">
             <TabsTrigger value="directory">Directory</TabsTrigger>
             <TabsTrigger value="add">Publish Paper</TabsTrigger>
-            <TabsTrigger value="curriculum">Subject Registry</TabsTrigger>
-            <TabsTrigger value="users">Security</TabsTrigger>
+            <TabsTrigger value="curriculum">Registry</TabsTrigger>
+            <TabsTrigger value="users">Students</TabsTrigger>
           </TabsList>
           <TabsContent value="directory" className="space-y-6">
             <Card>
@@ -163,10 +166,10 @@ export function AdminPage() {
                     {filteredArchive.map((q) => (
                       <TableRow key={q.id}>
                         <TableCell><Badge variant="outline">{q.level}</Badge></TableCell>
-                        <TableCell>{q.year}</TableCell>
+                        <TableCell className="font-medium">{q.year}</TableCell>
                         <TableCell className="text-sm">{q.subject}</TableCell>
                         <TableCell>
-                          {q.answers ? <Badge className="bg-green-100 text-green-700">Yes</Badge> : <Badge variant="outline">No</Badge>}
+                          {q.answers ? <Badge className="bg-green-100 text-green-700 hover:bg-green-100">Linked</Badge> : <Badge variant="outline">Missing</Badge>}
                         </TableCell>
                         <TableCell className="text-right">
                           <div className="flex justify-end gap-2">
@@ -250,12 +253,14 @@ export function AdminPage() {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   {(['JHS', 'SHS', 'NOVDEC'] as AcademicLevel[]).map((lvl) => (
                     <div key={lvl} className="space-y-2">
-                      <h3 className="font-bold border-b pb-1">{lvl}</h3>
-                      <ScrollArea className="h-64 border rounded-md p-2">
+                      <h3 className="font-bold border-b pb-1 flex items-center justify-between">
+                        {lvl} <Badge variant="secondary" className="text-[10px]">{subjects[lvl]?.length || 0}</Badge>
+                      </h3>
+                      <ScrollArea className="h-64 border rounded-md p-2 bg-muted/5">
                         {(subjects[lvl] || []).map((s) => (
-                          <div key={s} className="flex items-center justify-between text-sm py-1">
-                            <span>{s}</span>
-                            <Button variant="ghost" size="icon" className="h-6 w-6 text-destructive" onClick={() => handleDeleteSubject(lvl, s)}><Trash2 className="h-3 w-3" /></Button>
+                          <div key={s} className="flex items-center justify-between text-sm py-1.5 px-2 hover:bg-muted rounded-md transition-colors group">
+                            <span className="truncate">{s}</span>
+                            <Button variant="ghost" size="icon" className="h-6 w-6 text-destructive opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => handleDeleteSubject(lvl, s)}><Trash2 className="h-3 w-3" /></Button>
                           </div>
                         ))}
                       </ScrollArea>
@@ -267,53 +272,82 @@ export function AdminPage() {
           </TabsContent>
           <TabsContent value="users">
             <Card>
-              <CardHeader><CardTitle>Student Directory</CardTitle></CardHeader>
-              <CardContent>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2"><Users className="h-5 w-5 text-primary" /> Student Engagement Registry</CardTitle>
+                <CardDescription>Comprehensive list of registered students and their platform activity metrics.</CardDescription>
+              </CardHeader>
+              <div className="border-t overflow-x-auto">
                 <Table>
                   <TableHeader>
                     <TableRow>
                       <TableHead>Student</TableHead>
-                      <TableHead>Email</TableHead>
+                      <TableHead>Academic Email</TableHead>
+                      <TableHead><div className="flex items-center gap-1"><Activity className="h-3 w-3" /> Engagement</div></TableHead>
+                      <TableHead><div className="flex items-center gap-1"><Calendar className="h-3 w-3" /> Joined</div></TableHead>
+                      <TableHead className="text-right">Status</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {MOCK_ADMIN_USERS.map(u => (
                       <TableRow key={u.id}>
-                        <TableCell>{u.name}</TableCell>
-                        <TableCell>{u.email}</TableCell>
+                        <TableCell className="font-bold">{u.name}</TableCell>
+                        <TableCell className="text-muted-foreground">{u.email}</TableCell>
+                        <TableCell>
+                          <Badge variant="secondary" className="font-mono">{u.papersSolved} Papers</Badge>
+                        </TableCell>
+                        <TableCell className="text-xs">{u.joinedDate}</TableCell>
+                        <TableCell className="text-right">
+                          <Badge 
+                            variant={u.status === 'Active' ? 'default' : 'secondary'}
+                            className={u.status === 'Active' ? 'bg-green-500 hover:bg-green-600' : ''}
+                          >
+                            {u.status}
+                          </Badge>
+                        </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
                 </Table>
-              </CardContent>
+              </div>
             </Card>
           </TabsContent>
         </Tabs>
         <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-          <DialogContent className="max-w-4xl">
+          <DialogContent className="max-w-4xl max-h-[90vh] flex flex-col">
             <DialogHeader>
-              <DialogTitle>Edit Record</DialogTitle>
-              <DialogDescription>Make changes to the Franko Passco archive record here.</DialogDescription>
+              <DialogTitle>Edit Academic Record</DialogTitle>
+              <DialogDescription>Synchronizing changes for "{editFormData?.title}". Changes reflect immediately for all students.</DialogDescription>
             </DialogHeader>
             {editFormData && (
-              <div className="space-y-4 py-4">
-                <Input value={editFormData.title} onChange={(e) => setEditFormData({...editFormData, title: e.target.value})} />
-                <Textarea className="min-h-[200px]" value={editFormData.content} onChange={(e) => setEditFormData({...editFormData, content: e.target.value})} />
-                <Textarea className="min-h-[150px]" value={editFormData.answers || ''} onChange={(e) => setEditFormData({...editFormData, answers: e.target.value})} />
-              </div>
+              <ScrollArea className="flex-1 p-1">
+                <div className="space-y-4 py-4 pr-4">
+                  <div className="space-y-2">
+                    <Label>Document Title</Label>
+                    <Input value={editFormData.title} onChange={(e) => setEditFormData({...editFormData, title: e.target.value})} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Question Metadata Content</Label>
+                    <Textarea className="min-h-[300px] font-sans" value={editFormData.content} onChange={(e) => setEditFormData({...editFormData, content: e.target.value})} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Official Marking Scheme</Label>
+                    <Textarea className="min-h-[200px] font-mono text-sm" value={editFormData.answers || ''} onChange={(e) => setEditFormData({...editFormData, answers: e.target.value})} />
+                  </div>
+                </div>
+              </ScrollArea>
             )}
-            <DialogFooter><Button onClick={handleUpdate}>Save Changes</Button></DialogFooter>
+            <DialogFooter className="mt-4"><Button onClick={handleUpdate} className="w-full sm:w-auto">Save & Deploy Changes</Button></DialogFooter>
           </DialogContent>
         </Dialog>
         <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Delete Permanently?</AlertDialogTitle>
-              <AlertDialogDescription>This action cannot be undone. This record will be purged from Franko Passco.</AlertDialogDescription>
+              <AlertDialogTitle>Permanent Deletion Warning</AlertDialogTitle>
+              <AlertDialogDescription>This operation cannot be reversed. The record will be purged from the Franko Passco global archive library.</AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction onClick={() => { if (deletingQuestionId) deleteQuestion(deletingQuestionId); setIsDeleteDialogOpen(false); toast.success('Purged'); }} className="bg-destructive">Delete</AlertDialogAction>
+              <AlertDialogAction onClick={() => { if (deletingQuestionId) deleteQuestion(deletingQuestionId); setIsDeleteDialogOpen(false); toast.success('Record Purged'); }} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Confirm Purge</AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
