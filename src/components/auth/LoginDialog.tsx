@@ -43,15 +43,15 @@ export function LoginDialog({ children }: LoginDialogProps) {
               {activeTab === 'login' ? 'Student Login' : 'Create Academic Account'}
             </DialogTitle>
             <DialogDescription className="text-muted-foreground text-sm">
-              {activeTab === 'login' 
-                ? 'Enter your credentials to access saved papers and track progress.' 
-                : 'Join the community to unlock PDF downloads and marking schemes.'}
+              {activeTab === 'login'
+                ? 'Enter your ranko credentials to access saved papers and track progress.'
+                : 'Join the ranko community to unlock PDF downloads and marking schemes.'}
             </DialogDescription>
           </div>
         </DialogHeader>
-        <Tabs 
-          defaultValue="login" 
-          value={activeTab} 
+        <Tabs
+          defaultValue="login"
+          value={activeTab}
           onValueChange={(v) => setActiveTab(v as 'login' | 'signup')}
           className="w-full"
         >

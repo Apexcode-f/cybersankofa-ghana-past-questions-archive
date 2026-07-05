@@ -57,9 +57,9 @@ export function AdminPage() {
   }, [subjects, formData.level]);
   const filteredArchive = useMemo(() => {
     const search = archiveSearch.toLowerCase();
-    return questions.filter(q =>
-      q.title.toLowerCase().includes(search) ||
-      q.subject.toLowerCase().includes(search) ||
+    return questions.filter(q => 
+      q.title.toLowerCase().includes(search) || 
+      q.subject.toLowerCase().includes(search) || 
       q.year.toString().includes(search)
     );
   }, [questions, archiveSearch]);
@@ -121,12 +121,12 @@ export function AdminPage() {
   };
   return (
     <AppLayout hideSidebar>
-      <SEO title="Archive Management | Admin Portal" noindex={true} />
+      <SEO title="Archive Management | ranko Admin" noindex={true} />
       <div className="space-y-8">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div className="space-y-1">
             <h1 className="text-3xl font-bold flex items-center gap-2 text-foreground">
-              <ShieldCheck className="h-8 w-8 text-primary" /> Admin Control Panel
+              <ShieldCheck className="h-8 w-8 text-primary" /> ranko Admin Control
             </h1>
             <p className="text-muted-foreground">Manage global academic archives and curricula.</p>
           </div>
@@ -226,7 +226,7 @@ export function AdminPage() {
                     <Label>Marking Scheme</Label>
                     <Textarea className="min-h-[150px] font-mono text-sm" value={formData.answers} onChange={(e) => setFormData(p => ({...p, answers: e.target.value}))} />
                   </div>
-                  <Button type="submit" className="w-full">Deploy to Archive</Button>
+                  <Button type="submit" className="w-full">Deploy to ranko Archive</Button>
                 </form>
               </CardContent>
             </Card>

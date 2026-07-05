@@ -26,7 +26,7 @@ export const useAuthStore = create<AuthState>()(
         })),
     }),
     {
-      name: 'cybersankofa-auth-storage',
+      name: 'ranko-auth-storage-v1',
     }
   )
 );

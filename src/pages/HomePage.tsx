@@ -17,7 +17,7 @@ export function HomePage() {
       <SEO title="Home" />
       <section className="text-center py-16 space-y-6">
         <Badge variant="secondary" className="px-3 py-1 font-bold animate-pulse">Archive Systems Synchronized</Badge>
-        <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight">Academic Excellence with <span className="text-primary">CyberSankofa</span></h1>
+        <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight">Academic Excellence with <span className="text-primary">ranko</span></h1>
         <p className="text-xl text-muted-foreground max-w-2xl mx-auto">Free access to thousands of BECE and WASSCE past questions with official marking schemes.</p>
         <div className="flex justify-center gap-4 pt-4">
           <Button size="lg" asChild><Link to="/browse/JHS">JHS Library</Link></Button>

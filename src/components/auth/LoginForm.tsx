@@ -41,17 +41,16 @@ export function LoginForm({ onSuccess, mode = 'login' }: LoginFormProps) {
   });
   const onSubmit = async (values: any) => {
     setIsLoading(true);
-    // Mock network delay
     await new Promise((resolve) => setTimeout(resolve, 1500));
     if (isSignup) {
       login(values.email, values.name);
       toast.success('Account Created', {
-        description: `Welcome to CyberSankofa, ${values.name}!`,
+        description: `Welcome to ranko, ${values.name}!`,
       });
     } else {
       login(values.email);
       toast.success('Login Successful', {
-        description: `Welcome back, ${values.email.split('@')[0]}!`,
+        description: `Welcome back to ranko, ${values.email.split('@')[0]}!`,
       });
     }
     setIsLoading(false);

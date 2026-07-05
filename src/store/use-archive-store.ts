@@ -50,7 +50,7 @@ export const useArchiveStore = create<ArchiveState>()(
         })),
     }),
     {
-      name: 'cybersankofa-archive-storage-v5',
+      name: 'ranko-archive-storage-v1',
       storage: createJSONStorage(() => localStorage),
       onRehydrateStorage: (state) => {
         return (rehydratedState, error) => {

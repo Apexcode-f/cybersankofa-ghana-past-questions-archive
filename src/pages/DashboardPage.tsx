@@ -48,10 +48,10 @@ export function DashboardPage() {
               <LayoutDashboard className="h-5 w-5" /> Student Workspace
             </div>
             <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight">
-              Sankofa, <span className="text-primary">{userName}</span>!
+              Welcome to ranko, <span className="text-primary">{userName}</span>!
             </h1>
             <p className="text-muted-foreground text-lg max-w-xl">
-              You have {savedQuestions.length} saved papers in your personal archive.
+              You have {savedQuestions.length} saved papers in your personal archive on ranko.
             </p>
           </div>
           <Button size="lg" asChild><Link to="/browse/SHS">Browse Archives</Link></Button>
