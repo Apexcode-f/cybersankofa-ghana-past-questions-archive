@@ -9,8 +9,8 @@ interface SEOProps {
 }
 export function SEO({
   title,
-  description = "Access the ultimate digital repository for Ghanaian JHS and SHS past questions with marking schemes.",
-  keywords = "BECE, WASSCE, Ghana Past Questions, JHS, SHS, NOV/DEC, Franko Passco, passco",
+  description = "Franko Passco is Ghana's premier academic repository. Access the ultimate digital collection of JHS and SHS past questions (passco) with official marking schemes.",
+  keywords = "Franko Passco, passco, BECE, WASSCE, Ghana Past Questions, JHS, SHS, NOV/DEC, exam prep Ghana",
   ogImage = "https://franko-passco.edu.gh/og-banner.jpg",
   ogType = "website",
   noindex = false,
@@ -19,7 +19,7 @@ export function SEO({
     if (typeof document === 'undefined' || typeof window === 'undefined') return;
     const baseTitle = 'Franko Passco';
     const isHome = title.toLowerCase() === 'home' || title === 'Franko Passco';
-    const fullTitle = isHome ? `Franko Passco | Free BECE & WASSCE Archive` : `${title} | ${baseTitle}`;
+    const fullTitle = isHome ? `${baseTitle} | Ghana's Academic Archive` : `${title} | ${baseTitle}`;
     document.title = fullTitle;
     const finalDescription = description.length > 160 ? description.substring(0, 157) + "..." : description;
     const updateMetaTag = (attr: string, name: string, content: string) => {
@@ -68,7 +68,7 @@ export function SEO({
       "name": "Franko Passco Archive",
       "url": "https://franko-passco.edu.gh",
       "logo": "https://franko-passco.edu.gh/logo.png",
-      "description": "Ghana's premier digital repository for BECE and WASSCE prep.",
+      "description": "Ghana's premier digital repository for BECE and WASSCE examination papers.",
       "address": {
         "@type": "PostalAddress",
         "addressLocality": "Accra",

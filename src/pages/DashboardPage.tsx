@@ -48,10 +48,10 @@ export function DashboardPage() {
               <LayoutDashboard className="h-5 w-5" /> Student Workspace
             </div>
             <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight">
-              Welcome to Franko Passco, <span className="text-primary">{userName}</span>!
+              Welcome back, <span className="text-primary">{userName}</span>
             </h1>
             <p className="text-muted-foreground text-lg max-w-xl">
-              You have {savedQuestions.length} saved papers in your personal archive on Franko Passco.
+              Manage your saved examination papers and track your academic progress within the Franko Passco archive.
             </p>
           </div>
           <Button size="lg" asChild><Link to="/browse/SHS">Browse Archives</Link></Button>
@@ -72,7 +72,7 @@ export function DashboardPage() {
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 space-y-6">
-            <h2 className="text-2xl font-bold flex items-center gap-2"><Bookmark className="h-6 w-6 text-primary" /> Saved Archive</h2>
+            <h2 className="text-2xl font-bold flex items-center gap-2"><Bookmark className="h-6 w-6 text-primary" /> Personal Archive</h2>
             <div className="grid grid-cols-1 gap-4">
               {savedQuestions.length > 0 ? savedQuestions.map((q) => (
                 <Card key={q.id} className="group hover:border-primary/50 cursor-pointer" onClick={() => navigate(`/question/${q.id}`)}>
@@ -87,26 +87,30 @@ export function DashboardPage() {
                     <ChevronRight className="h-5 w-5 text-muted-foreground group-hover:translate-x-1 transition-transform" />
                   </div>
                 </Card>
-              )) : <div className="py-10 text-center border-dashed border-2 rounded-xl text-muted-foreground">No saved papers.</div>}
+              )) : (
+                <div className="py-10 text-center border-dashed border-2 rounded-xl text-muted-foreground">
+                  No saved records found in your personal library.
+                </div>
+              )}
             </div>
           </div>
           <div className="space-y-6">
             {isAdmin && (
               <Card className="border-primary bg-primary/5">
                 <CardHeader>
-                  <CardTitle className="text-lg flex items-center gap-2"><ShieldAlert className="h-5 w-5" /> Admin Tools</CardTitle>
+                  <CardTitle className="text-lg flex items-center gap-2"><ShieldAlert className="h-5 w-5" /> Admin Control</CardTitle>
                 </CardHeader>
-                <CardContent><Button className="w-full" asChild><Link to="/admin">Open Panel</Link></Button></CardContent>
+                <CardContent><Button className="w-full" asChild><Link to="/admin">Manage Global Archive</Link></Button></CardContent>
               </Card>
             )}
             <Card className="bg-orange-50/20 border-orange-200">
               <CardHeader>
-                <CardTitle className="text-lg flex items-center gap-2"><Zap className="h-5 w-5 text-orange-500 fill-orange-500" /> Milestone</CardTitle>
+                <CardTitle className="text-lg flex items-center gap-2"><Zap className="h-5 w-5 text-orange-500 fill-orange-500" /> Academic Milestone</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="flex items-center gap-4">
                   <div className="h-12 w-12 bg-orange-500 text-white rounded-lg flex items-center justify-center font-black text-lg">5</div>
-                  <p className="font-bold">5-Day Learning Streak!</p>
+                  <p className="font-bold">5-Day Study Streak!</p>
                 </div>
               </CardContent>
             </Card>

@@ -22,14 +22,14 @@ export function HomePage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
         >
-          <Badge variant="secondary" className="px-4 py-1.5 font-bold animate-pulse bg-primary/10 text-primary border-primary/20 rounded-full mb-6">
-            <Sparkles className="h-3 w-3 mr-2" /> Global Academic Archives Synchronized
+          <Badge variant="secondary" className="px-4 py-1.5 font-bold bg-primary/10 text-primary border-primary/20 rounded-full mb-6">
+            <Sparkles className="h-3 w-3 mr-2" /> Official National Examination Repository
           </Badge>
           <h1 className="text-5xl md:text-8xl font-black tracking-tight leading-[1.1]">
-            Excel with <span className="text-primary bg-clip-text">Franko Passco</span>
+            Ghana's Definitive <span className="text-primary bg-clip-text">Academic Archive</span>
           </h1>
-          <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mt-6 leading-relaxed">
-            Free, unlimited access to thousands of BECE and WASSCE past questions with official marking schemes for Ghanaian students.
+          <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto mt-6 leading-relaxed">
+            Access the complete repository of BECE and WASSCE examination papers with official marking schemes for secondary education excellence.
           </p>
           <div className="flex flex-col sm:flex-row justify-center gap-4 pt-10">
             <Button size="lg" className="h-14 px-8 text-lg font-bold rounded-xl shadow-lg shadow-primary/20 transition-all hover:scale-105 active:scale-95" asChild>
@@ -51,7 +51,11 @@ export function HomePage() {
               <CardTitle className="text-2xl font-bold">BECE Portal</CardTitle>
               <CardDescription className="text-base">Targeted JHS preparation with curated subjects for the Basic Education Certificate Examination.</CardDescription>
             </CardHeader>
-            <CardFooter className="relative z-10"><Button variant="ghost" className="w-full font-bold group-hover:bg-primary group-hover:text-primary-foreground transition-all" asChild><Link to="/browse/JHS">Open JHS Archives <ChevronRight className="ml-2 h-4 w-4" /></Link></Button></CardFooter>
+            <CardFooter className="relative z-10">
+              <Button variant="ghost" className="w-full font-bold group-hover:bg-primary group-hover:text-primary-foreground transition-all" asChild>
+                <Link to="/browse/JHS">Open JHS Archives <ChevronRight className="ml-2 h-4 w-4" /></Link>
+              </Button>
+            </CardFooter>
           </Card>
         </motion.div>
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
@@ -63,7 +67,11 @@ export function HomePage() {
               <CardTitle className="text-2xl font-bold">WASSCE Portal</CardTitle>
               <CardDescription className="text-base">Comprehensive high school exam archives covering core and elective subjects for senior students.</CardDescription>
             </CardHeader>
-            <CardFooter><Button variant="ghost" className="w-full font-bold group-hover:bg-primary group-hover:text-primary-foreground transition-all" asChild><Link to="/browse/SHS">Open SHS Archives <ChevronRight className="ml-2 h-4 w-4" /></Link></Button></CardFooter>
+            <CardFooter>
+              <Button variant="ghost" className="w-full font-bold group-hover:bg-primary group-hover:text-primary-foreground transition-all" asChild>
+                <Link to="/browse/SHS">Open SHS Archives <ChevronRight className="ml-2 h-4 w-4" /></Link>
+              </Button>
+            </CardFooter>
           </Card>
         </motion.div>
         <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.4 }}>
@@ -75,24 +83,30 @@ export function HomePage() {
               <CardTitle className="text-2xl font-bold">Hall of Fame</CardTitle>
               <CardDescription className="text-base">Celebrate academic excellence and track your national ranking against students across Ghana.</CardDescription>
             </CardHeader>
-            <CardFooter><Button variant="ghost" className="w-full font-bold group-hover:bg-primary group-hover:text-primary-foreground transition-all" asChild><Link to="/leaderboard">View National Standings <ChevronRight className="ml-2 h-4 w-4" /></Link></Button></CardFooter>
+            <CardFooter>
+              <Button variant="ghost" className="w-full font-bold group-hover:bg-primary group-hover:text-primary-foreground transition-all" asChild>
+                <Link to="/leaderboard">View National Standings <ChevronRight className="ml-2 h-4 w-4" /></Link>
+              </Button>
+            </CardFooter>
           </Card>
         </motion.div>
       </div>
       <section className="bg-muted/30 rounded-[2.5rem] p-10 border-2 border-primary/5 shadow-inner">
         <div className="flex flex-col md:flex-row md:items-center justify-between mb-10 gap-4">
           <h2 className="text-3xl font-black flex items-center gap-3"><FileText className="h-8 w-8 text-primary" /> Recent Record Releases</h2>
-          <Button variant="link" className="font-bold text-primary p-0" asChild><Link to="/browse/JHS">View all records <ChevronRight className="h-4 w-4" /></Link></Button>
+          <Button variant="link" className="font-bold text-primary p-0" asChild>
+            <Link to="/browse/JHS">View all records <ChevronRight className="h-4 w-4" /></Link>
+          </Button>
         </div>
         {latest.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {latest.map((q, i) => (
-              <motion.div 
-                key={q.id} 
+              <motion.div
+                key={q.id}
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: i * 0.05 }}
-                className="p-5 bg-background border-2 border-transparent rounded-2xl hover:border-primary/30 shadow-sm transition-all cursor-pointer flex items-center gap-5 group" 
+                className="p-5 bg-background border-2 border-transparent rounded-2xl hover:border-primary/30 shadow-sm transition-all cursor-pointer flex items-center gap-5 group"
                 onClick={() => navigate(`/question/${q.id}`)}
               >
                 <div className="p-3 bg-secondary rounded-xl group-hover:bg-primary/10 transition-colors">
