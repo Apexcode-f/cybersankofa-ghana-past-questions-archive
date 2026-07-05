@@ -17,8 +17,8 @@ export function HomePage() {
       <SEO title="Home" />
       <section className="text-center py-16 space-y-6">
         <Badge variant="secondary" className="px-3 py-1 font-bold animate-pulse">Archive Systems Synchronized</Badge>
-        <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight">Academic Excellence with <span className="text-primary">ranko</span></h1>
-        <p className="text-xl text-muted-foreground max-w-2xl mx-auto">Free access to thousands of BECE and WASSCE past questions with official marking schemes.</p>
+        <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight">Academic Excellence with <span className="text-primary">Franko Passco</span></h1>
+        <p className="text-xl text-muted-foreground max-w-2xl mx-auto">Free access to thousands of BECE and WASSCE past questions with official marking schemes on the Franko Passco platform.</p>
         <div className="flex justify-center gap-4 pt-4">
           <Button size="lg" asChild><Link to="/browse/JHS">JHS Library</Link></Button>
           <Button size="lg" variant="outline" asChild><Link to="/browse/SHS">SHS Library</Link></Button>
@@ -29,7 +29,7 @@ export function HomePage() {
           <CardHeader>
             <BookOpen className="h-10 w-10 text-primary mb-2" />
             <CardTitle>BECE Portal</CardTitle>
-            <CardDescription>Comprehensive JHS preparation.</CardDescription>
+            <CardDescription>Comprehensive JHS preparation with Franko Passco.</CardDescription>
           </CardHeader>
           <CardFooter><Button variant="ghost" className="w-full" asChild><Link to="/browse/JHS">Enter JHS <ChevronRight className="ml-2 h-4 w-4" /></Link></Button></CardFooter>
         </Card>
@@ -37,7 +37,7 @@ export function HomePage() {
           <CardHeader>
             <Library className="h-10 w-10 text-primary mb-2" />
             <CardTitle>WASSCE Portal</CardTitle>
-            <CardDescription>Official SHS exam archives.</CardDescription>
+            <CardDescription>Official SHS exam archives on Franko Passco.</CardDescription>
           </CardHeader>
           <CardFooter><Button variant="ghost" className="w-full" asChild><Link to="/browse/SHS">Enter SHS <ChevronRight className="ml-2 h-4 w-4" /></Link></Button></CardFooter>
         </Card>
@@ -45,7 +45,7 @@ export function HomePage() {
           <CardHeader>
             <Trophy className="h-10 w-10 text-primary mb-2" />
             <CardTitle>Hall of Fame</CardTitle>
-            <CardDescription>Top performing students ranking.</CardDescription>
+            <CardDescription>Top performing students ranking across Ghana.</CardDescription>
           </CardHeader>
           <CardFooter><Button variant="ghost" className="w-full" asChild><Link to="/leaderboard">View Rankings <ChevronRight className="ml-2 h-4 w-4" /></Link></Button></CardFooter>
         </Card>

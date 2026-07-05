@@ -50,7 +50,7 @@ export const useArchiveStore = create<ArchiveState>()(
         })),
     }),
     {
-      name: 'ranko-archive-storage-v1',
+      name: 'franko-passco-archive-v1',
       storage: createJSONStorage(() => localStorage),
       onRehydrateStorage: (state) => {
         return (rehydratedState, error) => {

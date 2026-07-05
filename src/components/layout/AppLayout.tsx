@@ -26,7 +26,7 @@ const Header = ({ showTrigger }: { showTrigger: boolean }) => {
             </SidebarTrigger>
           )}
           <Link to="/" className="flex items-center gap-2 font-black text-xl text-primary">
-            <GraduationCap className="h-6 w-6" /> <span>ranko</span>
+            <GraduationCap className="h-6 w-6" /> <span>Franko Passco</span>
           </Link>
         </div>
         <div className="flex items-center gap-3">
@@ -84,7 +84,7 @@ export function AppLayout({ children, hideSidebar = false }: { children: React.R
         {children}
       </main>
       <footer className="border-t py-8 bg-muted/20 text-center text-sm text-muted-foreground">
-        © {new Date().getFullYear()} ranko. Ghana Academic Archive.
+        © {new Date().getFullYear()} Franko Passco. Ghana Academic Archive.
       </footer>
     </>
   );

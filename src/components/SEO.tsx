@@ -10,16 +10,16 @@ interface SEOProps {
 export function SEO({
   title,
   description = "Access the ultimate digital repository for Ghanaian JHS and SHS past questions with marking schemes.",
-  keywords = "BECE, WASSCE, Ghana Past Questions, JHS, SHS, NOV/DEC, ranko",
-  ogImage = "https://ranko.edu.gh/og-banner.jpg",
+  keywords = "BECE, WASSCE, Ghana Past Questions, JHS, SHS, NOV/DEC, Franko Passco, passco",
+  ogImage = "https://franko-passco.edu.gh/og-banner.jpg",
   ogType = "website",
   noindex = false,
 }: SEOProps) {
   useEffect(() => {
     if (typeof document === 'undefined' || typeof window === 'undefined') return;
-    const baseTitle = 'ranko';
-    const isHome = title.toLowerCase() === 'home' || title === 'ranko';
-    const fullTitle = isHome ? `ranko | Free BECE & WASSCE Archive` : `${title} | ${baseTitle}`;
+    const baseTitle = 'Franko Passco';
+    const isHome = title.toLowerCase() === 'home' || title === 'Franko Passco';
+    const fullTitle = isHome ? `Franko Passco | Free BECE & WASSCE Archive` : `${title} | ${baseTitle}`;
     document.title = fullTitle;
     const finalDescription = description.length > 160 ? description.substring(0, 157) + "..." : description;
     const updateMetaTag = (attr: string, name: string, content: string) => {
@@ -65,9 +65,9 @@ export function SEO({
     const structuredData = {
       "@context": "https://schema.org",
       "@type": "EducationalOrganization",
-      "name": "ranko Archive",
-      "url": "https://ranko.edu.gh",
-      "logo": "https://ranko.edu.gh/logo.png",
+      "name": "Franko Passco Archive",
+      "url": "https://franko-passco.edu.gh",
+      "logo": "https://franko-passco.edu.gh/logo.png",
       "description": "Ghana's premier digital repository for BECE and WASSCE prep.",
       "address": {
         "@type": "PostalAddress",

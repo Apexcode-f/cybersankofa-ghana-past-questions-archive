@@ -121,14 +121,14 @@ export function AdminPage() {
   };
   return (
     <AppLayout hideSidebar>
-      <SEO title="Archive Management | ranko Admin" noindex={true} />
+      <SEO title="Archive Management | Franko Passco Admin" noindex={true} />
       <div className="space-y-8">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div className="space-y-1">
             <h1 className="text-3xl font-bold flex items-center gap-2 text-foreground">
-              <ShieldCheck className="h-8 w-8 text-primary" /> ranko Admin Control
+              <ShieldCheck className="h-8 w-8 text-primary" /> Franko Passco Admin Control
             </h1>
-            <p className="text-muted-foreground">Manage global academic archives and curricula.</p>
+            <p className="text-muted-foreground">Manage global academic archives and curricula for Franko Passco.</p>
           </div>
           <Badge variant="outline" className="px-4 py-1 text-sm bg-primary/5 border-primary/20">Status: Operational</Badge>
         </div>
@@ -226,7 +226,7 @@ export function AdminPage() {
                     <Label>Marking Scheme</Label>
                     <Textarea className="min-h-[150px] font-mono text-sm" value={formData.answers} onChange={(e) => setFormData(p => ({...p, answers: e.target.value}))} />
                   </div>
-                  <Button type="submit" className="w-full">Deploy to ranko Archive</Button>
+                  <Button type="submit" className="w-full">Deploy to Franko Passco Archive</Button>
                 </form>
               </CardContent>
             </Card>
@@ -293,7 +293,7 @@ export function AdminPage() {
           <DialogContent className="max-w-4xl">
             <DialogHeader>
               <DialogTitle>Edit Record</DialogTitle>
-              <DialogDescription>Make changes to the record here. Click save when you're done.</DialogDescription>
+              <DialogDescription>Make changes to the Franko Passco archive record here.</DialogDescription>
             </DialogHeader>
             {editFormData && (
               <div className="space-y-4 py-4">
@@ -309,7 +309,7 @@ export function AdminPage() {
           <AlertDialogContent>
             <AlertDialogHeader>
               <AlertDialogTitle>Delete Permanently?</AlertDialogTitle>
-              <AlertDialogDescription>This action cannot be undone. This will permanently delete the record.</AlertDialogDescription>
+              <AlertDialogDescription>This action cannot be undone. This record will be purged from Franko Passco.</AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel>Cancel</AlertDialogCancel>

@@ -44,8 +44,8 @@ export function LoginDialog({ children }: LoginDialogProps) {
             </DialogTitle>
             <DialogDescription className="text-muted-foreground text-sm">
               {activeTab === 'login'
-                ? 'Enter your ranko credentials to access saved papers and track progress.'
-                : 'Join the ranko community to unlock PDF downloads and marking schemes.'}
+                ? 'Enter your Franko Passco credentials to access saved papers and track progress.'
+                : 'Join the Franko Passco community to unlock PDF downloads and marking schemes.'}
             </DialogDescription>
           </div>
         </DialogHeader>

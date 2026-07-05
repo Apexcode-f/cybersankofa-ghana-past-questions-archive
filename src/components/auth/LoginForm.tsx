@@ -45,12 +45,12 @@ export function LoginForm({ onSuccess, mode = 'login' }: LoginFormProps) {
     if (isSignup) {
       login(values.email, values.name);
       toast.success('Account Created', {
-        description: `Welcome to ranko, ${values.name}!`,
+        description: `Welcome to Franko Passco, ${values.name}!`,
       });
     } else {
       login(values.email);
       toast.success('Login Successful', {
-        description: `Welcome back to ranko, ${values.email.split('@')[0]}!`,
+        description: `Welcome back to Franko Passco, ${values.email.split('@')[0]}!`,
       });
     }
     setIsLoading(false);

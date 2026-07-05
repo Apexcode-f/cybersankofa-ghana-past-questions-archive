@@ -1,6 +1,6 @@
 /**
- * CYBERSANKOFA ARCHIVE CORE DATA
- * This file contains the initial seed data for the archive store.
+ * FRANKO PASSCO ARCHIVE CORE DATA
+ * This file contains the initial seed data for the Franko Passco archive store.
  * During runtime, always source subjects and questions from useArchiveStore.
  */
 export type Question = {
