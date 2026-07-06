@@ -1,6 +1,6 @@
 # Cybersankofa Archive
 
-[![[cloudflarebutton]]](https://deploy.workers.cloudflare.com)
+[![[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/Apexcode-f/cybersankofa-ghana-past-questions-archive)]](https://deploy.workers.cloudflare.com)
 
 A modern full-stack web application built on Cloudflare Workers, featuring a responsive React frontend with Tailwind CSS and shadcn/ui components, powered by a type-safe Hono backend for API routes.
 
@@ -101,7 +101,7 @@ bun run deploy
 
 This builds the React app, uploads assets, and deploys the Worker.
 
-**[cloudflarebutton]**
+**[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/Apexcode-f/cybersankofa-ghana-past-questions-archive)**
 
 ### Post-Deployment
 
